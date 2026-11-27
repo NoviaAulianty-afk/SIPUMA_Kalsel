@@ -1,0 +1,246 @@
+<?php
+// api/agenda_kegiatan.php
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/auth.php';
+requireLogin();
+
+$pdo = getDB();
+ensureAgendaKegiatanTable($pdo);
+
+$action = $_GET['action'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') verifyCsrf();
+
+switch ($action) {
+    case 'create':
+        $nama       = trim($_POST['nama_kegiatan'] ?? '');
+        $tanggal    = trim($_POST['tanggal_kegiatan'] ?? '');
+        $tglSelesai = trim($_POST['tanggal_selesai'] ?? '') ?: null;
+        if ($tglSelesai && $tglSelesai < $tanggal) {
+            $tglSelesai = $tanggal;
+        }
+
+        $wMulai = trim($_POST['waktu_mulai'] ?? '');
+        $wSelesai = trim($_POST['waktu_selesai'] ?? '');
+        $waktu = null;
+        if ($wMulai && $wSelesai) {
+            $waktu = $wMulai . ' - ' . $wSelesai . ' WITA';
+        } elseif ($wMulai) {
+            $waktu = $wMulai . ' WITA';
+        } elseif ($wSelesai) {
+            $waktu = 's/d ' . $wSelesai . ' WITA';
+        }
+
+        $lokasi     = trim($_POST['lokasi'] ?? '');
+        $jenisSel   = trim($_POST['jenis_kegiatan_select'] ?? '');
+        $jenisCust  = trim($_POST['jenis_kegiatan_custom'] ?? '');
+        $jenis      = ($jenisSel === '__custom__') ? ($jenisCust ?: null) : ($jenisSel ?: null);
+
+        $pesertaKat = $_POST['peserta_kategori'] ?? [];
+        if (!is_array($pesertaKat)) $pesertaKat = [];
+        $pesertaKat = array_values(array_intersect($pesertaKat, ['Internal', 'Eksternal']));
+        $pesertaKet = trim($_POST['peserta_detail'] ?? '');
+        $pesertaParts = [];
+        if (!empty($pesertaKat)) {
+            $pesertaParts[] = implode(' & ', $pesertaKat);
+        }
+        if ($pesertaKet !== '') {
+            $pesertaParts[] = $pesertaKet;
+        }
+        $peserta    = !empty($pesertaParts) ? implode(' — ', $pesertaParts) : null;
+
+        $keterangan = trim($_POST['keterangan'] ?? '') ?: null;
+
+        $isAdminInput = isAdmin();
+        $errUrl       = $isAdminInput ? (BASE_URL . '/pages/tambah_agenda_admin.php') : (BASE_URL . '/pages/agenda_kegiatan.php');
+
+        if (!$nama || !$tanggal || !$lokasi) {
+            header('Location: ' . $errUrl . '?error=' . urlencode('Nama kegiatan, tanggal kegiatan, dan lokasi wajib diisi.'));
+            exit;
+        }
+
+        if (empty($_FILES['dokumentasi']) || $_FILES['dokumentasi']['error'] === UPLOAD_ERR_NO_FILE) {
+            header('Location: ' . $errUrl . '?error=' . urlencode('Dokumentasi kegiatan wajib diunggah.'));
+            exit;
+        }
+
+        $dokumentasi = uploadImage('dokumentasi', 'agenda');
+        if (!$dokumentasi) {
+            header('Location: ' . $errUrl . '?error=' . urlencode('Gagal mengunggah dokumentasi. Pastikan file berupa gambar (JPG/PNG/GIF/WEBP, maks 5MB).'));
+            exit;
+        }
+
+        if ($isAdminInput) {
+            $stmt = $pdo->prepare(
+                "INSERT INTO agenda_kegiatan
+                 (nama_kegiatan, tanggal_kegiatan, tanggal_selesai, waktu, lokasi, jenis_kegiatan, peserta, dokumentasi, keterangan, status_verifikasi, verified_by, verified_at, created_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'disetujui', ?, NOW(), ?)"
+            );
+            $uid = currentUser()['id'];
+            $stmt->execute([
+                $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $jenis, $peserta, $dokumentasi, $keterangan, $uid, $uid
+            ]);
+            $newId = (int)$pdo->lastInsertId();
+            logActivity('tambah', 'agenda_kegiatan', $newId, "Agenda (Admin): $nama");
+            header('Location: ' . BASE_URL . "/pages/laporan_kegiatan.php?edited_type=agenda&edited_id=$newId&success=" . urlencode('Laporan kegiatan berhasil ditambahkan dan terverifikasi.'));
+            exit;
+        }
+
+        $stmt = $pdo->prepare(
+            "INSERT INTO agenda_kegiatan
+             (nama_kegiatan, tanggal_kegiatan, tanggal_selesai, waktu, lokasi, jenis_kegiatan, peserta, dokumentasi, keterangan, status_verifikasi, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', ?)"
+        );
+        $stmt->execute([
+            $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $jenis, $peserta, $dokumentasi, $keterangan, currentUser()['id']
+        ]);
+        logActivity('tambah', 'agenda_kegiatan', (int)$pdo->lastInsertId(), "Agenda: $nama");
+
+        header('Location: ' . BASE_URL . '/pages/agenda_kegiatan.php?success=' . urlencode('Laporan agenda kegiatan berhasil disimpan dan dikirim ke Admin untuk verifikasi.'));
+        exit;
+
+    case 'update':
+        requireAdmin();
+        $id = (int)($_POST['id'] ?? 0);
+        assertAdminCanModifyRecord($pdo, 'agenda_kegiatan', $id, BASE_URL . '/pages/laporan_kegiatan.php');
+        if (!$id) {
+            header('Location: ' . BASE_URL . '/pages/laporan_kegiatan.php?error=' . urlencode('ID kegiatan tidak valid.'));
+            exit;
+        }
+
+        $nama       = trim($_POST['nama_kegiatan'] ?? '');
+        $tanggal    = trim($_POST['tanggal_kegiatan'] ?? '');
+        $tglSelesai = trim($_POST['tanggal_selesai'] ?? '') ?: null;
+        if ($tglSelesai && $tglSelesai < $tanggal) {
+            $tglSelesai = $tanggal;
+        }
+
+        $wMulai   = trim($_POST['waktu_mulai'] ?? '');
+        $wSelesai = trim($_POST['waktu_selesai'] ?? '');
+        $waktu    = null;
+        if ($wMulai && $wSelesai) {
+            $waktu = $wMulai . ' - ' . $wSelesai . ' WITA';
+        } elseif ($wMulai) {
+            $waktu = $wMulai . ' WITA';
+        } elseif ($wSelesai) {
+            $waktu = 's/d ' . $wSelesai . ' WITA';
+        }
+
+        $lokasi    = trim($_POST['lokasi'] ?? '');
+        $jenisSel  = trim($_POST['jenis_kegiatan_select'] ?? '');
+        $jenisCust = trim($_POST['jenis_kegiatan_custom'] ?? '');
+        $jenis     = ($jenisSel === '__custom__') ? ($jenisCust ?: null) : ($jenisSel ?: null);
+
+        $pesertaKat = $_POST['peserta_kategori'] ?? [];
+        if (!is_array($pesertaKat)) $pesertaKat = [];
+        $pesertaKat = array_values(array_intersect($pesertaKat, ['Internal', 'Eksternal']));
+        $pesertaKet = trim($_POST['peserta_detail'] ?? '');
+        $pesertaParts = [];
+        if (!empty($pesertaKat)) {
+            $pesertaParts[] = implode(' & ', $pesertaKat);
+        }
+        if ($pesertaKet !== '') {
+            $pesertaParts[] = $pesertaKet;
+        }
+        $peserta    = !empty($pesertaParts) ? implode(' — ', $pesertaParts) : null;
+        $keterangan = trim($_POST['keterangan'] ?? '') ?: null;
+
+        if (!$nama || !$tanggal || !$lokasi) {
+            header('Location: ' . BASE_URL . "/pages/edit_agenda_kegiatan.php?id=$id&error=" . urlencode('Nama kegiatan, tanggal kegiatan, dan lokasi wajib diisi.'));
+            exit;
+        }
+
+        $dokumentasi = $_POST['existing_dokumentasi'] ?? null;
+        if (!empty($_FILES['dokumentasi']) && $_FILES['dokumentasi']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $newDoc = uploadImage('dokumentasi', 'agenda');
+            if (!$newDoc) {
+                header('Location: ' . BASE_URL . "/pages/edit_agenda_kegiatan.php?id=$id&error=" . urlencode('Gagal mengunggah dokumentasi baru.'));
+                exit;
+            }
+            $dokumentasi = $newDoc;
+        }
+
+        $stmt = $pdo->prepare(
+            "UPDATE agenda_kegiatan
+             SET nama_kegiatan = ?, tanggal_kegiatan = ?, tanggal_selesai = ?, waktu = ?,
+                 lokasi = ?, jenis_kegiatan = ?, peserta = ?, dokumentasi = ?, keterangan = ?
+             WHERE id = ?"
+        );
+        $stmt->execute([$nama, $tanggal, $tglSelesai, $waktu, $lokasi, $jenis, $peserta, $dokumentasi, $keterangan, $id]);
+        logActivity('edit', 'agenda_kegiatan', $id, "Agenda: $nama");
+
+        $retM = (int)($_POST['return_month'] ?? 0);
+        $retY = (int)($_POST['return_year']  ?? 0);
+        $retQ = ($retM && $retY) ? "?month=$retM&year=$retY&edited_type=agenda&edited_id=$id&success=" : "?edited_type=agenda&edited_id=$id&success=";
+        header('Location: ' . BASE_URL . '/pages/laporan_kegiatan.php' . $retQ . urlencode('Laporan kegiatan berhasil diperbarui.'));
+        exit;
+
+    case 'verify':
+        requireAdmin();
+        $id      = (int)($_POST['id'] ?? 0);
+        assertAdminCanModifyRecord($pdo, 'agenda_kegiatan', $id, BASE_URL . '/admin/verifikasi_kegiatan.php');
+        $status  = $_POST['status_verifikasi'] ?? '';
+        $catatan = trim($_POST['catatan_admin'] ?? '') ?: null;
+
+        if (!$id || !in_array($status, ['disetujui', 'ditolak'], true)) {
+            header('Location: ' . BASE_URL . '/admin/verifikasi_kegiatan.php?error=' . urlencode('Data verifikasi tidak valid.'));
+            exit;
+        }
+
+        $stmt = $pdo->prepare(
+            "UPDATE agenda_kegiatan
+             SET status_verifikasi = ?, catatan_admin = ?, verified_by = ?, verified_at = NOW()
+             WHERE id = ?"
+        );
+        $stmt->execute([$status, $catatan, currentUser()['id'], $id]);
+        logActivity('edit', 'agenda_kegiatan', $id, "Verifikasi: $status");
+
+        $msg = $status === 'disetujui'
+            ? 'Kegiatan berhasil diverifikasi (Terverifikasi / Ada).'
+            : 'Kegiatan ditandai ditolak / tidak valid.';
+        header('Location: ' . BASE_URL . '/admin/verifikasi_kegiatan.php?success=' . urlencode($msg));
+        exit;
+
+    case 'delete':
+        $id = (int)($_GET['id'] ?? 0);
+        if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
+        if (isAdmin()) {
+            assertAdminCanModifyRecord($pdo, 'agenda_kegiatan', $id);
+        }
+
+        $stmt = $pdo->prepare("SELECT created_by, status_verifikasi FROM agenda_kegiatan WHERE id = ?");
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        if (!$row) jsonResponse(['error' => 'Data tidak ditemukan.'], 404);
+
+        $user = currentUser();
+        if ($user['role'] !== 'admin' && ((int)$row['created_by'] !== (int)$user['id'] || $row['status_verifikasi'] !== 'menunggu' || !empty($row['deleted_by_admin']))) {
+            jsonResponse(['error' => 'Anda hanya dapat menghapus agenda milik sendiri yang masih menunggu verifikasi.'], 403);
+        }
+
+        if ($user['role'] === 'admin') {
+            $source = $_GET['source'] ?? '';
+            if ($source === 'verifikasi') {
+                if ($row['status_verifikasi'] === 'menunggu') {
+                    $pdo->prepare("UPDATE agenda_kegiatan SET hidden_from_verifikasi = 1, hidden_from_laporan = 1, deleted_by_admin = 1, deleted_at = NOW() WHERE id = ?")->execute([$id]);
+                    logActivity('hapus', 'agenda_kegiatan', $id, 'Dihapus admin sebelum verifikasi');
+                    jsonResponse(['success' => true, 'message' => 'Agenda kegiatan dihapus dari daftar verifikasi dan laporan.']);
+                } else {
+                    $pdo->prepare("UPDATE agenda_kegiatan SET hidden_from_verifikasi = 1 WHERE id = ?")->execute([$id]);
+                    logActivity('hapus', 'agenda_kegiatan', $id, 'Dihapus dari daftar verifikasi (tetap di laporan)');
+                    jsonResponse(['success' => true, 'message' => 'Agenda kegiatan dihapus dari daftar verifikasi (tetap ada di laporan).']);
+                }
+            } else {
+                $pdo->prepare("UPDATE agenda_kegiatan SET hidden_from_verifikasi = 1, hidden_from_laporan = 1, deleted_by_admin = 1, deleted_at = NOW() WHERE id = ?")->execute([$id]);
+                logActivity('hapus', 'agenda_kegiatan', $id, 'Dihapus admin dari laporan');
+                jsonResponse(['success' => true, 'message' => 'Agenda kegiatan berhasil dihapus dari laporan.']);
+            }
+        }
+
+        $pdo->prepare("DELETE FROM agenda_kegiatan WHERE id = ?")->execute([$id]);
+        logActivity('hapus', 'agenda_kegiatan', $id);
+        jsonResponse(['success' => true, 'message' => 'Agenda kegiatan berhasil dihapus.']);
+
+    default:
+        jsonResponse(['error' => 'Action tidak dikenal.'], 400);
+}

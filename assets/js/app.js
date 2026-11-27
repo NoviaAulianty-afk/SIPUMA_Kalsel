@@ -1,0 +1,220 @@
+/* ============================================================
+   SIPUMA KALSEL - Main App JavaScript
+   ============================================================ */
+
+$(document).ready(function () {
+
+    // ---- Sidebar Toggle ----
+    const sidebar = $('#sidebar');
+    const pageContent = $('#page-content');
+    // Overlay already in DOM (injected by header.php)
+    const overlay = $('#sidebarOverlay');
+
+    function isMobile() { return $(window).width() <= 991; }
+
+    function updateToggleIcon() {
+        const icon = $('#toggleIcon');
+        if (isMobile()) {
+            icon.attr('class', 'bi bi-list');
+            icon.css('font-size', '1.2rem');
+        } else {
+            if (sidebar.hasClass('collapsed')) {
+                icon.attr('class', 'bi bi-layout-sidebar-inset-reverse');
+            } else {
+                icon.attr('class', 'bi bi-layout-sidebar-inset');
+            }
+            icon.css('font-size', '1.1rem');
+        }
+    }
+
+    $('#sidebarToggle').on('click', function () {
+        if (isMobile()) {
+            sidebar.toggleClass('mobile-open');
+            overlay.toggleClass('active');
+        } else {
+            sidebar.toggleClass('collapsed');
+            pageContent.toggleClass('expanded');
+            localStorage.setItem('sidebarCollapsed', sidebar.hasClass('collapsed') ? '1' : '0');
+        }
+        updateToggleIcon();
+    });
+
+    overlay.on('click', function () {
+        sidebar.removeClass('mobile-open');
+        overlay.removeClass('active');
+        updateToggleIcon();
+    });
+
+    // Restore sidebar state on load
+    if (!isMobile() && localStorage.getItem('sidebarCollapsed') === '1') {
+        sidebar.addClass('collapsed');
+        pageContent.addClass('expanded');
+    }
+
+    updateToggleIcon();
+
+    // ---- DataTables defaults ----
+    if ($.fn.DataTable) {
+        $.extend($.fn.dataTable.defaults, {
+            language: {
+                url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/id.json'
+            },
+            pageLength: 25,
+            responsive: true,
+        });
+    }
+
+    // ---- Select2 ----
+    if ($.fn.select2) {
+        $('select.select2').select2({ theme: 'bootstrap-5', width: '100%' });
+    }
+
+    // ---- CSRF helpers ----
+    function getCsrf() { return typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : ''; }
+
+    // ---- Generic delete confirm ----
+    $(document).on('click', '.btn-delete', function (e) {
+        e.preventDefault();
+        const btn = $(this);
+        const url = btn.data('url');
+        const label = btn.data('label') || 'data ini';
+
+        Swal.fire({
+            title: 'Konfirmasi Hapus',
+            html: `Apakah Anda yakin ingin menghapus <strong>${label}</strong>?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.post(url, { csrf_token: getCsrf(), _method: 'DELETE' })
+                    .done(function (res) {
+                        if (res.success) {
+                            showToast('success', res.message || 'Data berhasil dihapus.');
+                            setTimeout(() => location.reload(), 700);
+                        } else {
+                            showToast('danger', res.error || 'Gagal menghapus data.');
+                        }
+                    })
+                    .fail(function () {
+                        showToast('danger', 'Terjadi kesalahan. Silakan coba lagi.');
+                    });
+            }
+        });
+    });
+
+    // ---- Toast Notification ----
+    window.showToast = function (type, message) {
+        const id = 'toast_' + Date.now();
+        const icons = { success: '✅', danger: '❌', warning: '⚠️', info: 'ℹ️' };
+        const html = `
+        <div id="${id}" class="toast align-items-center text-bg-${type} border-0 show" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="4000">
+            <div class="d-flex">
+                <div class="toast-body">${icons[type] || ''} ${message}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>`;
+        let container = $('#toastContainer');
+        if (!container.length) {
+            container = $('<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>').appendTo('body');
+        }
+        container.append(html);
+        const toastEl = document.getElementById(id);
+        const bsToast = new bootstrap.Toast(toastEl);
+        bsToast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    };
+
+    $(document).on('click', '.btn-download-excel', async function (event) {
+        event.preventDefault();
+        const button = this;
+        if (button.dataset.downloading === 'true') return;
+
+        const originalContent = button.innerHTML;
+        button.dataset.downloading = 'true';
+        button.setAttribute('aria-disabled', 'true');
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Menyiapkan Excel...';
+        showToast('info', 'Sedang menyiapkan file Excel.');
+
+        try {
+            const response = await fetch(button.href, { credentials: 'same-origin' });
+            if (!response.ok) {
+                throw new Error(`Server mengembalikan status ${response.status}.`);
+            }
+
+            const contentType = response.headers.get('Content-Type') || '';
+            if (!contentType.includes('spreadsheetml') && !contentType.includes('application/octet-stream')) {
+                throw new Error('Server tidak mengirim file Excel. Silakan coba lagi.');
+            }
+
+            const blob = await response.blob();
+            if (blob.size === 0) {
+                throw new Error('File Excel kosong dan tidak dapat diunduh.');
+            }
+
+            const disposition = response.headers.get('Content-Disposition') || '';
+            const filenameMatch = disposition.match(/filename="?([^";]+)"?/i);
+            const filename = filenameMatch ? filenameMatch[1] : 'laporan.xlsx';
+            const downloadUrl = URL.createObjectURL(blob);
+            const downloadLink = document.createElement('a');
+            downloadLink.href = downloadUrl;
+            downloadLink.download = filename;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            downloadLink.remove();
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
+
+            showToast('success', 'File Excel berhasil dibuat dan unduhan telah dimulai.');
+        } catch (error) {
+            console.error('Excel download failed:', error);
+            showToast('danger', error.message || 'Unduhan Excel gagal. Silakan coba lagi.');
+        } finally {
+            button.innerHTML = originalContent;
+            button.removeAttribute('aria-disabled');
+            delete button.dataset.downloading;
+        }
+    });
+
+    // Show flash message if present in URL
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('success')) showToast('success', decodeURIComponent(params.get('success')));
+    if (params.get('error')) showToast('danger', decodeURIComponent(params.get('error')));
+
+    // ---- Image preview ----
+    $(document).on('change', 'input[type=file].img-input', function () {
+        const file = this.files[0];
+        if (!file) return;
+        const target = $($(this).data('preview'));
+        if (!target.length) return;
+        const reader = new FileReader();
+        reader.onload = (e) => target.attr('src', e.target.result).removeClass('d-none');
+        reader.readAsDataURL(file);
+    });
+
+    // ---- Kategori Berita: "Lainnya" toggle ----
+    $(document).on('change', '#selectKategori', function () {
+        const wrap  = $('#kategoriCustomWrap');
+        const input = $('#kategoriCustomInput');
+        if ($(this).val() === 'lainnya') {
+            wrap.removeClass('d-none');
+            input.prop('required', true).focus();
+        } else {
+            wrap.addClass('d-none');
+            input.prop('required', false).val('');
+        }
+    });
+
+    // ---- Bukti type toggle (link / gambar) ----
+    $(document).on('change', 'input[name="bukti_type"]', function () {
+        const val = $(this).val();
+        const form = $(this).closest('form, .modal-body');
+        form.find('.bukti-link-group').toggleClass('d-none', val !== 'link');
+        form.find('.bukti-gambar-group').toggleClass('d-none', val !== 'gambar');
+    });
+
+    // Trigger on page load
+    $('input[name="bukti_type"]:checked').trigger('change');
+});

@@ -1,0 +1,6 @@
+# Deny direct access to uploads - only PHP can serve them
+Options -Indexes
+<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|js|cgi|sh)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

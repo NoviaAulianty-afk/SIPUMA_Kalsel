@@ -1,0 +1,140 @@
+<?php
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/auth.php';
+requireLogin();
+if (isPimpinan()) {
+    header('Location: ' . BASE_URL . '/pages/dashboard.php');
+    exit;
+}
+
+$pageTitle = 'Riwayat Kegiatan';
+$pdo = getDB();
+ensureAgendaKegiatanTable($pdo);
+
+$user = currentUser();
+$stmt = $pdo->prepare(
+    "SELECT ak.*, u.nama AS creator_nama, v.nama AS verifier_nama
+     FROM agenda_kegiatan ak
+     JOIN users u ON u.id = ak.created_by
+     LEFT JOIN users v ON v.id = ak.verified_by
+     WHERE ak.created_by = ?
+     ORDER BY ak.tanggal_kegiatan DESC, ak.id DESC
+     LIMIT 200"
+);
+$stmt->execute([$user['id']]);
+$agendas = $stmt->fetchAll();
+
+include __DIR__ . '/../includes/header.php';
+?>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="page-title mb-0">Riwayat Kegiatan</h4>
+        <div class="page-subtitle">Daftar agenda kegiatan yang pernah Anda kirim dan status verifikasinya</div>
+    </div>
+    <a href="<?= BASE_URL ?>/pages/agenda_kegiatan.php" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Input Agenda Kegiatan
+    </a>
+</div>
+
+<div class="card card-accent-indigo">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-clock-history icon-indigo"></i>
+            <span>Riwayat Agenda Kegiatan Anda</span>
+        </div>
+        <span class="badge bg-primary"><?= count($agendas) ?></span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:40px">No</th>
+                        <th>Kegiatan</th>
+                        <th>Tanggal &amp; Lokasi</th>
+                        <th class="text-center">Dokumentasi</th>
+                        <th class="text-center">Status Verifikasi</th>
+                        <th style="width:70px">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php if (empty($agendas)): ?>
+                    <tr><td colspan="6" class="text-center text-muted py-4">Belum ada agenda kegiatan yang diinput.</td></tr>
+                <?php else: ?>
+                    <?php foreach ($agendas as $i => $row): ?>
+                    <tr>
+                        <td><?= $i + 1 ?></td>
+                        <td>
+                            <div class="fw-semibold"><?= htmlspecialchars($row['nama_kegiatan']) ?></div>
+                            <?php if ($row['jenis_kegiatan']): ?>
+                            <span class="badge bg-info text-dark mt-1"><?= htmlspecialchars($row['jenis_kegiatan']) ?></span>
+                            <?php endif; ?>
+                            <?php if ($row['peserta']): ?>
+                            <div class="text-muted small mt-1"><i class="bi bi-people me-1"></i><?= htmlspecialchars($row['peserta']) ?></div>
+                            <?php endif; ?>
+                            <?php if ($row['keterangan']): ?>
+                            <div class="text-muted small mt-1"><i class="bi bi-chat-left-text me-1"></i><?= htmlspecialchars($row['keterangan']) ?></div>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div>
+                                <?= formatDate($row['tanggal_kegiatan']) ?>
+                                <?php if (!empty($row['tanggal_selesai']) && $row['tanggal_selesai'] !== $row['tanggal_kegiatan']): ?>
+                                    <span class="text-muted">s/d</span> <?= formatDate($row['tanggal_selesai']) ?>
+                                <?php endif; ?>
+                            </div>
+                            <?php if ($row['waktu']): ?>
+                            <small class="text-muted d-block"><i class="bi bi-clock me-1"></i><?= htmlspecialchars($row['waktu']) ?></small>
+                            <?php endif; ?>
+                            <small class="text-muted d-block"><i class="bi bi-geo-alt me-1"></i><?= htmlspecialchars($row['lokasi']) ?></small>
+                        </td>
+                        <td class="text-center">
+                            <?php if ($row['dokumentasi']): ?>
+                            <a href="<?= UPLOAD_URL . htmlspecialchars($row['dokumentasi']) ?>" target="_blank">
+                                <img src="<?= UPLOAD_URL . htmlspecialchars($row['dokumentasi']) ?>" class="img-preview" alt="Dokumentasi">
+                            </a>
+                            <?php else: ?>-<?php endif; ?>
+                        </td>
+                        <td class="text-center">
+                            <?php if (!empty($row['deleted_by_admin'])): ?>
+                                <span class="badge bg-secondary"><i class="bi bi-trash me-1"></i>Dihapus oleh Admin</span>
+                                <?php if (!empty($row['deleted_at'])): ?>
+                                <div class="text-muted small mt-1" style="font-size:0.7rem"><?= htmlspecialchars(formatDate($row['deleted_at'])) ?></div>
+                                <?php endif; ?>
+                            <?php elseif ($row['status_verifikasi'] === 'disetujui'): ?>
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Terverifikasi</span>
+                                <?php if ($row['verifier_nama']): ?>
+                                <div class="text-muted small mt-1" style="font-size:0.7rem">oleh <?= htmlspecialchars($row['verifier_nama']) ?></div>
+                                <?php endif; ?>
+                            <?php elseif ($row['status_verifikasi'] === 'ditolak'): ?>
+                                <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Ditolak</span>
+                            <?php else: ?>
+                                <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Menunggu</span>
+                            <?php endif; ?>
+                            <?php if (!empty($row['catatan_admin'])): ?>
+                                <div class="text-muted small mt-1" style="font-size:0.72rem"><?= htmlspecialchars($row['catatan_admin']) ?></div>
+                            <?php endif; ?>
+                        </td>
+                        <td class="text-center">
+                            <?php if (empty($row['deleted_by_admin']) && $row['status_verifikasi'] === 'menunggu'): ?>
+                            <button class="btn btn-sm btn-danger btn-action btn-delete"
+                                data-url="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=delete&id=<?= $row['id'] ?>"
+                                data-label="<?= htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES) ?>">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            <?php else: ?>
+                            <span class="text-muted">-</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<?php include __DIR__ . '/../includes/footer.php'; ?>

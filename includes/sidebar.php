@@ -1,0 +1,138 @@
+<?php
+// includes/sidebar.php
+$currentPage = basename($_SERVER['PHP_SELF']);
+$user = currentUser();
+$userInitial = strtoupper(substr($user['nama'], 0, 1));
+
+// Pages that belong to the "Laporan" group
+$laporanPages = ['laporan_berita.php', 'monitoring_media.php', 'laporan_bkhit.php', 'laporan_kegiatan.php'];
+$laporanActive = in_array($currentPage, $laporanPages);
+
+$laporanItems = [
+    ['href' => BASE_URL . '/pages/laporan_berita.php',   'icon' => 'bi-newspaper',         'label' => 'Laporan Kehumasan',          'page' => 'laporan_berita.php'],
+    ['href' => BASE_URL . '/pages/monitoring_media.php', 'icon' => 'bi-broadcast-pin',     'label' => 'Monitoring & Analisis Media','page' => 'monitoring_media.php'],
+    ['href' => BASE_URL . '/pages/laporan_bkhit.php',    'icon' => 'bi-file-earmark-text', 'label' => 'Laporan Publikasi BKHIT',    'page' => 'laporan_bkhit.php'],
+    ['href' => BASE_URL . '/pages/laporan_kegiatan.php', 'icon' => 'bi-journal-check',     'label' => 'Laporan Kegiatan',           'page' => 'laporan_kegiatan.php'],
+];
+
+if ($user['role'] === 'pimpinan') {
+    $navItems = [
+        ['href' => BASE_URL . '/pages/dashboard.php',    'icon' => 'bi-speedometer2',     'label' => 'Dashboard Pimpinan', 'page' => 'dashboard.php'],
+        ['href' => BASE_URL . '/pages/data_petugas.php', 'icon' => 'bi-person-lines-fill', 'label' => 'Data Petugas',       'page' => 'data_petugas.php'],
+    ];
+} elseif ($user['role'] === 'admin') {
+    $navItems = [
+        ['href' => BASE_URL . '/pages/dashboard.php',  'icon' => 'bi-speedometer2', 'label' => 'Dashboard Umum',       'page' => 'dashboard.php'],
+        ['href' => BASE_URL . '/pages/input_data.php', 'icon' => 'bi-plus-circle',  'label' => 'Input Data Publikasi', 'page' => 'input_data.php'],
+    ];
+} else {
+    $navItems = [
+        ['href' => BASE_URL . '/pages/dashboard.php',        'icon' => 'bi-speedometer2',  'label' => 'Dashboard Umum',       'page' => 'dashboard.php'],
+        ['href' => BASE_URL . '/pages/input_data.php',       'icon' => 'bi-plus-circle',   'label' => 'Input Data Publikasi', 'page' => 'input_data.php'],
+        ['href' => BASE_URL . '/pages/agenda_kegiatan.php',  'icon' => 'bi-calendar-check','label' => 'Agenda Kegiatan',      'page' => 'agenda_kegiatan.php'],
+        ['href' => BASE_URL . '/pages/riwayat_kegiatan.php', 'icon' => 'bi-clock-history', 'label' => 'Riwayat Kegiatan',     'page' => 'riwayat_kegiatan.php'],
+    ];
+}
+
+$pendingAgendaCount = 0;
+if ($user['role'] === 'admin') {
+    try {
+        $pdoSidebar = getDB();
+        ensureAgendaKegiatanTable($pdoSidebar);
+        $pendingAgendaCount = (int)$pdoSidebar->query("SELECT COUNT(*) FROM agenda_kegiatan WHERE hidden_from_verifikasi=0 AND status_verifikasi='menunggu'")->fetchColumn();
+    } catch (Throwable $e) {
+        $pendingAgendaCount = 0;
+    }
+}
+
+$adminItems = [
+    ['href' => BASE_URL . '/admin/verifikasi_kegiatan.php', 'icon' => 'bi-patch-check',       'label' => 'Verifikasi Kegiatan', 'page' => 'verifikasi_kegiatan.php', 'badge' => $pendingAgendaCount],
+    ['href' => BASE_URL . '/pages/data_petugas.php',        'icon' => 'bi-person-lines-fill', 'label' => 'Data Petugas',        'page' => 'data_petugas.php'],
+    ['href' => BASE_URL . '/admin/users.php',               'icon' => 'bi-people',            'label' => 'Kelola Pengguna',     'page' => 'users.php'],
+    ['href' => BASE_URL . '/admin/categories.php',          'icon' => 'bi-tags',          'label' => 'Kategori Berita',     'page' => 'categories.php'],
+    ['href' => BASE_URL . '/admin/wilker.php',              'icon' => 'bi-geo-alt',       'label' => 'Wilayah Kerja',       'page' => 'wilker.php'],
+    ['href' => BASE_URL . '/admin/media_sosial.php',        'icon' => 'bi-share',         'label' => 'Akun Media Sosial',   'page' => 'media_sosial.php'],
+    ['href' => BASE_URL . '/admin/activity_log.php',        'icon' => 'bi-clock-history', 'label' => 'Riwayat Aktivitas',   'page' => 'activity_log.php'],
+];
+?>
+<nav id="sidebar">
+
+    <!-- ── Main Navigation ── -->
+    <div class="sidebar-nav">
+        <div class="sidebar-label">Menu Utama</div>
+
+        <?php if ($user['role'] === 'admin'): ?>
+        <a href="<?= BASE_URL ?>/pages/dashboard.php"
+           class="sidebar-link <?= $currentPage === 'dashboard.php' ? 'active' : '' ?>">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard Umum</span>
+        </a>
+
+        <div class="sidebar-label">Administrasi</div>
+        <?php foreach ($adminItems as $item): ?>
+        <a href="<?= $item['href'] ?>"
+           class="sidebar-link <?= $currentPage === $item['page'] ? 'active' : '' ?>">
+            <i class="bi <?= $item['icon'] ?>"></i>
+            <span><?= $item['label'] ?></span>
+            <?php if (!empty($item['badge'])): ?>
+            <span class="badge bg-warning text-dark ms-auto rounded-pill" style="font-size:0.65rem;"><?= (int)$item['badge'] ?></span>
+            <?php endif; ?>
+        </a>
+        <?php endforeach; ?>
+
+        <div class="sidebar-label">Publikasi &amp; Laporan</div>
+        <a href="<?= BASE_URL ?>/pages/input_data.php"
+           class="sidebar-link <?= $currentPage === 'input_data.php' ? 'active' : '' ?>">
+            <i class="bi bi-plus-circle"></i>
+            <span>Input Data Publikasi</span>
+        </a>
+        <?php else: ?>
+        <?php foreach ($navItems as $item): ?>
+        <a href="<?= $item['href'] ?>"
+           class="sidebar-link <?= $currentPage === $item['page'] ? 'active' : '' ?>">
+            <i class="bi <?= $item['icon'] ?>"></i>
+            <span><?= $item['label'] ?></span>
+        </a>
+        <?php endforeach; ?>
+        <?php endif; ?>
+
+        <!-- ── Laporan (accordion) ── -->
+        <div class="sidebar-group <?= $laporanActive ? 'open' : '' ?>">
+            <button type="button" class="sidebar-link sidebar-group-toggle w-100"
+                    onclick="this.closest('.sidebar-group').classList.toggle('open')">
+                <i class="bi bi-clipboard-data"></i>
+                <span>Laporan</span>
+                <i class="bi bi-chevron-down sidebar-chevron ms-auto"></i>
+            </button>
+            <div class="sidebar-group-body">
+                <?php foreach ($laporanItems as $item): ?>
+                <a href="<?= $item['href'] ?>"
+                   class="sidebar-link sidebar-child <?= $currentPage === $item['page'] ? 'active' : '' ?>">
+                    <i class="bi <?= $item['icon'] ?>"></i>
+                    <span><?= $item['label'] ?></span>
+                </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Footer: User Info ── -->
+    <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+            <div class="sidebar-avatar"><?= $userInitial ?></div>
+            <div class="overflow-hidden">
+                <div class="sidebar-user-name"><?= htmlspecialchars($user['nama']) ?></div>
+                <div class="sidebar-user-role">
+                    <?= ucfirst($user['role']) ?> &bull;
+                    <a href="<?= BASE_URL ?>/pages/profil.php">Profil</a>
+                </div>
+            </div>
+        </div>
+        <a href="<?= BASE_URL ?>/logout.php" class="sidebar-logout">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+        <div class="sidebar-credit">Created by Novia aulianty | PKL Uniska 2026</div>
+    </div>
+
+</nav>

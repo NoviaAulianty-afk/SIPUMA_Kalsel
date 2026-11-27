@@ -1,0 +1,35 @@
+# SIPUMA KALSEL - Apache Configuration
+Options -Indexes
+
+# Protect sensitive files
+<FilesMatch "\.(sql|log|env|json|lock|md|gitignore)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Protect install scripts - remove these after setup
+<FilesMatch "^(install|setup_db|verify_db|make_logo)\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Protect config and vendor
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redirect /SIPUMA Kalsel/ root to index.php
+    RewriteRule ^$ index.php [L]
+
+    # Prevent direct access to config/ and vendor/
+    RewriteRule ^config/ - [F,L]
+    RewriteRule ^vendor/ - [F,L]
+</IfModule>
+
+# PHP settings
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 60
+</IfModule>
