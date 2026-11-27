@@ -83,9 +83,12 @@ function isUserSuperAdmin(PDO $pdo, ?int $userId): bool {
 }
 
 function canAdminModifyCreator(PDO $pdo, ?int $creatorId): bool {
-    if (!isAdmin()) return false;
+    if (isPimpinan()) return false;
     if (isSuperAdmin()) return true;
-    return !isUserSuperAdmin($pdo, $creatorId);
+    if (isAdmin()) {
+        return !isUserSuperAdmin($pdo, $creatorId);
+    }
+    return true;
 }
 
 function requireAdminCanModifyCreator(PDO $pdo, ?int $creatorId, string $fallbackUrl): void {
@@ -104,7 +107,7 @@ function requireAdminCanModifyCreator(PDO $pdo, ?int $creatorId, string $fallbac
 }
 
 function assertAdminCanModifyRecord(PDO $pdo, string $table, int $id, string $redirectUrl = ''): void {
-    if (isSuperAdmin() || !$id) {
+    if (!isAdmin() || isSuperAdmin() || !$id) {
         return;
     }
     $st = $pdo->prepare("SELECT created_by FROM `$table` WHERE id = ? LIMIT 1");

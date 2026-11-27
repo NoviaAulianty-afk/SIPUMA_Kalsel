@@ -1,0 +1,39 @@
+name: Deploy ke InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Upload ke Hosting InfinityFree (FTP)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode dari GitHub
+        uses: actions/checkout@v4
+
+      - name: Sinkronkan file ke InfinityFree via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          server-dir: /sistem-informasi-publikasi.rf.gd/htdocs/
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            config/config.php
+            config/database.php
+            uploads/**
+            *.log
+            install.php
+            setup_db.php
+            test_login.php
+            verify_db.php
+            make_logo.php

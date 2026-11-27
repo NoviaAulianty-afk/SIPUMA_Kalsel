@@ -47,12 +47,12 @@ if ($user['role'] === 'admin') {
 
 $adminItems = [
     ['href' => BASE_URL . '/admin/verifikasi_kegiatan.php', 'icon' => 'bi-patch-check',       'label' => 'Verifikasi Kegiatan', 'page' => 'verifikasi_kegiatan.php', 'badge' => $pendingAgendaCount],
+    ['href' => BASE_URL . '/admin/categories.php',          'icon' => 'bi-tags',              'label' => 'Kategori Berita',     'page' => 'categories.php'],
+    ['href' => BASE_URL . '/admin/wilker.php',              'icon' => 'bi-geo-alt',           'label' => 'Wilayah Kerja',       'page' => 'wilker.php'],
+    ['href' => BASE_URL . '/admin/media_sosial.php',        'icon' => 'bi-share',             'label' => 'Akun Media Sosial',   'page' => 'media_sosial.php'],
     ['href' => BASE_URL . '/pages/data_petugas.php',        'icon' => 'bi-person-lines-fill', 'label' => 'Data Petugas',        'page' => 'data_petugas.php'],
     ['href' => BASE_URL . '/admin/users.php',               'icon' => 'bi-people',            'label' => 'Kelola Pengguna',     'page' => 'users.php'],
-    ['href' => BASE_URL . '/admin/categories.php',          'icon' => 'bi-tags',          'label' => 'Kategori Berita',     'page' => 'categories.php'],
-    ['href' => BASE_URL . '/admin/wilker.php',              'icon' => 'bi-geo-alt',       'label' => 'Wilayah Kerja',       'page' => 'wilker.php'],
-    ['href' => BASE_URL . '/admin/media_sosial.php',        'icon' => 'bi-share',         'label' => 'Akun Media Sosial',   'page' => 'media_sosial.php'],
-    ['href' => BASE_URL . '/admin/activity_log.php',        'icon' => 'bi-clock-history', 'label' => 'Riwayat Aktivitas',   'page' => 'activity_log.php'],
+    ['href' => BASE_URL . '/admin/activity_log.php',        'icon' => 'bi-clock-history',     'label' => 'Riwayat Aktivitas',   'page' => 'activity_log.php'],
 ];
 ?>
 <nav id="sidebar">
