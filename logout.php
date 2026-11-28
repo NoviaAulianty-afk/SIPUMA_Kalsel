@@ -87,14 +87,23 @@ if (!headers_sent()) {
         <h4 class="fw-bold text-white mb-2">Anda Berhasil Keluar</h4>
         <p class="exit-note mb-4">
             Sesi Anda di <strong><?= APP_NAME ?></strong> telah diakhiri dengan aman.
-            Silakan tutup tab browser ini, atau klik tombol di bawah jika ingin login kembali (username &amp; sandi yang tersimpan di browser tetap aman).
+            Anda akan dialihkan keluar dari website dalam beberapa detik...
         </p>
 
         <div class="d-grid gap-2">
+            <a href="https://www.google.com" class="btn btn-outline-light py-2">
+                <i class="bi bi-box-arrow-up-right me-2"></i>Keluar Sekarang
+            </a>
             <a href="<?= BASE_URL ?>/login.php" class="btn btn-primary fw-semibold py-2">
                 <i class="bi bi-box-arrow-in-right me-2"></i>Login Kembali
             </a>
         </div>
     </div>
+
+    <script>
+        setTimeout(function () {
+            window.location.replace('https://www.google.com');
+        }, 1800);
+    </script>
 </body>
 </html>
