@@ -87,41 +87,14 @@ if (!headers_sent()) {
         <h4 class="fw-bold text-white mb-2">Anda Berhasil Keluar</h4>
         <p class="exit-note mb-4">
             Sesi Anda di <strong><?= APP_NAME ?></strong> telah diakhiri dengan aman.
-            Anda dapat menutup tab atau browser ini sekarang. Untuk masuk lagi, Anda harus login kembali (sandi tersimpan di browser tetap aman).
+            Silakan tutup tab browser ini, atau klik tombol di bawah jika ingin login kembali (username &amp; sandi yang tersimpan di browser tetap aman).
         </p>
 
-        <div id="closeBlockedMsg" class="alert alert-warning py-2 px-3 small d-none mb-3" style="background:rgba(251,191,36,0.14);border-color:rgba(251,191,36,0.35);color:#fde68a;">
-            Browser memblokir penutupan tab otomatis. Silakan tutup tab browser ini secara manual (ikon <strong>&times;</strong> pada tab atau tekan <strong>Ctrl+W</strong>).
-        </div>
-
         <div class="d-grid gap-2">
-            <button type="button" id="btnCloseTab" class="btn btn-danger fw-semibold py-2">
-                <i class="bi bi-x-circle me-2"></i>Tutup Halaman Web
-            </button>
-            <a href="<?= BASE_URL ?>/login.php" class="btn btn-outline-light py-2">
+            <a href="<?= BASE_URL ?>/login.php" class="btn btn-primary fw-semibold py-2">
                 <i class="bi bi-box-arrow-in-right me-2"></i>Login Kembali
             </a>
         </div>
     </div>
-
-    <script>
-        function tryCloseWindow() {
-            window.open('', '_self');
-            window.close();
-            setTimeout(function () {
-                if (!window.closed) {
-                    document.getElementById('closeBlockedMsg').classList.remove('d-none');
-                }
-            }, 250);
-        }
-
-        // Coba tutup otomatis jika diizinkan oleh browser (mis. mode PWA / popup)
-        window.addEventListener('load', function () {
-            window.open('', '_self');
-            window.close();
-        });
-
-        document.getElementById('btnCloseTab').addEventListener('click', tryCloseWindow);
-    </script>
 </body>
 </html>
