@@ -39,9 +39,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Edit Pengguna</h4>
         <div class="page-subtitle">Ubah data akun pengguna</div>
     </div>
-    <a href="<?= BASE_URL ?>/admin/users.php" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 <div class="card">
     <div class="card-header"><i class="bi bi-person me-2 text-primary"></i><strong>Edit Pengguna</strong></div>

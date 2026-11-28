@@ -20,9 +20,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Edit Wilayah Kerja</h4>
         <div class="page-subtitle">Ubah data wilayah kerja</div>
     </div>
-    <a href="<?= BASE_URL ?>/admin/wilker.php" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 <div class="card">
     <div class="card-header"><i class="bi bi-geo-alt me-2 text-primary"></i><strong>Edit Wilker</strong></div>

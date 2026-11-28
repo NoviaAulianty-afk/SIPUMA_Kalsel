@@ -14,9 +14,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Tambah Wilayah Kerja</h4>
         <div class="page-subtitle">Tambahkan wilayah kerja baru</div>
     </div>
-    <a href="<?= htmlspecialchars($backUrl) ?>" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 <div class="card card-accent-sky">
     <div class="card-header"><i class="bi bi-geo-alt me-2 text-primary"></i><strong>Form Tambah Wilayah Kerja</strong></div>

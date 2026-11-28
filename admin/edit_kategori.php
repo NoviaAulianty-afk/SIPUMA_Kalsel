@@ -20,9 +20,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Edit Kategori Berita</h4>
         <div class="page-subtitle">Ubah data kategori berita</div>
     </div>
-    <a href="<?= BASE_URL ?>/admin/categories.php" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 <div class="card">
     <div class="card-header"><i class="bi bi-tags me-2 text-primary"></i><strong>Edit Kategori</strong></div>

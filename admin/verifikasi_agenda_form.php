@@ -36,9 +36,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Form Verifikasi Agenda Kegiatan</h4>
         <div class="page-subtitle">Periksa detail kegiatan dan tentukan status verifikasi</div>
     </div>
-    <a href="<?= htmlspecialchars($backUrl) ?>" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 
 <div class="card card-accent-sky">

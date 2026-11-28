@@ -31,9 +31,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Tambah Pengguna</h4>
         <div class="page-subtitle">Buat akun pengguna baru aplikasi <?= APP_NAME ?></div>
     </div>
-    <a href="<?= htmlspecialchars($backUrl) ?>" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 <div class="card card-accent-sky">
     <div class="card-header"><i class="bi bi-person-plus me-2 text-primary"></i><strong>Form Tambah Pengguna</strong></div>

@@ -29,9 +29,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Edit Data Ucapan</h4>
         <div class="page-subtitle">Ubah data ucapan selamat dan hari besar yang sudah diinput</div>
     </div>
-    <a href="<?= htmlspecialchars($backUrl) ?>" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 
 <div class="card">

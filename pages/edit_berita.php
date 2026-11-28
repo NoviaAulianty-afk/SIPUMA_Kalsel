@@ -32,9 +32,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Edit Data Berita</h4>
         <div class="page-subtitle">Ubah data rekap pemberitaan yang sudah diinput</div>
     </div>
-    <a href="<?= htmlspecialchars($backUrl) ?>" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 
 <div class="card">

@@ -96,9 +96,6 @@ include __DIR__ . '/../includes/header.php';
         <h4 class="page-title mb-0">Edit Informasi Akun</h4>
         <div class="page-subtitle">Perbarui foto profil, nama, kontak, jabatan, dan alamat Anda</div>
     </div>
-    <a href="<?= htmlspecialchars($backUrl) ?>" class="btn btn-sm btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
 </div>
 
 <div class="card card-accent-sky">
