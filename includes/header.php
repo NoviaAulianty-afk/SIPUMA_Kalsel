@@ -77,11 +77,21 @@ if (
             </a>
         </div>
 
-        <!-- Right: user menu dropdown -->
+        <!-- Right: user info (desktop link / mobile dropdown) -->
         <div class="d-flex align-items-center gap-2 ms-auto">
 
-            <!-- User Dropdown (visible on mobile & desktop) -->
-            <div class="dropdown">
+            <!-- Desktop: User Pill langsung ke Profil (Logout ada di bawah sidebar) -->
+            <a href="<?= BASE_URL ?>/pages/profil.php" class="topbar-user-pill text-decoration-none d-none d-lg-flex">
+                <div class="topbar-avatar"><?= $userInitial ?></div>
+                <span><?= htmlspecialchars($user['nama']) ?></span>
+                <span class="badge ms-1"
+                      style="background:<?= $user['role']==='admin' ? 'rgba(251,191,36,0.2);color:#fbbf24' : ($user['role']==='pimpinan' ? 'rgba(56,189,248,0.2);color:#38bdf8' : 'rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)') ?>;font-size:0.6rem;border-radius:4px">
+                    <?= ucfirst($user['role']) ?>
+                </span>
+            </a>
+
+            <!-- Mobile / Tablet: User Dropdown dengan Profil & Logout -->
+            <div class="dropdown d-lg-none">
                 <button type="button"
                         class="topbar-user-pill border-0 dropdown-toggle"
                         id="topbarUserMenu"
@@ -89,13 +99,9 @@ if (
                         aria-expanded="false">
                     <div class="topbar-avatar"><?= $userInitial ?></div>
                     <span class="d-none d-sm-inline"><?= htmlspecialchars($user['nama']) ?></span>
-                    <span class="badge ms-1 d-none d-md-inline"
-                          style="background:<?= $user['role']==='admin' ? 'rgba(251,191,36,0.2);color:#fbbf24' : ($user['role']==='pimpinan' ? 'rgba(56,189,248,0.2);color:#38bdf8' : 'rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)') ?>;font-size:0.6rem;border-radius:4px">
-                        <?= ucfirst($user['role']) ?>
-                    </span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" aria-labelledby="topbarUserMenu" style="min-width:190px;border-radius:12px;">
-                    <li class="px-3 py-2 border-bottom d-sm-none">
+                    <li class="px-3 py-2 border-bottom">
                         <div class="fw-semibold small"><?= htmlspecialchars($user['nama']) ?></div>
                         <div class="text-muted" style="font-size:0.72rem"><?= ucfirst($user['role']) ?></div>
                     </li>

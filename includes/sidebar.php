@@ -128,7 +128,7 @@ $adminItems = [
                 </div>
             </div>
         </div>
-        <a href="<?= BASE_URL ?>/logout.php" class="sidebar-logout">
+        <a href="<?= BASE_URL ?>/logout.php" class="sidebar-logout d-none d-lg-flex">
             <i class="bi bi-box-arrow-right"></i>
             <span>Logout</span>
         </a>
