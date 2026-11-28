@@ -1219,24 +1219,6 @@ a:hover { text-decoration: none; }
     backdrop-filter: blur(2px);
 }
 
-.topbar-logout-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(239, 68, 68, 0.16);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    color: #fecaca;
-    font-size: 0.78rem;
-    font-weight: 600;
-    transition: all 0.2s ease;
-}
-.topbar-logout-btn:hover {
-    background: rgba(239, 68, 68, 0.28);
-    color: #fff;
-}
-
 .sidebar-overlay.active { display: block; }
 
 /* ============================================================

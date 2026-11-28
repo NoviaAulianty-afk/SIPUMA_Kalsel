@@ -179,7 +179,7 @@
     });
 
     document.addEventListener('click', function (event) {
-        const logoutEl = event.target.closest('.sidebar-logout, .topbar-logout-btn');
+        const logoutEl = event.target.closest('.sidebar-logout, .sidebar-logout-trigger');
         if (!logoutEl) return;
         event.preventDefault();
         const logoutHref = logoutEl.getAttribute('href') || (BASE_URL + '/logout.php');

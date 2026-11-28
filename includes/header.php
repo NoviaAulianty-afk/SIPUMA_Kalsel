@@ -77,24 +77,43 @@ if (
             </a>
         </div>
 
-        <!-- Right: user info -->
+        <!-- Right: user menu dropdown -->
         <div class="d-flex align-items-center gap-2 ms-auto">
 
-            <!-- User Pill -->
-            <a href="<?= BASE_URL ?>/pages/profil.php" class="topbar-user-pill text-decoration-none d-none d-md-flex">
-                <div class="topbar-avatar"><?= $userInitial ?></div>
-                <span><?= htmlspecialchars($user['nama']) ?></span>
-                <span class="badge ms-1"
-                      style="background:<?= $user['role']==='admin' ? 'rgba(251,191,36,0.2);color:#fbbf24' : ($user['role']==='pimpinan' ? 'rgba(56,189,248,0.2);color:#38bdf8' : 'rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)') ?>;font-size:0.6rem;border-radius:4px">
-                    <?= ucfirst($user['role']) ?>
-                </span>
-            </a>
-
-            <!-- Logout Button (always visible on mobile & desktop) -->
-            <a href="<?= BASE_URL ?>/logout.php" class="topbar-logout-btn text-decoration-none" title="Keluar dari sistem">
-                <i class="bi bi-box-arrow-right"></i>
-                <span>Keluar</span>
-            </a>
+            <!-- User Dropdown (visible on mobile & desktop) -->
+            <div class="dropdown">
+                <button type="button"
+                        class="topbar-user-pill border-0 dropdown-toggle"
+                        id="topbarUserMenu"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                    <div class="topbar-avatar"><?= $userInitial ?></div>
+                    <span class="d-none d-sm-inline"><?= htmlspecialchars($user['nama']) ?></span>
+                    <span class="badge ms-1 d-none d-md-inline"
+                          style="background:<?= $user['role']==='admin' ? 'rgba(251,191,36,0.2);color:#fbbf24' : ($user['role']==='pimpinan' ? 'rgba(56,189,248,0.2);color:#38bdf8' : 'rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)') ?>;font-size:0.6rem;border-radius:4px">
+                        <?= ucfirst($user['role']) ?>
+                    </span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" aria-labelledby="topbarUserMenu" style="min-width:190px;border-radius:12px;">
+                    <li class="px-3 py-2 border-bottom d-sm-none">
+                        <div class="fw-semibold small"><?= htmlspecialchars($user['nama']) ?></div>
+                        <div class="text-muted" style="font-size:0.72rem"><?= ucfirst($user['role']) ?></div>
+                    </li>
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="<?= BASE_URL ?>/pages/profil.php">
+                            <i class="bi bi-person-circle text-primary"></i>
+                            <span>Profil Saya</span>
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger sidebar-logout-trigger" href="<?= BASE_URL ?>/logout.php">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Keluar (Logout)</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
 
         </div>
 
