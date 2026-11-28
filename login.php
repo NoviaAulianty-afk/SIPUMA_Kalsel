@@ -10,6 +10,7 @@ if (isLoggedIn()) {
 }
 
 $error = '';
+$logoutSuccess = trim($_GET['success'] ?? '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
@@ -99,6 +100,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <span style="font-size:0.65rem;color:rgba(255,255,255,0.25);font-weight:600;letter-spacing:0.08em">SIGN IN</span>
             <div class="login-divider-line"></div>
         </div>
+
+        <!-- Success Alert (misal setelah Logout) -->
+        <?php if ($logoutSuccess): ?>
+        <div class="alert d-flex align-items-center gap-2 mb-3 py-2"
+             style="background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.35);border-radius:8px;color:#86efac;font-size:0.82rem">
+            <i class="bi bi-check-circle-fill" style="color:#22c55e"></i>
+            <?= htmlspecialchars($logoutSuccess) ?>
+        </div>
+        <?php endif; ?>
 
         <!-- Error Alert -->
         <?php if ($error): ?>

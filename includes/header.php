@@ -90,6 +90,12 @@ if (
                 </span>
             </a>
 
+            <!-- Logout Button (always visible on mobile & desktop) -->
+            <a href="<?= BASE_URL ?>/logout.php" class="topbar-logout-btn text-decoration-none" title="Keluar dari sistem">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Keluar</span>
+            </a>
+
         </div>
 
     </div>

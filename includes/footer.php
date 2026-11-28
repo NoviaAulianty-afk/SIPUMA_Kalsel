@@ -172,6 +172,36 @@
     });
 <?php endif; ?>
 
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
+    document.addEventListener('click', function (event) {
+        const logoutEl = event.target.closest('.sidebar-logout, .topbar-logout-btn');
+        if (!logoutEl) return;
+        event.preventDefault();
+        const logoutHref = logoutEl.getAttribute('href') || (BASE_URL + '/logout.php');
+        if (window.Swal) {
+            Swal.fire({
+                title: 'Keluar dari Sistem?',
+                text: 'Anda harus login kembali untuk mengakses aplikasi.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, Keluar',
+                cancelButtonText: 'Batal'
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    window.location.assign(logoutHref);
+                }
+            });
+        } else if (window.confirm('Yakin ingin keluar dari sistem?')) {
+            window.location.assign(logoutHref);
+        }
+    });
 </script>
 </body>
 </html>
