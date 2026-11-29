@@ -35,21 +35,21 @@ include __DIR__ . '/../includes/header.php';
 <div class="card card-accent-sky">
     <div class="card-header"><i class="bi bi-person-plus me-2 text-primary"></i><strong>Form Tambah Pengguna</strong></div>
     <div class="card-body">
-        <form method="POST" action="<?= BASE_URL ?>/api/users_api.php?action=create" enctype="multipart/form-data">
+        <form method="POST" action="<?= BASE_URL ?>/api/users_api.php?action=create" enctype="multipart/form-data" autocomplete="off">
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
-                    <input type="text" name="nama" class="form-control" required autofocus>
+                    <input type="text" name="nama" class="form-control" required autofocus autocomplete="off">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Username <span class="text-danger">*</span></label>
-                    <input type="text" name="username" class="form-control" required>
+                    <input type="text" name="username" class="form-control" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly');">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Password <span class="text-danger">*</span></label>
                     <div class="input-group">
-                        <input type="password" name="password" id="add_u_password" class="form-control" required minlength="6" placeholder="Minimal 6 karakter">
+                        <input type="password" name="password" id="add_u_password" class="form-control" required minlength="6" placeholder="Minimal 6 karakter" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
                         <button type="button" class="btn btn-outline-secondary" id="btnToggleAddPwd" title="Lihat/Sembunyikan Password">
                             <i class="bi bi-eye"></i>
                         </button>
