@@ -32,7 +32,12 @@ switch ($action) {
         $judul  = trim($_POST['judul_kegiatan'] ?? '');
         $jumlah = (int)($_POST['jumlah'] ?? 1);
         $link   = trim($_POST['link_hasil_kegiatan'] ?? '') ?: null;
-        if (!$id || !$judul || $jumlah < 0) jsonResponse(['error' => 'Input tidak valid. Jumlah tidak boleh kurang dari 0.'], 400);
+        if (!$id || !$judul || $jumlah < 0) {
+            if (empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                header('Location: ' . BASE_URL . "/pages/edit_internal.php?id=$id&error=" . urlencode('Input tidak valid. Jumlah tidak boleh kurang dari 0.')); exit;
+            }
+            jsonResponse(['error' => 'Input tidak valid. Jumlah tidak boleh kurang dari 0.'], 400);
+        }
         if ($tanggal !== '') {
             $validDate = DateTime::createFromFormat('!Y-m-d', $tanggal);
             if (!$validDate || $validDate->format('Y-m-d') !== $tanggal) {

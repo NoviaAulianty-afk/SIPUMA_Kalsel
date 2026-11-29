@@ -65,7 +65,7 @@ $printer = currentUser()['nama'];
         font-size: 11pt;
         color: #000;
         background: #fff;
-        padding: 20px;
+        padding: 20px 36px;
     }
 
     /* ── Print toolbar (tidak ikut dicetak) ── */
@@ -103,8 +103,8 @@ $printer = currentUser()['nama'];
     /* ── Print content ── */
     .print-content {
         width: 100%;
-        margin: 68px 0 30px;
-        padding: 12px 32px 0;
+        margin: 64px 0 30px;
+        padding: 16px 24px 0;
     }
 
     /* Header laporan */
@@ -203,9 +203,9 @@ $printer = currentUser()['nama'];
     /* ── @media print — sembunyikan toolbar ── */
     @media print {
         .print-toolbar { display: none !important; }
-        .print-content { margin-top: 0; padding: 14px 14px 0; }
+        .print-content { margin-top: 0; padding: 16px 22px 0; }
         body { padding: 0; }
-        @page { size: A4 landscape; margin: 2cm 1.7cm 1.7cm; }
+        @page { size: A4 landscape; margin: 2cm 2.2cm 1.8cm 2.2cm; }
     }
 </style>
 </head>

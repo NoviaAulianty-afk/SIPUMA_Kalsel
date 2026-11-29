@@ -90,7 +90,8 @@ switch ($action) {
         }
 
         if (!$id || !$judul || !$waktu || !$wilkerId || !$catId) {
-            jsonResponse(['error' => 'Input tidak lengkap.'], 400);
+            if (!empty($_SERVER['HTTP_X_REQUESTED_WITH'])) jsonResponse(['error' => 'Input tidak lengkap.'], 400);
+            redirectBack('Input tidak lengkap.', 'error', BASE_URL . "/pages/edit_berita.php?id=$id");
         }
 
         $gambar = uploadImage('bukti_gambar', 'rekap_pemberitaan');

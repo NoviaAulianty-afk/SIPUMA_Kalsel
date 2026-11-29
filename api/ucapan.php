@@ -37,9 +37,17 @@ switch ($action) {
         $ig     = trim($_POST['link_ig'] ?? '') ?: null;
         $fb     = trim($_POST['link_fb'] ?? '') ?: null;
         $tiktok = trim($_POST['link_tiktok'] ?? '') ?: null;
-        if (!$id || !$judul || !$waktu) jsonResponse(['error' => 'Input tidak lengkap.'], 400);
+        if (!$id || !$judul || !$waktu) {
+            if (empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                header('Location: ' . BASE_URL . "/pages/edit_ucapan.php?id=$id&error=" . urlencode('Input tidak lengkap.')); exit;
+            }
+            jsonResponse(['error' => 'Input tidak lengkap.'], 400);
+        }
         $gambar = uploadImage('bukti_gambar', 'ucapan');
         if (isset($_FILES['bukti_gambar']) && $_FILES['bukti_gambar']['error'] !== UPLOAD_ERR_NO_FILE && !$gambar) {
+            if (empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                header('Location: ' . BASE_URL . "/pages/edit_ucapan.php?id=$id&error=" . urlencode('Gambar gagal diunggah. Periksa format dan ukuran file.')); exit;
+            }
             jsonResponse(['error' => 'Gambar gagal diunggah. Periksa format dan ukuran file.'], 400);
         }
         if (!$gambar) $gambar = $_POST['existing_bukti_gambar'] ?? null;
