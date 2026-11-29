@@ -74,7 +74,7 @@ include __DIR__ . '/../includes/header.php';
                 <div class="d-flex align-items-center gap-2 mt-1">
                     <input type="password" id="det_pwd_input" class="form-control form-control-sm" value="<?= htmlspecialchars($pwdPlain) ?>" readonly style="max-width:220px">
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="btnToggleDetPwd">
-                        <i class="bi bi-eye"></i>
+                        <i class="bi bi-eye-slash"></i>
                     </button>
                 </div>
                 <?php else: ?>
@@ -130,10 +130,10 @@ document.getElementById('btnToggleDetPwd')?.addEventListener('click', function()
     const inp = document.getElementById('det_pwd_input');
     if (inp.type === 'password') {
         inp.type = 'text';
-        this.innerHTML = '<i class="bi bi-eye-slash"></i>';
+        this.innerHTML = '<i class="bi bi-eye"></i>';
     } else {
         inp.type = 'password';
-        this.innerHTML = '<i class="bi bi-eye"></i>';
+        this.innerHTML = '<i class="bi bi-eye-slash"></i>';
     }
 });
 </script>

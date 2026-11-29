@@ -51,7 +51,7 @@ include __DIR__ . '/../includes/header.php';
                     <div class="input-group">
                         <input type="password" name="password" id="add_u_password" class="form-control" required minlength="6" placeholder="Minimal 6 karakter" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
                         <button type="button" class="btn btn-outline-secondary" id="btnToggleAddPwd" title="Lihat/Sembunyikan Password">
-                            <i class="bi bi-eye"></i>
+                            <i class="bi bi-eye-slash"></i>
                         </button>
                     </div>
                 </div>
@@ -126,7 +126,7 @@ document.getElementById('btnToggleAddPwd')?.addEventListener('click', function()
     if (!inp) return;
     const isPwd = inp.type === 'password';
     inp.type = isPwd ? 'text' : 'password';
-    this.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    this.innerHTML = isPwd ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
 });
 document.getElementById('add_u_role')?.addEventListener('change', function() {
     const wrap = document.getElementById('add_u_admin_type_wrap');
