@@ -53,7 +53,14 @@ if (!headers_sent()) {
 
         setTimeout(function () {
             if (!window.closed) {
-                window.location.replace('<?= BASE_URL ?>/login.php?success=' + encodeURIComponent('Anda berhasil keluar. Silakan login kembali untuk masuk.'));
+                if (window.history.length > 1) {
+                    window.history.go(-(window.history.length - 1));
+                    setTimeout(function () {
+                        window.location.replace('<?= BASE_URL ?>/login.php?success=' + encodeURIComponent('Anda berhasil keluar. Silakan login kembali untuk masuk.'));
+                    }, 300);
+                } else {
+                    window.location.replace('<?= BASE_URL ?>/login.php?success=' + encodeURIComponent('Anda berhasil keluar. Silakan login kembali untuk masuk.'));
+                }
             }
         }, 120);
     })();

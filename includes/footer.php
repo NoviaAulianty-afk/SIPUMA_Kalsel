@@ -195,11 +195,11 @@
                 cancelButtonText: 'Batal'
             }).then(function (result) {
                 if (result.isConfirmed) {
-                    window.location.assign(logoutHref);
+                    window.location.replace(logoutHref);
                 }
             });
         } else if (window.confirm('Yakin ingin keluar dari sistem?')) {
-            window.location.assign(logoutHref);
+            window.location.replace(logoutHref);
         }
     });
 </script>
