@@ -93,13 +93,16 @@ $(document).ready(function () {
                 $.post(url, { csrf_token: getCsrf(), _method: 'DELETE' })
                     .done(function (res) {
                         if (res.success) {
-                            showToast('danger', res.message || 'Data berhasil dihapus.');
-                            setTimeout(() => {
-                                const reloadUrl = new URL(window.location.href);
-                                reloadUrl.searchParams.delete('success');
-                                reloadUrl.searchParams.delete('error');
-                                window.location.replace(reloadUrl.toString());
-                            }, 900);
+                            try {
+                                sessionStorage.setItem('pendingToast', JSON.stringify({
+                                    type: 'delete',
+                                    message: res.message || 'Data berhasil dihapus.'
+                                }));
+                            } catch (e) {}
+                            const reloadUrl = new URL(window.location.href);
+                            reloadUrl.searchParams.delete('success');
+                            reloadUrl.searchParams.delete('error');
+                            window.location.replace(reloadUrl.toString());
                         } else {
                             showToast('danger', res.error || 'Gagal menghapus data.');
                         }
@@ -114,9 +117,16 @@ $(document).ready(function () {
     // ---- Toast Notification ----
     window.showToast = function (type, message) {
         const id = 'toast_' + Date.now();
-        const icons = { success: '✅', danger: '❌', warning: '⚠️', info: 'ℹ️' };
+        const bgType = type === 'delete' ? 'danger' : type;
+        const icons = {
+            success: '✅',
+            danger: '❌',
+            delete: '<i class="bi bi-trash-fill me-1"></i>',
+            warning: '⚠️',
+            info: 'ℹ️'
+        };
         const html = `
-        <div id="${id}" class="toast align-items-center text-bg-${type} border-0 show" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="4000">
+        <div id="${id}" class="toast align-items-center text-bg-${bgType} border-0 show" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="4000">
             <div class="d-flex">
                 <div class="toast-body">${icons[type] || ''} ${message}</div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
@@ -182,6 +192,18 @@ $(document).ready(function () {
             delete button.dataset.downloading;
         }
     });
+
+    // Show pending toast after reload (e.g. after delete) so it lasts full 4000ms
+    try {
+        const rawPending = sessionStorage.getItem('pendingToast');
+        if (rawPending) {
+            sessionStorage.removeItem('pendingToast');
+            const pt = JSON.parse(rawPending);
+            if (pt && pt.message) {
+                showToast(pt.type || 'success', pt.message);
+            }
+        }
+    } catch (e) {}
 
     // Show flash message if present in URL and clean it so reloads don't replay old messages
     const params = new URLSearchParams(window.location.search);
