@@ -76,9 +76,15 @@ function getSuperAdminIds(PDO $pdo): array {
     if ($ids !== null) {
         return $ids;
     }
-    ensureSuperAdminColumn($pdo);
-    $rows = $pdo->query("SELECT id FROM users WHERE role = 'admin' AND is_super_admin = 1")->fetchAll(PDO::FETCH_COLUMN);
-    $ids = array_map('intval', $rows ?: []);
+    try {
+        if (function_exists('ensureSuperAdminColumn')) {
+            ensureSuperAdminColumn($pdo);
+        }
+        $rows = $pdo->query("SELECT id FROM users WHERE role = 'admin' AND is_super_admin = 1")->fetchAll(PDO::FETCH_COLUMN);
+        $ids = array_map('intval', $rows ?: []);
+    } catch (Throwable $e) {
+        $ids = [];
+    }
     return $ids;
 }
 

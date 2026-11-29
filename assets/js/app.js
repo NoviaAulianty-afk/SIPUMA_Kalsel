@@ -76,8 +76,9 @@ $(document).ready(function () {
     $(document).on('click', '.btn-delete', function (e) {
         e.preventDefault();
         const btn = $(this);
-        const url = btn.data('url');
-        const label = btn.data('label') || 'data ini';
+        const url = btn.attr('data-url') || btn.data('url');
+        const rawLabel = btn.attr('data-label') || btn.data('label') || 'data ini';
+        const label = $('<div>').text(String(rawLabel)).html();
 
         Swal.fire({
             title: 'Konfirmasi Hapus',
@@ -90,9 +91,14 @@ $(document).ready(function () {
             cancelButtonText: 'Batal',
         }).then((result) => {
             if (result.isConfirmed) {
-                $.post(url, { csrf_token: getCsrf(), _method: 'DELETE' })
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { csrf_token: getCsrf(), _method: 'DELETE' }
+                })
                     .done(function (res) {
-                        if (res.success) {
+                        if (res && res.success) {
                             try {
                                 sessionStorage.setItem('pendingToast', JSON.stringify({
                                     type: 'delete',
@@ -104,11 +110,12 @@ $(document).ready(function () {
                             reloadUrl.searchParams.delete('error');
                             window.location.replace(reloadUrl.toString());
                         } else {
-                            showToast('danger', res.error || 'Gagal menghapus data.');
+                            showToast('danger', (res && res.error) ? res.error : 'Gagal menghapus data.');
                         }
                     })
-                    .fail(function () {
-                        showToast('danger', 'Terjadi kesalahan. Silakan coba lagi.');
+                    .fail(function (xhr) {
+                        const msg = xhr.responseJSON?.error || 'Terjadi kesalahan. Silakan coba lagi.';
+                        showToast('danger', msg);
                     });
             }
         });

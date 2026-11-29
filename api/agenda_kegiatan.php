@@ -208,7 +208,7 @@ switch ($action) {
             assertAdminCanModifyRecord($pdo, 'agenda_kegiatan', $id);
         }
 
-        $stmt = $pdo->prepare("SELECT created_by, status_verifikasi FROM agenda_kegiatan WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT created_by, status_verifikasi, deleted_by_admin FROM agenda_kegiatan WHERE id = ?");
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         if (!$row) jsonResponse(['error' => 'Data tidak ditemukan.'], 404);
