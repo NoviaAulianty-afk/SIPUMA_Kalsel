@@ -177,5 +177,15 @@ document.getElementById('togglePwd').addEventListener('click', function () {
     }
 });
 </script>
+<script>
+if (document.referrer) {
+    try {
+        const refUrl = new URL(document.referrer);
+        if (refUrl.host && refUrl.host !== window.location.host) {
+            localStorage.setItem('sipuma_entry_url', document.referrer);
+        }
+    } catch (e) {}
+}
+</script>
 </body>
 </html>
