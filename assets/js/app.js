@@ -117,18 +117,26 @@ $(document).ready(function () {
     // ---- Toast Notification ----
     window.showToast = function (type, message) {
         const id = 'toast_' + Date.now();
-        const bgType = type === 'delete' ? 'danger' : type;
+        let resolvedType = type;
+        if (resolvedType === 'success' && /diperbarui|diedit|diubah|diatur ulang/i.test(String(message))) {
+            resolvedType = 'edit';
+        }
+        const bgClass = resolvedType === 'delete'
+            ? 'text-bg-danger'
+            : (resolvedType === 'edit' ? 'text-white' : `text-bg-${resolvedType}`);
+        const customStyle = resolvedType === 'edit' ? ' style="background-color:#f97316;"' : '';
         const icons = {
             success: '✅',
             danger: '❌',
             delete: '<i class="bi bi-trash-fill me-1"></i>',
+            edit: '<i class="bi bi-pencil-fill me-1"></i>',
             warning: '⚠️',
             info: 'ℹ️'
         };
         const html = `
-        <div id="${id}" class="toast align-items-center text-bg-${bgType} border-0 show" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="4000">
+        <div id="${id}" class="toast align-items-center ${bgClass} border-0 show"${customStyle} role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="4000">
             <div class="d-flex">
-                <div class="toast-body">${icons[type] || ''} ${message}</div>
+                <div class="toast-body">${icons[resolvedType] || ''} ${message}</div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
         </div>`;
