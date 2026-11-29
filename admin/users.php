@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', function(){
             if (res.success) {
                 try {
                     sessionStorage.setItem('pendingToast', JSON.stringify({
-                        type: 'success',
+                        type: res.is_active ? 'success' : 'danger',
                         message: res.message
                     }));
                 } catch (e) {}
