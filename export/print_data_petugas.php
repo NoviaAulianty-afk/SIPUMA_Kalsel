@@ -137,16 +137,16 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
     <table>
         <thead>
             <tr>
-                <th style="width:3%">No</th>
-                <th style="width:7%">Foto</th>
-                <th style="width:15%">Nama Lengkap / Username</th>
-                <th style="width:13%">Jabatan / Posisi</th>
-                <th style="width:14%">Instansi / Unit Kerja</th>
-                <th style="width:8%">Role</th>
-                <th style="width:15%">Email &amp; No. Telp</th>
-                <th style="width:14%">Alamat Rumah</th>
-                <th style="width:6%">Bergabung</th>
-                <th style="width:5%">Status</th>
+                <th style="width:3.5%">No</th>
+                <th style="width:6.5%">Foto</th>
+                <th style="width:14%">Nama Lengkap / Username</th>
+                <th style="width:12%">Jabatan / Posisi</th>
+                <th style="width:13%">Instansi / Unit Kerja</th>
+                <th style="width:7.5%">Role</th>
+                <th style="width:14%">Email &amp; No. Telp</th>
+                <th style="width:13%">Alamat Rumah</th>
+                <th style="width:9.5%;white-space:nowrap">Bergabung</th>
+                <th style="width:7%;white-space:nowrap">Status</th>
             </tr>
         </thead>
         <tbody>
