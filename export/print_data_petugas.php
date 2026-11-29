@@ -132,7 +132,6 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
     <div class="laporan-header">
         <h1><?= strtoupper(APP_INSTANSI) ?></h1>
         <h2>DAFTAR DATA PETUGAS &amp; PENGELOLA</h2>
-        <p>Filter: <?= htmlspecialchars($roleLabel) ?> &nbsp;|&nbsp; Total: <?= count($petugas) ?> Orang</p>
     </div>
 
     <table>
