@@ -203,9 +203,9 @@ $printer = currentUser()['nama'];
     /* ── @media print — sembunyikan toolbar ── */
     @media print {
         .print-toolbar { display: none !important; }
-        .print-content { margin-top: 0; padding: 16px 22px 0; }
+        .print-content { margin: 0; padding: 0; }
         body { padding: 0; }
-        @page { size: A4 landscape; margin: 2cm 2.2cm 1.8cm 2.2cm; }
+        @page { size: A4 landscape; margin: 2cm 2.2cm 2cm 2.2cm; }
     }
 </style>
 </head>

@@ -107,7 +107,7 @@ $printer = currentUser()['nama'];
 
     @media print {
         .print-toolbar { display: none !important; }
-        .print-content { margin-top: 0; padding: 16px 22px 0; }
+        .print-content { margin: 0; padding: 0; }
         body { padding: 0; }
         thead th {
             background: #e2e8f0 !important;
@@ -115,7 +115,7 @@ $printer = currentUser()['nama'];
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-        @page { size: A4 landscape; margin: 2cm 2.2cm 1.8cm 2.2cm; }
+        @page { size: A4 landscape; margin: 2cm 2.2cm 2cm 2.2cm; }
     }
 </style>
 </head>
