@@ -171,9 +171,9 @@ $printer = currentUser()['nama'];
 
     @media print {
         .print-toolbar { display: none !important; }
-        .print-content { margin: 0; padding: 0 0.5cm; }
+        .print-content { margin: 0; padding: 1.5cm 1cm; }
         body { padding: 0; }
-        @page { size: A4 landscape; margin: 1.6cm 1cm 1.5cm 1cm; }
+        @page { size: A4 landscape; margin: 1.5cm 1cm; }
     }
 </style>
 </head>

@@ -106,7 +106,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
 
     @media print {
         .print-toolbar { display: none !important; }
-        .print-content { margin: 0; padding: 0 0.5cm; }
+        .print-content { margin: 0; padding: 1.5cm 1cm; }
         body { padding: 0; }
         thead th {
             background: #e2e8f0 !important;
@@ -114,7 +114,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-        @page { size: A4 landscape; margin: 1.6cm 1cm 1.5cm 1cm; }
+        @page { size: A4 landscape; margin: 1.5cm 1cm; }
     }
 </style>
 </head>

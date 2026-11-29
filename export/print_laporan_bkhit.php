@@ -300,10 +300,12 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
     body { display:block; background:#fff; }
     .form-panel { display:none !important; }
     .preview-area { padding:0; overflow:visible; display:block; }
-    .a4 { width:100%; min-height:auto; margin:0; box-shadow:none; padding:0 1.04cm; page-break-after:always; zoom:1 !important; }
+    .a4 { width:100%; min-height:auto; margin:0; box-shadow:none; padding:0; page-break-after:always; zoom:1 !important; }
     .a4:last-child { page-break-after:avoid; }
-    @page { size:A4 portrait; margin:1.5cm 1.5cm 1.8cm 1.5cm; }
-    .kop { margin:0 -1.04cm 18px !important; }
+    @page { size:A4 portrait; margin:1.5cm 2.54cm 2cm 2.54cm; }
+    .kop { margin:0 0 18px !important; }
+    .p-isi-first { margin-top:2.5em; }
+    .ttd-wrap { margin-top:1.8cm; }
     .sek { break-after:avoid; page-break-after:avoid; }
     .ttd-wrap { break-inside:avoid; page-break-inside:avoid; }
     table.dt { page-break-inside:auto; }
