@@ -93,8 +93,13 @@ $(document).ready(function () {
                 $.post(url, { csrf_token: getCsrf(), _method: 'DELETE' })
                     .done(function (res) {
                         if (res.success) {
-                            showToast('success', res.message || 'Data berhasil dihapus.');
-                            setTimeout(() => location.reload(), 700);
+                            showToast('danger', res.message || 'Data berhasil dihapus.');
+                            setTimeout(() => {
+                                const reloadUrl = new URL(window.location.href);
+                                reloadUrl.searchParams.delete('success');
+                                reloadUrl.searchParams.delete('error');
+                                window.location.replace(reloadUrl.toString());
+                            }, 900);
                         } else {
                             showToast('danger', res.error || 'Gagal menghapus data.');
                         }
@@ -178,10 +183,16 @@ $(document).ready(function () {
         }
     });
 
-    // Show flash message if present in URL
+    // Show flash message if present in URL and clean it so reloads don't replay old messages
     const params = new URLSearchParams(window.location.search);
     if (params.get('success')) showToast('success', decodeURIComponent(params.get('success')));
     if (params.get('error')) showToast('danger', decodeURIComponent(params.get('error')));
+    if ((params.has('success') || params.has('error')) && window.history && window.history.replaceState) {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('success');
+        cleanUrl.searchParams.delete('error');
+        window.history.replaceState({}, document.title, cleanUrl.toString());
+    }
 
     // ---- Image preview ----
     $(document).on('change', 'input[type=file].img-input', function () {
