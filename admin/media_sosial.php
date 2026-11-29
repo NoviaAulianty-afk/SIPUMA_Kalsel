@@ -58,8 +58,13 @@ document.addEventListener('DOMContentLoaded', function(){
             id: id
         }).done(function(res){
             if (res.success) {
-                showToast('success', res.message);
-                setTimeout(() => location.reload(), 600);
+                try {
+                    sessionStorage.setItem('pendingToast', JSON.stringify({
+                        type: 'success',
+                        message: res.message
+                    }));
+                } catch (e) {}
+                location.reload();
             } else {
                 showToast('danger', res.error || 'Gagal mengubah status.');
             }
