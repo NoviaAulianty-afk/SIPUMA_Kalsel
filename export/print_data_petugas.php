@@ -66,7 +66,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
         cursor: pointer; text-decoration: none;
     }
 
-    .print-content { margin-top: 56px; padding: 0 20px; }
+    .print-content { margin-top: 56px; padding: 0 32px; }
     .laporan-header {
         text-align: center;
         border-bottom: 3px double #000;
@@ -106,7 +106,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
 
     @media print {
         .print-toolbar { display: none !important; }
-        .print-content { margin-top: 0; padding: 0 8px; }
+        .print-content { margin-top: 0; padding: 0 14px; }
         body { padding: 0; }
         thead th {
             background: #e2e8f0 !important;
@@ -114,7 +114,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-        @page { size: A4 landscape; margin: 1.5cm; }
+        @page { size: A4 landscape; margin: 1.7cm; }
     }
 </style>
 </head>
