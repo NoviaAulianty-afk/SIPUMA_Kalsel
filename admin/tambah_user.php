@@ -48,7 +48,12 @@ include __DIR__ . '/../includes/header.php';
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Password <span class="text-danger">*</span></label>
-                    <input type="password" name="password" class="form-control" required minlength="6" placeholder="Minimal 6 karakter">
+                    <div class="input-group">
+                        <input type="password" name="password" id="add_u_password" class="form-control" required minlength="6" placeholder="Minimal 6 karakter">
+                        <button type="button" class="btn btn-outline-secondary" id="btnToggleAddPwd" title="Lihat/Sembunyikan Password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Role <span class="text-danger">*</span></label>
@@ -116,6 +121,13 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <script>
+document.getElementById('btnToggleAddPwd')?.addEventListener('click', function() {
+    const inp = document.getElementById('add_u_password');
+    if (!inp) return;
+    const isPwd = inp.type === 'password';
+    inp.type = isPwd ? 'text' : 'password';
+    this.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+});
 document.getElementById('add_u_role')?.addEventListener('change', function() {
     const wrap = document.getElementById('add_u_admin_type_wrap');
     const sel  = document.getElementById('add_u_admin_type');
