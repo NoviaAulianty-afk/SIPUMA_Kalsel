@@ -101,7 +101,7 @@ $printer = currentUser()['nama'];
     .btn-close-print:hover { background: rgba(255,255,255,0.25); color: #fff; }
 
     /* ── Konten ── */
-    .print-content { width: 100%; margin: 60px 0 30px; }
+    .print-content { width: 100%; margin: 68px 0 30px; padding: 12px 32px 0; }
 
     .laporan-header {
         text-align: center;
@@ -171,9 +171,9 @@ $printer = currentUser()['nama'];
 
     @media print {
         .print-toolbar { display: none !important; }
-        .print-content { margin-top: 0; }
+        .print-content { margin-top: 0; padding: 14px 14px 0; }
         body { padding: 0; }
-        @page { size: A4 landscape; margin: 1.5cm; }
+        @page { size: A4 landscape; margin: 2cm 1.7cm 1.7cm; }
     }
 </style>
 </head>

@@ -68,7 +68,7 @@ $printer = currentUser()['nama'];
         cursor: pointer; text-decoration: none;
     }
 
-    .print-content { margin-top: 56px; }
+    .print-content { margin-top: 68px; padding: 12px 32px 0; }
     .laporan-header {
         text-align: center;
         border-bottom: 3px double #000;
@@ -107,7 +107,7 @@ $printer = currentUser()['nama'];
 
     @media print {
         .print-toolbar { display: none !important; }
-        .print-content { margin-top: 0; }
+        .print-content { margin-top: 0; padding: 14px 14px 0; }
         body { padding: 0; }
         thead th {
             background: #e2e8f0 !important;
@@ -115,7 +115,7 @@ $printer = currentUser()['nama'];
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-        @page { size: A4 landscape; margin: 1.5cm; }
+        @page { size: A4 landscape; margin: 2cm 1.7cm 1.7cm; }
     }
 </style>
 </head>
