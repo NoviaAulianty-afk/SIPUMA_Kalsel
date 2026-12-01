@@ -324,9 +324,10 @@ include __DIR__ . '/../includes/header.php';
         <?php if (!$dataI): ?><tr><td colspan="5" class="text-center text-muted py-3">Belum ada data luar ruangan.</td></tr><?php endif; ?>
         <?php $noLuar=0; ?>
         <?php foreach ($luarGrouped as $jenis=>$items): ?>
-            <?php foreach ($items as $j=>$lr): $noLuar++; $isEdited = (($_GET['edited_type'] ?? '') === 'luar_ruangan' && (int)($_GET['edited_id'] ?? 0) === (int)$lr['id']); ?>
-            <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>><td class="text-center"><?=$noLuar?></td><?php if ($j === 0): ?><td rowspan="<?=count($items)?>"><strong><?=htmlspecialchars($jenisLuarLabels[$jenis]??$jenis)?></strong></td><?php endif; ?><td><?=htmlspecialchars($lr['tema'])?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td>
-            <td class="text-center"><?=$lr['jumlah']?></td>
+            <?php $noLuar++; $itemTotal=array_sum(array_column($items,'jumlah')); ?>
+            <?php foreach ($items as $j=>$lr): $isEdited = (($_GET['edited_type'] ?? '') === 'luar_ruangan' && (int)($_GET['edited_id'] ?? 0) === (int)$lr['id']); ?>
+            <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>><?php if ($j === 0): ?><td rowspan="<?=count($items)?>" class="text-center"><?=$noLuar?></td><td rowspan="<?=count($items)?>"><strong><?=htmlspecialchars($jenisLuarLabels[$jenis]??$jenis)?></strong></td><?php endif; ?><td><?=htmlspecialchars($lr['tema'])?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td>
+            <?php if ($j === 0): ?><td rowspan="<?=count($items)?>" class="text-center"><?=$itemTotal?></td><?php endif; ?>
             <td class="text-center">
             <?php if (canAdminModifyCreator($pdo, (int)($lr['created_by'] ?? 0))): ?>
             <a href="<?=BASE_URL?>/pages/edit_luar_ruangan.php?id=<?=$lr['id']?>&month=<?=$filterMonth?>&year=<?=$filterYear?>" class="btn btn-sm btn-warning btn-action me-1"><i class="bi bi-pencil"></i></a>
