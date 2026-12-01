@@ -4,6 +4,11 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 
+if (!defined('SESSION_IDLE_TIMEOUT')) {
+    error_log('SESSION_IDLE_TIMEOUT is missing from config.php; using a 300-second fallback.');
+    define('SESSION_IDLE_TIMEOUT', 300);
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start([
         'cookie_lifetime' => SESSION_LIFETIME,
