@@ -4,28 +4,13 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 
-if (!defined('SESSION_IDLE_TIMEOUT')) {
-    error_log('SESSION_IDLE_TIMEOUT is missing from config.php; using a 300-second fallback.');
-    define('SESSION_IDLE_TIMEOUT', 300);
-}
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start([
         'cookie_lifetime' => SESSION_LIFETIME,
+        'gc_maxlifetime' => SESSION_GC_MAXLIFETIME,
         'cookie_httponly' => true,
         'cookie_samesite' => 'Lax',
     ]);
-}
-
-if (isset($_SESSION['user_id'])) {
-    $now = time();
-    $lastActivity = (int)($_SESSION['last_activity'] ?? $now);
-    if ($now - $lastActivity >= SESSION_IDLE_TIMEOUT) {
-        $_SESSION = [];
-        session_regenerate_id(true);
-    } else {
-        $_SESSION['last_activity'] = $now;
-    }
 }
 
 function isLoggedIn(): bool {

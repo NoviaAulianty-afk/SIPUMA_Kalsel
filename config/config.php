@@ -10,9 +10,8 @@ define('UPLOAD_PATH', __DIR__ . '/../uploads/');
 define('UPLOAD_URL', BASE_URL . '/uploads/');
 define('APP_VERSION', '1.0.0');
 
-// Keep the session cookie only for the current browser session.
-define('SESSION_LIFETIME', 0);
-define('SESSION_IDLE_TIMEOUT', 300);
+define('SESSION_LIFETIME', 0); // Expire the cookie when the browser session ends.
+define('SESSION_GC_MAXLIFETIME', 86400); // Keep session data for up to 24 hours between requests.
 
 // Allowed image extensions
 define('ALLOWED_IMG_EXT', ['jpg', 'jpeg', 'png', 'gif', 'webp']);

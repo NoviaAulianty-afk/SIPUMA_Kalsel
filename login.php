@@ -32,7 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_nama']           = $user['nama'];
                 $_SESSION['user_role']           = $user['role'];
                 $_SESSION['user_is_super_admin'] = !empty($user['is_super_admin']) ? 1 : 0;
-                $_SESSION['last_activity']       = time();
                 csrfToken();
                 logActivity('login');
                 header('Location: ' . BASE_URL . '/pages/dashboard.php');
