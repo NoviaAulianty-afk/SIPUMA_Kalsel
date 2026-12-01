@@ -113,17 +113,9 @@ function annualSection(
     array $headers,
     array $records,
     string $color,
-    array $widths,
-    array $centerDataColumns = [],
-    bool $recapAlignment = false
+    array $widths
 ): void {
     $lastColumn = Coordinate::stringFromColumnIndex(count($headers));
-    $amountColumns = [];
-    foreach ($headers as $index => $header) {
-        if (mb_strtolower(trim($header), 'UTF-8') === 'jumlah') {
-            $amountColumns[] = $index + 1;
-        }
-    }
 
     $sheet->mergeCells("A{$row}:{$lastColumn}{$row}");
     $sheet->setCellValue("A{$row}", $title);
@@ -174,6 +166,8 @@ function annualSection(
 
     foreach ($records as $recordIndex => $record) {
         $sheet->getStyle("A{$row}:{$lastColumn}{$row}")->applyFromArray(annualStyleDataRow($recordIndex % 2 === 0));
+        $sheet->getStyle("A{$row}:{$lastColumn}{$row}")->getAlignment()
+            ->setHorizontal(Alignment::HORIZONTAL_CENTER);
         if (!empty($record['total'])) {
             $sheet->getStyle("A{$row}:{$lastColumn}{$row}")->getFont()->setBold(true);
         }
@@ -204,15 +198,12 @@ function annualSection(
             }
         }
 
-        $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        if ($recapAlignment) {
-            $sheet->getStyle("A{$row}:{$lastColumn}{$row}")->getAlignment()
-                ->setHorizontal(Alignment::HORIZONTAL_LEFT);
-        }
-        foreach (array_unique(array_merge($amountColumns, $recapAlignment ? $centerDataColumns : [])) as $columnIndex) {
-            $column = Coordinate::stringFromColumnIndex($recapAlignment ? $columnIndex : (int)$columnIndex);
-            $sheet->getStyle($column . $row)->getAlignment()
-                ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        foreach ($headers as $columnIndex => $header) {
+            if (stripos($header, 'judul') !== false) {
+                $column = Coordinate::stringFromColumnIndex($columnIndex + 1);
+                $sheet->getStyle($column . $row)->getAlignment()
+                    ->setHorizontal(Alignment::HORIZONTAL_LEFT);
+            }
         }
         foreach ($record['values'] as $columnIndex => $value) {
             if (is_string($value) && trim($value) === '-') {
@@ -438,7 +429,7 @@ $rows[] = array_merge(
     ['total' => true]
 );
 annualSection($summary, $row, "Rekapitulasi Bulanan {$year}",
-    ['No', 'Bulan', 'Berita', 'Non-Berita', 'Media Eksternal'], $rows, '1E3A8A', [8, 28, 18, 18, 24], [3, 4, 5], true);
+    ['No', 'Bulan', 'Berita', 'Non-Berita', 'Media Eksternal'], $rows, '1E3A8A', [8, 28, 18, 18, 24]);
 
 $wilker = $pdo->prepare(
     "SELECT w.nama, COUNT(rp.id) AS jumlah
@@ -457,7 +448,7 @@ foreach ($wilker->fetchAll(PDO::FETCH_ASSOC) as $index => $item) {
 $wilkerRows[] = array_merge(annualTableRecord(['', 'Total Wilayah Kerja', $wilkerTotal]), ['total' => true]);
 $recapHeaderRows[] = $row + 1;
 annualSection($summary, $row, 'Total per Wilayah Kerja',
-    ['No', 'Wilayah Kerja', 'Jumlah'], $wilkerRows, '065F46', [8, 45, 18], [3], true);
+    ['No', 'Wilayah Kerja', 'Jumlah'], $wilkerRows, '065F46', [8, 45, 18]);
 
 $categories = $pdo->prepare(
     "SELECT c.nama, COUNT(rp.id) AS jumlah
@@ -476,7 +467,7 @@ foreach ($categories->fetchAll(PDO::FETCH_ASSOC) as $index => $item) {
 $categoryRows[] = array_merge(annualTableRecord(['', 'Total per Kategori', $categoryTotal]), ['total' => true]);
 $recapHeaderRows[] = $row + 1;
 annualSection($summary, $row, 'Total per Kategori Berita',
-    ['No', 'Kategori Berita', 'Jumlah'], $categoryRows, '5B21B6', [8, 45, 18], [3], true);
+    ['No', 'Kategori Berita', 'Jumlah'], $categoryRows, '5B21B6', [8, 45, 18]);
 $recapLastColumn = Coordinate::stringFromColumnIndex(5);
 foreach ($recapHeaderRows as $headerRow) {
     $summary->getStyle("A{$headerRow}:{$recapLastColumn}{$headerRow}")->getAlignment()
