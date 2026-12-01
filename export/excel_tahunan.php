@@ -161,7 +161,7 @@ function annualSection(
     if (!$records) {
         for ($columnIndex = 1; $columnIndex <= count($headers); $columnIndex++) {
             $cell = Coordinate::stringFromColumnIndex($columnIndex) . $row;
-            $sheet->setCellValue($cell, '—');
+            $sheet->setCellValue($cell, '-');
             $sheet->getStyle($cell)->applyFromArray([
                 'font' => ['name' => 'Times New Roman', 'size' => 11, 'italic' => true, 'color' => ['rgb' => '9CA3AF']],
                 'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
@@ -213,6 +213,12 @@ function annualSection(
             $column = Coordinate::stringFromColumnIndex($recapAlignment ? $columnIndex : (int)$columnIndex);
             $sheet->getStyle($column . $row)->getAlignment()
                 ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        }
+        foreach ($record['values'] as $columnIndex => $value) {
+            if (is_string($value) && trim($value) === '-') {
+                $cell = Coordinate::stringFromColumnIndex($columnIndex + 1) . $row;
+                $sheet->getStyle($cell)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            }
         }
         $sheet->getRowDimension($row)->setRowHeight(max(18, $lineCount * 15));
 
@@ -286,8 +292,8 @@ foreach ($months as $month => $monthName) {
     $rows = [];
     foreach ($data['berita'][$month] as $index => $item) {
         $rows[] = annualTableRecord(
-            [$index + 1, $item['judul_berita'], date('d F Y', strtotime($item['waktu_unggah'])), $item['link_ig'] ?: '—', $item['link_fb'] ?: '—',
-                $item['link_website'] ?: '—', $item['wilker_nama'], $item['category_nama']],
+            [$index + 1, $item['judul_berita'], date('d F Y', strtotime($item['waktu_unggah'])), $item['link_ig'] ?: '-', $item['link_fb'] ?: '-',
+                $item['link_website'] ?: '-', $item['wilker_nama'], $item['category_nama']],
             [3 => $item['link_ig'], 4 => $item['link_fb'], 5 => $item['link_website']],
             [],
             [2]
@@ -300,7 +306,7 @@ foreach ($months as $month => $monthName) {
     $rows = [];
     foreach ($data['ucapan'][$month] as $index => $item) {
         $rows[] = annualTableRecord(
-            [$index + 1, $item['judul_konten'], date('d F Y', strtotime($item['waktu_unggah'])), $item['link_ig'] ?: '—', $item['link_fb'] ?: '—', $item['link_tiktok'] ?: '—'],
+            [$index + 1, $item['judul_konten'], date('d F Y', strtotime($item['waktu_unggah'])), $item['link_ig'] ?: '-', $item['link_fb'] ?: '-', $item['link_tiktok'] ?: '-'],
             [3 => $item['link_ig'], 4 => $item['link_fb'], 5 => $item['link_tiktok']],
             [],
             [2]
@@ -312,8 +318,8 @@ foreach ($months as $month => $monthName) {
     $rows = [];
     foreach ($data['kehumasan'][$month] as $index => $item) {
         $rows[] = annualTableRecord(
-            [$index + 1, $item['judul_kegiatan'], date('d F Y', strtotime($item['waktu'])), $item['hasil_kegiatan_foto'] ? '' : '—',
-                $item['link_ig'] ?: '—', $item['link_fb'] ?: '—', $item['link_tiktok'] ?: '—'],
+            [$index + 1, $item['judul_kegiatan'], date('d F Y', strtotime($item['waktu'])), $item['hasil_kegiatan_foto'] ? '' : '-',
+                $item['link_ig'] ?: '-', $item['link_fb'] ?: '-', $item['link_tiktok'] ?: '-'],
             [4 => $item['link_ig'], 5 => $item['link_fb'], 6 => $item['link_tiktok']],
             $item['hasil_kegiatan_foto'] ? [3 => $item['hasil_kegiatan_foto']] : [],
             [2]
@@ -325,7 +331,7 @@ foreach ($months as $month => $monthName) {
     $rows = [];
     foreach ($data['internal'][$month] as $index => $item) {
         $rows[] = annualTableRecord(
-            [$index + 1, $item['judul_kegiatan'], (int)$item['jumlah'] === 0 ? '-' : (int)$item['jumlah'], $item['link_hasil_kegiatan'] ?: '—'],
+            [$index + 1, $item['judul_kegiatan'], (int)$item['jumlah'] === 0 ? '-' : (int)$item['jumlah'], $item['link_hasil_kegiatan'] ?: '-'],
             [3 => $item['link_hasil_kegiatan']]
         );
     }
@@ -335,7 +341,7 @@ foreach ($months as $month => $monthName) {
     $rows = [];
     foreach ($data['insight'][$month] as $index => $item) {
         $rows[] = annualTableRecord(
-            [$index + 1, $item['platform'], (int)$item['jumlah'] === 0 ? '-' : (int)$item['jumlah'], $item['link_hasil_kegiatan'] ?: '—'],
+            [$index + 1, $item['platform'], (int)$item['jumlah'] === 0 ? '-' : (int)$item['jumlah'], $item['link_hasil_kegiatan'] ?: '-'],
             [3 => $item['link_hasil_kegiatan']]
         );
     }
@@ -351,7 +357,7 @@ foreach ($months as $month => $monthName) {
 
     $rows = [];
     foreach ($data['monitoring'][$month] as $index => $item) {
-        $evidence = $item['bukti_type'] === 'link' ? ($item['bukti_link'] ?: '—') : ($item['bukti_gambar'] ? '' : '—');
+        $evidence = $item['bukti_type'] === 'link' ? ($item['bukti_link'] ?: '-') : ($item['bukti_gambar'] ? '' : '-');
         $rows[] = annualTableRecord(
             [$index + 1, $item['judul_berita'], date('d F Y', strtotime($item['waktu_unggah'])),
                 $labels['jenis_media'][$item['jenis_media']] ?? $item['jenis_media'],
@@ -367,9 +373,9 @@ foreach ($months as $month => $monthName) {
 
     $rows = [];
     foreach ($data['analisis'][$month] as $index => $item) {
-        $evidence = $item['bukti_type'] === 'link' ? ($item['bukti_link'] ?: '—') : ($item['bukti_gambar'] ? '' : '—');
+        $evidence = $item['bukti_type'] === 'link' ? ($item['bukti_link'] ?: '-') : ($item['bukti_gambar'] ? '' : '-');
         $rows[] = annualTableRecord(
-            [$index + 1, $item['topik'], date('d F Y', strtotime($item['waktu_unggah'])), $evidence, $item['keterangan'] ?: '—'],
+            [$index + 1, $item['topik'], date('d F Y', strtotime($item['waktu_unggah'])), $evidence, $item['keterangan'] ?: '-'],
             [3 => $item['bukti_type'] === 'link' ? $item['bukti_link'] : null],
             $item['bukti_type'] === 'gambar' && $item['bukti_gambar'] ? [3 => $item['bukti_gambar']] : [],
             [2]
@@ -423,9 +429,9 @@ foreach ($months as $month => $monthName) {
     foreach ($totals as $key => $_) $totals[$key] += (int)$item[$key];
     $rows[] = annualTableRecord([
         $month, $monthName,
-        (int)$item['berita'] ?: '—',
-        (int)$item['non_berita'] ?: '—',
-        (int)$item['media_monitoring'] ?: '—',
+        (int)$item['berita'] ?: '-',
+        (int)$item['non_berita'] ?: '-',
+        (int)$item['media_monitoring'] ?: '-',
     ]);
 }
 $recapHeaderRows[] = $row + 1;
@@ -448,7 +454,7 @@ $wilkerTotal = 0;
 foreach ($wilker->fetchAll(PDO::FETCH_ASSOC) as $index => $item) {
     $jumlah = (int)$item['jumlah'];
     $wilkerTotal += $jumlah;
-    $wilkerRows[] = annualTableRecord([$index + 1, $item['nama'], $jumlah ?: '—']);
+    $wilkerRows[] = annualTableRecord([$index + 1, $item['nama'], $jumlah ?: '-']);
 }
 $wilkerRows[] = array_merge(annualTableRecord(['', 'Total Wilayah Kerja', $wilkerTotal]), ['total' => true]);
 $recapHeaderRows[] = $row + 1;
@@ -467,7 +473,7 @@ $categoryTotal = 0;
 foreach ($categories->fetchAll(PDO::FETCH_ASSOC) as $index => $item) {
     $jumlah = (int)$item['jumlah'];
     $categoryTotal += $jumlah;
-    $categoryRows[] = annualTableRecord([$index + 1, $item['nama'], $jumlah ?: '—']);
+    $categoryRows[] = annualTableRecord([$index + 1, $item['nama'], $jumlah ?: '-']);
 }
 $categoryRows[] = array_merge(annualTableRecord(['', 'Total per Kategori', $categoryTotal]), ['total' => true]);
 $recapHeaderRows[] = $row + 1;

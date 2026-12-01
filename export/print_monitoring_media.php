@@ -169,8 +169,6 @@ $printer = currentUser()['nama'];
     thead { display: table-header-group; }
     tr { break-inside: avoid; page-break-inside: avoid; }
     .text-center { text-align: center; }
-    .dash { text-align: center; color: #888; font-style: italic; }
-
     .print-footer {
         margin-top: 24px; text-align: right; font-size: 9.5pt;
         color: #555; border-top: 1px solid #ccc;
@@ -219,7 +217,7 @@ $printer = currentUser()['nama'];
         </thead>
         <tbody>
         <?php if (empty($dataA)): ?>
-            <tr><td colspan="6" class="dash">— Belum ada data —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: foreach ($dataA as $i => $row): ?>
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
@@ -227,7 +225,7 @@ $printer = currentUser()['nama'];
                 <td class="text-center"><?= date('d/m/Y', strtotime($row['waktu_unggah'])) ?></td>
                 <td class="text-center">
                     <?php if (in_array($row['jenis_publikasi'], ['televisi', 'youtube'], true)): ?>
-                        —
+                        -
                     <?php else: ?>
                         <?= htmlspecialchars($jenisMed[$row['jenis_media']] ?? $row['jenis_media']) ?>
                     <?php endif; ?>
@@ -240,7 +238,7 @@ $printer = currentUser()['nama'];
                     <?php if (!empty($row['bukti_gambar'])): ?>
                         <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar'], ENT_QUOTES, 'UTF-8') ?>" class="evidence-img" alt="Screenshot media monitoring">
                     <?php endif; ?>
-                    <?php if (empty($row['bukti_link']) && empty($row['bukti_gambar'])): ?>—<?php endif; ?>
+                    <?php if (empty($row['bukti_link']) && empty($row['bukti_gambar'])): ?>-<?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; endif; ?>
@@ -261,7 +259,7 @@ $printer = currentUser()['nama'];
         </thead>
         <tbody>
         <?php if (empty($dataB)): ?>
-            <tr><td colspan="5" class="dash">— Belum ada data —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: foreach ($dataB as $i => $row): ?>
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
@@ -273,10 +271,10 @@ $printer = currentUser()['nama'];
                     <?php elseif ($row['bukti_type'] === 'gambar' && $row['bukti_gambar']): ?>
                         [Screenshot tersedia]
                     <?php else: ?>
-                        —
+                        -
                     <?php endif; ?>
                 </td>
-                <td><?= htmlspecialchars($row['keterangan'] ?? '—') ?></td>
+                <td<?= empty($row['keterangan']) ? ' class="text-center"' : '' ?>><?= !empty($row['keterangan']) ? htmlspecialchars($row['keterangan']) : '-' ?></td>
             </tr>
         <?php endforeach; endif; ?>
         </tbody>

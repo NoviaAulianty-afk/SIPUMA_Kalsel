@@ -187,8 +187,6 @@ $printer = currentUser()['nama'];
     .section-title { break-after: avoid; page-break-after: avoid; }
     tbody tr:nth-child(even) td { background: #f5f7fa; }
     .text-center { text-align: center; }
-    .dash { text-align: center; color: #888; font-style: italic; }
-
     /* Footer */
     .print-footer {
         margin-top: 24px;
@@ -248,16 +246,16 @@ $printer = currentUser()['nama'];
         </thead>
         <tbody>
         <?php if (empty($dataA)): ?>
-            <tr><td colspan="8" class="dash">— Belum ada data —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: ?>
             <?php foreach ($dataA as $i => $r): ?>
             <tr>
                 <td class="text-center"><?= $i+1 ?></td>
                 <td><?= htmlspecialchars($r['judul_berita']) ?></td>
                 <td class="text-center"><?= date('d/m/Y', strtotime($r['waktu_unggah'])) ?></td>
-                <td class="text-center"><?= $r['link_ig'] ? '<a href="'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'</a>' : '—' ?></td>
-                <td class="text-center"><?= $r['link_fb'] ? '<a href="'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'</a>' : '—' ?></td>
-                <td class="text-center"><?= $r['link_website'] ? '<a href="'.htmlspecialchars($r['link_website'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_website'], ENT_QUOTES, 'UTF-8').'</a>' : '—' ?></td>
+                <td class="text-center"><?= $r['link_ig'] ? '<a href="'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'</a>' : '-' ?></td>
+                <td class="text-center"><?= $r['link_fb'] ? '<a href="'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'</a>' : '-' ?></td>
+                <td class="text-center"><?= $r['link_website'] ? '<a href="'.htmlspecialchars($r['link_website'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_website'], ENT_QUOTES, 'UTF-8').'</a>' : '-' ?></td>
                 <td class="text-center"><?= htmlspecialchars($r['wilker_nama']) ?></td>
                 <td class="text-center"><?= htmlspecialchars($r['cat_nama']) ?></td>
             </tr>
@@ -281,16 +279,16 @@ $printer = currentUser()['nama'];
         </thead>
         <tbody>
         <?php if (empty($dataB)): ?>
-            <tr><td colspan="6" class="dash">— Belum ada data —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: ?>
             <?php foreach ($dataB as $i => $r): ?>
             <tr>
                 <td class="text-center"><?= $i+1 ?></td>
                 <td><?= htmlspecialchars($r['judul_konten']) ?></td>
                 <td class="text-center"><?= date('d/m/Y', strtotime($r['waktu_unggah'])) ?></td>
-                <td class="text-center"><?= $r['link_ig']     ? '<a href="'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'</a>'         : '—' ?></td>
-                <td class="text-center"><?= $r['link_fb']     ? '<a href="'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'</a>'         : '—' ?></td>
-                <td class="text-center"><?= $r['link_tiktok'] ? '<a href="'.htmlspecialchars($r['link_tiktok'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_tiktok'], ENT_QUOTES, 'UTF-8').'</a>' : '—' ?></td>
+                <td class="text-center"><?= $r['link_ig']     ? '<a href="'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'</a>'         : '-' ?></td>
+                <td class="text-center"><?= $r['link_fb']     ? '<a href="'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'</a>'         : '-' ?></td>
+                <td class="text-center"><?= $r['link_tiktok'] ? '<a href="'.htmlspecialchars($r['link_tiktok'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_tiktok'], ENT_QUOTES, 'UTF-8').'</a>' : '-' ?></td>
             </tr>
             <?php endforeach; ?>
         <?php endif; ?>
@@ -314,18 +312,18 @@ $printer = currentUser()['nama'];
         </thead>
         <tbody>
         <?php if (empty($dataC)): ?>
-            <tr><td colspan="8" class="dash">— Belum ada data —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: ?>
             <?php foreach ($dataC as $i => $r): ?>
             <tr>
                 <td class="text-center"><?= $i+1 ?></td>
                 <td><?= htmlspecialchars($r['judul_kegiatan']) ?></td>
                 <td class="text-center"><?= date('d/m/Y', strtotime($r['waktu'])) ?></td>
-                <td class="photo-cell"><?= $r['hasil_kegiatan_foto'] ? '<a href="'.htmlspecialchars(UPLOAD_URL . $r['hasil_kegiatan_foto'], ENT_QUOTES, 'UTF-8').'" target="_blank"><img class="'.(isUploadedImagePortrait($r['hasil_kegiatan_foto']) ? 'portrait' : 'landscape').'" src="'.htmlspecialchars(UPLOAD_URL . $r['hasil_kegiatan_foto'], ENT_QUOTES, 'UTF-8').'" alt="Foto kegiatan"></a>' : '—' ?></td>
-                <td class="text-center"><?= $r['link_ig']     ? '<a href="'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'</a>'         : '—' ?></td>
-                <td class="text-center"><?= $r['link_fb']     ? '<a href="'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'</a>'         : '—' ?></td>
-                <td class="text-center"><?= $r['link_tiktok'] ? '<a href="'.htmlspecialchars($r['link_tiktok'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_tiktok'], ENT_QUOTES, 'UTF-8').'</a>' : '—' ?></td>
-                <td class="text-center"><?= $r['link_youtube'] ? '<a href="'.htmlspecialchars($r['link_youtube'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_youtube'], ENT_QUOTES, 'UTF-8').'</a>' : '—' ?></td>
+                <td class="photo-cell"><?= $r['hasil_kegiatan_foto'] ? '<a href="'.htmlspecialchars(UPLOAD_URL . $r['hasil_kegiatan_foto'], ENT_QUOTES, 'UTF-8').'" target="_blank"><img class="'.(isUploadedImagePortrait($r['hasil_kegiatan_foto']) ? 'portrait' : 'landscape').'" src="'.htmlspecialchars(UPLOAD_URL . $r['hasil_kegiatan_foto'], ENT_QUOTES, 'UTF-8').'" alt="Foto kegiatan"></a>' : '-' ?></td>
+                <td class="text-center"><?= $r['link_ig']     ? '<a href="'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_ig'], ENT_QUOTES, 'UTF-8').'</a>'         : '-' ?></td>
+                <td class="text-center"><?= $r['link_fb']     ? '<a href="'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_fb'], ENT_QUOTES, 'UTF-8').'</a>'         : '-' ?></td>
+                <td class="text-center"><?= $r['link_tiktok'] ? '<a href="'.htmlspecialchars($r['link_tiktok'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_tiktok'], ENT_QUOTES, 'UTF-8').'</a>' : '-' ?></td>
+                <td class="text-center"><?= $r['link_youtube'] ? '<a href="'.htmlspecialchars($r['link_youtube'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_youtube'], ENT_QUOTES, 'UTF-8').'</a>' : '-' ?></td>
             </tr>
             <?php endforeach; ?>
         <?php endif; ?>
@@ -345,14 +343,14 @@ $printer = currentUser()['nama'];
         </thead>
         <tbody>
         <?php if (empty($dataD)): ?>
-            <tr><td colspan="4" class="dash">— Belum ada data —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: ?>
             <?php foreach ($dataD as $i => $r): ?>
             <tr>
                 <td class="text-center"><?= $i+1 ?></td>
                 <td><?= htmlspecialchars($r['judul_kegiatan']) ?></td>
                 <td class="text-center"><?= (int)$r['jumlah'] === 0 ? '-' : (int)$r['jumlah'] ?></td>
-                <td class="text-center"><?= $r['link_hasil_kegiatan'] ? '<a href="'.htmlspecialchars($r['link_hasil_kegiatan'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_hasil_kegiatan'], ENT_QUOTES, 'UTF-8').'</a>' : '—' ?></td>
+                <td class="text-center"><?= $r['link_hasil_kegiatan'] ? '<a href="'.htmlspecialchars($r['link_hasil_kegiatan'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_hasil_kegiatan'], ENT_QUOTES, 'UTF-8').'</a>' : '-' ?></td>
             </tr>
             <?php endforeach; ?>
         <?php endif; ?>
@@ -371,14 +369,14 @@ $printer = currentUser()['nama'];
         </thead>
         <tbody>
         <?php if (empty($dataE)): ?>
-            <tr><td colspan="4" class="dash">— Belum ada data —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: ?>
             <?php foreach ($dataE as $i => $r): ?>
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td><?= htmlspecialchars($r['platform']) ?></td>
                 <td class="text-center"><?= (int)$r['jumlah'] === 0 ? '-' : (int)$r['jumlah'] ?></td>
-                <td class="text-center"><?= $r['link_hasil_kegiatan'] ? '<a href="'.htmlspecialchars($r['link_hasil_kegiatan'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_hasil_kegiatan'], ENT_QUOTES, 'UTF-8').'</a>' : '—' ?></td>
+                <td class="text-center"><?= $r['link_hasil_kegiatan'] ? '<a href="'.htmlspecialchars($r['link_hasil_kegiatan'], ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($r['link_hasil_kegiatan'], ENT_QUOTES, 'UTF-8').'</a>' : '-' ?></td>
             </tr>
             <?php endforeach; ?>
         <?php endif; ?>

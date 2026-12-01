@@ -140,7 +140,7 @@ function styleDataRow(bool $even, string $font, int $size): array {
 }
 
 /**
- * Tulis baris kosong: setiap kolom diisi '—' masing-masing (tidak di-merge)
+ * Tulis baris kosong: setiap kolom diisi '-' masing-masing (tidak di-merge)
  */
 function writeEmpty($sheet, int $row, int $totalCols, string $font, int $size): void {
     $emptyStyle = [
@@ -154,7 +154,7 @@ function writeEmpty($sheet, int $row, int $totalCols, string $font, int $size): 
     ];
     for ($c = 1; $c <= $totalCols; $c++) {
         $cell = Coordinate::stringFromColumnIndex($c) . $row;
-        $sheet->setCellValue($cell, '—');
+        $sheet->setCellValue($cell, '-');
         $sheet->getStyle($cell)->applyFromArray($emptyStyle);
     }
     $sheet->getRowDimension($row)->setRowHeight(18);
@@ -194,7 +194,7 @@ function xlLink($sheet, string $cell, ?string $url, string $font, int $size): vo
             ],
         ]);
     } else {
-        $sheet->setCellValue($cell, '—');
+        $sheet->setCellValue($cell, '-');
         $sheet->getStyle($cell)->getFont()->setName($font)->setSize($size);
         $sheet->getStyle($cell)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
     }
@@ -431,7 +431,7 @@ if (empty($dataKehumasan)) {
         $s1->setCellValue("C{$row}", date('d F Y', strtotime($d['waktu'])));
         $fotoTersedia = !empty($d['hasil_kegiatan_foto']);
         if (!$fotoTersedia && empty($d['hasil_kegiatan_foto'])) {
-            $s1->setCellValue("D{$row}", '—');
+            $s1->setCellValue("D{$row}", '-');
             $s1->getStyle("D{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
         xlLink($s1, "E{$row}", $d['link_ig']     ?: null, $FONT, $SIZE_CONTENT);
@@ -584,7 +584,7 @@ if (empty($dataMonitoring)) {
         if ($d['bukti_type'] === 'link' && $d['bukti_link']) {
             xlLink($s2, "D{$row2}", $d['bukti_link'], $FONT, $SIZE_CONTENT);
         } else {
-            $s2->setCellValue("D{$row2}", $d['bukti_gambar'] ? '' : '—');
+            $s2->setCellValue("D{$row2}", $d['bukti_gambar'] ? '' : '-');
             $s2->getStyle("D{$row2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
         $s2->getStyle("A{$row2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -632,12 +632,12 @@ if (empty($dataAnalisis)) {
         if ($d['bukti_type'] === 'link' && $d['bukti_link']) {
             xlLink($s2, "D{$row2}", $d['bukti_link'], $FONT, $SIZE_CONTENT);
         } else {
-            $s2->setCellValue("D{$row2}", $d['bukti_gambar'] ? '' : '—');
+            $s2->setCellValue("D{$row2}", $d['bukti_gambar'] ? '' : '-');
             $s2->getStyle("D{$row2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
-        $ket = $d['keterangan'] ?: '—';
+        $ket = $d['keterangan'] ?: '-';
         $s2->setCellValue("E{$row2}", $ket);
-        if ($ket === '—') {
+        if ($ket === '-') {
             $s2->getStyle("E{$row2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
         $s2->getStyle("A{$row2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -741,9 +741,9 @@ foreach (MONTHS_ID as $mIdx => $mLabel) {
     $s3->getStyle("A{$row3}:E{$row3}")->applyFromArray(styleDataRow($mIdx % 2 === 1, $FONT, $SIZE_CONTENT));
     $s3->setCellValue("A{$row3}", $mIdx);
     $s3->setCellValue("B{$row3}", $mLabel);
-    $s3->setCellValue("C{$row3}", (int)$item['berita'] ?: '—');
-    $s3->setCellValue("D{$row3}", (int)$item['non_berita'] ?: '—');
-    $s3->setCellValue("E{$row3}", (int)$item['media_monitoring'] ?: '—');
+    $s3->setCellValue("C{$row3}", (int)$item['berita'] ?: '-');
+    $s3->setCellValue("D{$row3}", (int)$item['non_berita'] ?: '-');
+    $s3->setCellValue("E{$row3}", (int)$item['media_monitoring'] ?: '-');
     $s3->getStyle("A{$row3}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
     $s3->getStyle("C{$row3}:E{$row3}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
     $s3->getRowDimension($row3)->setRowHeight(18);
@@ -787,7 +787,7 @@ foreach ($wilkerStmt->fetchAll(PDO::FETCH_ASSOC) as $idx => $item) {
     $s3->getStyle("A{$row3}:C{$row3}")->applyFromArray(styleDataRow($idx % 2 === 0, $FONT, $SIZE_CONTENT));
     $s3->setCellValue("A{$row3}", $idx + 1);
     $s3->setCellValue("B{$row3}", $item['nama']);
-    $s3->setCellValue("C{$row3}", $jml ?: '—');
+    $s3->setCellValue("C{$row3}", $jml ?: '-');
     $s3->getStyle("A{$row3}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
     $s3->getStyle("C{$row3}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
     $s3->getRowDimension($row3)->setRowHeight(18);
@@ -829,7 +829,7 @@ foreach ($catStmt->fetchAll(PDO::FETCH_ASSOC) as $idx => $item) {
     $s3->getStyle("A{$row3}:C{$row3}")->applyFromArray(styleDataRow($idx % 2 === 0, $FONT, $SIZE_CONTENT));
     $s3->setCellValue("A{$row3}", $idx + 1);
     $s3->setCellValue("B{$row3}", $item['nama']);
-    $s3->setCellValue("C{$row3}", $jml ?: '—');
+    $s3->setCellValue("C{$row3}", $jml ?: '-');
     $s3->getStyle("A{$row3}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
     $s3->getStyle("C{$row3}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
     $s3->getRowDimension($row3)->setRowHeight(18);

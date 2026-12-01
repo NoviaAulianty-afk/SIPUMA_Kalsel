@@ -97,7 +97,6 @@ $printer = currentUser()['nama'];
     }
     tbody tr:nth-child(even) td { background: #f8fafc; }
     .text-center { text-align: center; }
-    .dash { text-align: center; color: #888; font-style: italic; padding: 14px; }
     .doc-img { max-width: 75px; max-height: 75px; object-fit: cover; border: 1px solid #ccc; display: block; margin: auto; }
 
     .print-footer {
@@ -154,11 +153,11 @@ $printer = currentUser()['nama'];
         </thead>
         <tbody>
         <?php if (empty($dataKegiatan)): ?>
-            <tr><td colspan="10" class="dash">— Belum ada laporan kegiatan untuk periode ini —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: foreach ($dataKegiatan as $i => $row): ?>
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
-                <td><strong><?= htmlspecialchars($row['nama_kegiatan']) ?></strong></td>
+                <td<?= empty($row['nama_kegiatan']) ? ' class="text-center"' : '' ?>><?= !empty($row['nama_kegiatan']) ? '<strong>'.htmlspecialchars($row['nama_kegiatan']).'</strong>' : '-' ?></td>
                 <td class="text-center">
                     <?= date('d/m/Y', strtotime($row['tanggal_kegiatan'])) ?>
                     <?php if (!empty($row['tanggal_selesai']) && $row['tanggal_selesai'] !== $row['tanggal_kegiatan']): ?>
@@ -168,16 +167,16 @@ $printer = currentUser()['nama'];
                         <br><small><?= htmlspecialchars($row['waktu']) ?></small>
                     <?php endif; ?>
                 </td>
-                <td><?= htmlspecialchars($row['lokasi']) ?></td>
+                <td<?= empty($row['lokasi']) ? ' class="text-center"' : '' ?>><?= !empty($row['lokasi']) ? htmlspecialchars($row['lokasi']) : '-' ?></td>
                 <td class="text-center"><?= $row['jenis_kegiatan'] ? htmlspecialchars($row['jenis_kegiatan']) : '-' ?></td>
-                <td><?= $row['peserta'] ? htmlspecialchars($row['peserta']) : '-' ?></td>
+                <td<?= empty($row['peserta']) ? ' class="text-center"' : '' ?>><?= !empty($row['peserta']) ? htmlspecialchars($row['peserta']) : '-' ?></td>
                 <td class="text-center">
                     <?php if (!empty($row['dokumentasi'])): ?>
                         <img src="<?= UPLOAD_URL . htmlspecialchars($row['dokumentasi']) ?>" class="doc-img" alt="Dokumentasi">
                     <?php else: ?>-<?php endif; ?>
                 </td>
                 <td<?= empty($row['keterangan']) ? ' class="text-center"' : '' ?>><?= !empty($row['keterangan']) ? nl2br(htmlspecialchars($row['keterangan'])) : '-' ?></td>
-                <td><?= htmlspecialchars($row['creator_nama']) ?></td>
+                <td<?= empty($row['creator_nama']) ? ' class="text-center"' : '' ?>><?= !empty($row['creator_nama']) ? htmlspecialchars($row['creator_nama']) : '-' ?></td>
                 <td class="text-center">
                     <?php
                         if ($row['status_verifikasi'] === 'disetujui') {

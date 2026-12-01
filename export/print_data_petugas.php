@@ -96,7 +96,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
     }
     tbody tr:nth-child(even) td { background: #f8fafc; }
     .text-center { text-align: center; }
-    .dash { text-align: center; color: #888; font-style: italic; padding: 14px; }
+    .empty-value { display: block; text-align: center; }
     .avatar-img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; border: 1px solid #bbb; display: block; margin: auto; }
 
     .print-footer {
@@ -151,7 +151,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
         </thead>
         <tbody>
         <?php if (empty($petugas)): ?>
-            <tr><td colspan="10" class="dash">— Belum ada data petugas —</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: foreach ($petugas as $i => $p): ?>
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
@@ -166,14 +166,14 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
                     <strong><?= htmlspecialchars($p['nama']) ?></strong><br>
                     <small>(<?= htmlspecialchars($p['username']) ?>)</small>
                 </td>
-                <td><?= !empty($p['jabatan']) ? htmlspecialchars($p['jabatan']) : '-' ?></td>
-                <td><?= !empty($p['instansi']) ? htmlspecialchars($p['instansi']) : htmlspecialchars(APP_SHORT) ?></td>
+                <td<?= empty($p['jabatan']) ? ' class="text-center"' : '' ?>><?= !empty($p['jabatan']) ? htmlspecialchars($p['jabatan']) : '-' ?></td>
+                <td<?= empty($p['instansi']) ? ' class="text-center"' : '' ?>><?= !empty($p['instansi']) ? htmlspecialchars($p['instansi']) : '-' ?></td>
                 <td class="text-center"><?= ucfirst($p['role']) ?></td>
                 <td>
-                    <?= !empty($p['email']) ? htmlspecialchars($p['email']) : '-' ?><br>
-                    <?= !empty($p['no_telp']) ? htmlspecialchars($p['no_telp']) : '-' ?>
+                    <?= !empty($p['email']) ? htmlspecialchars($p['email']) : '<span class="empty-value">-</span>' ?><br>
+                    <?= !empty($p['no_telp']) ? htmlspecialchars($p['no_telp']) : '<span class="empty-value">-</span>' ?>
                 </td>
-                <td><?= !empty($p['alamat_rumah']) ? nl2br(htmlspecialchars($p['alamat_rumah'])) : '-' ?></td>
+                <td<?= empty($p['alamat_rumah']) ? ' class="text-center"' : '' ?>><?= !empty($p['alamat_rumah']) ? nl2br(htmlspecialchars($p['alamat_rumah'])) : '-' ?></td>
                 <td class="text-center"><?= date('d/m/Y', strtotime($p['created_at'])) ?></td>
                 <td class="text-center"><?= !empty($p['is_active']) ? 'Aktif' : 'Nonaktif' ?></td>
             </tr>
