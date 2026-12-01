@@ -133,7 +133,11 @@ if (isAdmin()) {
         $extraCols = ($activeTab === 'luar_ruangan') ? ', t.bulan AS item_month, t.tahun AS item_year' : '';
         $stmtRec = $pdo->query(
             "SELECT t.id, t.`{$rc['title']}` AS item_title, t.`{$rc['date']}` AS item_date,
-                    t.created_at AS input_date,
+                    CASE
+                        WHEN DATE(t.created_at) < CURRENT_DATE()
+                        THEN DATE_ADD(t.created_at, INTERVAL 8 HOUR)
+                        ELSE t.created_at
+                    END AS input_date,
                     u.nama AS creator_nama{$extraCols}
              FROM `{$rc['table']}` t
              LEFT JOIN users u ON u.id = t.created_by
