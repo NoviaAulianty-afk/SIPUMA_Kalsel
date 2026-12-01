@@ -291,6 +291,8 @@ table.dt { width:100%; border-collapse:collapse; font-size:11pt; margin-bottom:1
 table.dt thead th { background:#1e3a5f; color:#fff; font-weight:bold; text-align:center; padding:6px 7px; border:1.5px solid #000; font-size:11pt; }
 table.dt tbody td { padding:5px 7px; border:1px solid #000; vertical-align:middle; }
 table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
+table.dt td.link-cell,
+table.dt td.link-cell a { font-family:Arial,sans-serif; font-size:11pt; word-break:break-all; }
 .tc { text-align:center; }
 .ss-img { width:25mm; height:25mm; object-fit:cover; display:block; margin:auto; border:1px solid #bbb; }
 .ss-img.portrait { width:25mm; height:25mm; object-fit:cover; }
@@ -550,7 +552,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
                     <td class="tc"><?= $i+1 ?></td>
                     <td class="tc"><?php if (!empty($r['bukti_gambar'])): ?><img src="<?=UPLOAD_URL.htmlspecialchars($r['bukti_gambar'])?>" class="ss-img<?=isUploadedImagePortrait($r['bukti_gambar']) ? ' portrait' : ''?>"><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                     <td><?= htmlspecialchars($r['judul_berita']) ?></td>
-                    <td style="font-size:8.5pt;word-break:break-all;"><?= $link ? '<a href="'.htmlspecialchars($link).'">'.htmlspecialchars($link).'</a>' : '-' ?></td>
+                    <td class="link-cell"><?= $link ? '<a href="'.htmlspecialchars($link).'">'.htmlspecialchars($link).'</a>' : '-' ?></td>
                 </tr>
             <?php endforeach; endif; ?>
             </tbody>
@@ -568,7 +570,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
                     <td class="tc"><?= $i+1 ?></td>
                     <td class="tc"><?php if (!empty($r['bukti_gambar'])): ?><img src="<?=UPLOAD_URL.htmlspecialchars($r['bukti_gambar'], ENT_QUOTES, 'UTF-8')?>" class="ss-img<?=isUploadedImagePortrait($r['bukti_gambar']) ? ' portrait' : ''?>"><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                     <td><?= htmlspecialchars($r['judul_berita']) ?></td>
-                    <td style="font-size:8.5pt;word-break:break-all;"><?php if (!empty($r['bukti_link'])): ?><a href="<?=htmlspecialchars($r['bukti_link'], ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($r['bukti_link'], ENT_QUOTES, 'UTF-8')?></a><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
+                    <td class="link-cell"><?php if (!empty($r['bukti_link'])): ?><a href="<?=htmlspecialchars($r['bukti_link'], ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($r['bukti_link'], ENT_QUOTES, 'UTF-8')?></a><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                 </tr>
             <?php endforeach; endif; ?>
             </tbody>
@@ -590,7 +592,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
                         <?php endif; ?>
                     </td>
                     <td class="tc"><?= !empty($r['_waktu']) ? date('d/m/Y', strtotime($r['_waktu'])) : '-' ?></td>
-                    <td style="font-size:8.5pt;word-break:break-all;"><?php if (!empty($r['_link'])): ?><a href="<?=htmlspecialchars($r['_link'], ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($r['_link'], ENT_QUOTES, 'UTF-8')?></a><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
+                    <td class="link-cell"><?php if (!empty($r['_link'])): ?><a href="<?=htmlspecialchars($r['_link'], ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($r['_link'], ENT_QUOTES, 'UTF-8')?></a><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                 </tr>
             <?php endforeach; endif; ?>
             </tbody>
@@ -625,7 +627,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
                 <tr>
                     <td class="tc"><?= $i+1 ?></td>
                     <td><?= htmlspecialchars($r['judul_berita']) ?></td>
-                    <td style="font-size:8.5pt;word-break:break-all;"><?= ($r['bukti_link']??'') ? '<a href="'.htmlspecialchars($r['bukti_link']).'">'.htmlspecialchars($r['bukti_link']).'</a>' : '-' ?></td>
+                    <td class="link-cell"><?= ($r['bukti_link']??'') ? '<a href="'.htmlspecialchars($r['bukti_link']).'">'.htmlspecialchars($r['bukti_link']).'</a>' : '-' ?></td>
                 </tr>
             <?php endforeach; endif; ?>
             </tbody>
@@ -642,7 +644,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
                 <tr>
                     <td class="tc"><?= $i+1 ?></td>
                     <td><?= htmlspecialchars($r['judul_berita']) ?></td>
-                    <td style="font-size:8.5pt;word-break:break-all;"><?= ($r['bukti_link']??'') ? '<a href="'.htmlspecialchars($r['bukti_link']).'">'.htmlspecialchars($r['bukti_link']).'</a>' : '-' ?></td>
+                    <td class="link-cell"><?= ($r['bukti_link']??'') ? '<a href="'.htmlspecialchars($r['bukti_link']).'">'.htmlspecialchars($r['bukti_link']).'</a>' : '-' ?></td>
                 </tr>
             <?php endforeach; endif; ?>
             </tbody>
@@ -659,7 +661,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
                 <tr>
                     <td class="tc"><?= $i+1 ?></td>
                     <td><?= htmlspecialchars($r['judul_berita']) ?></td>
-                    <td style="font-size:8.5pt;word-break:break-all;"><?= ($r['bukti_link']??'') ? '<a href="'.htmlspecialchars($r['bukti_link']).'">'.htmlspecialchars($r['bukti_link']).'</a>' : '-' ?></td>
+                    <td class="link-cell"><?= ($r['bukti_link']??'') ? '<a href="'.htmlspecialchars($r['bukti_link']).'">'.htmlspecialchars($r['bukti_link']).'</a>' : '-' ?></td>
                 </tr>
             <?php endforeach; endif; ?>
             </tbody>
