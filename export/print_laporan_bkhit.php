@@ -23,8 +23,10 @@ $defaultFrom = tglIndo($dateFrom, $BULAN);
 $defaultTo   = tglIndo($dateTo,   $BULAN);
 $defaultTgl  = tglIndo(date('Y-m-d'), $BULAN);
 
-$mainMonth = (int)date('n', strtotime($dateFrom));
-$mainYear  = (int)date('Y', strtotime($dateFrom));
+$fromMonth = (int)date('n', strtotime($dateFrom));
+$fromYear  = (int)date('Y', strtotime($dateFrom));
+$toMonth   = (int)date('n', strtotime($dateTo));
+$toYear    = (int)date('Y', strtotime($dateTo));
 
 $pdo = getDB();
 ensurePublicationImageColumns($pdo);
@@ -87,8 +89,13 @@ $stG->execute([$dateFrom,$dateTo]); $dataG=$stG->fetchAll();
 $stH = $pdo->prepare("SELECT * FROM media_monitoring WHERE jenis_media='radio' AND DATE(waktu_unggah) BETWEEN ? AND ? ORDER BY waktu_unggah ASC, id ASC");
 $stH->execute([$dateFrom,$dateTo]); $dataH=$stH->fetchAll();
 
-$stI = $pdo->prepare("SELECT * FROM luar_ruangan WHERE bulan=? AND tahun=? ORDER BY jenis,id");
-$stI->execute([$mainMonth,$mainYear]); $dataI=$stI->fetchAll();
+$stI = $pdo->prepare(
+    "SELECT * FROM luar_ruangan
+     WHERE (tahun > ? OR (tahun = ? AND bulan >= ?))
+       AND (tahun < ? OR (tahun = ? AND bulan <= ?))
+     ORDER BY tahun, bulan, jenis, id"
+);
+$stI->execute([$fromYear,$fromYear,$fromMonth,$toYear,$toYear,$toMonth]); $dataI=$stI->fetchAll();
 
 $jenisLuarLabels = [
     'billboard'          => 'Billboard/ Baliho/ Videotron',
@@ -660,6 +667,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
             <tbody>
             <?php
             $no=0;
+            $grandTotal=0;
             foreach ($luarOrder as $jenis):
                 $items=$luarGrouped[$jenis]??[];
                 if (empty($items)):
@@ -672,16 +680,22 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
                 </tr>
             <?php else:
                 $isFirst=true;
+                $grandTotal+=array_sum(array_column($items,'jumlah'));
                 foreach ($items as $lr): $no++; ?>
                 <tr>
                     <td class="tc"><?= $no ?></td>
                     <td><?= $isFirst ? htmlspecialchars($jenisLuarLabels[$jenis]) : '' ?></td>
-                    <td><?= htmlspecialchars($lr['tema']) ?></td>
+                    <td>- <?= htmlspecialchars($lr['tema']) ?></td>
                     <td class="tc"><?= $lr['jumlah'] ?></td>
                 </tr>
-                <?php $isFirst=false; endforeach;
+                <?php $isFirst=false; endforeach; ?>
+            <?php
             endif;
             endforeach; ?>
+            <tr>
+                <td colspan="3" style="text-align:right;font-weight:bold;">TOTAL KESELURUHAN:</td>
+                <td class="tc" style="font-weight:bold;"><?= $grandTotal ?></td>
+            </tr>
             </tbody>
         </table>
 

@@ -104,6 +104,7 @@ $printer = currentUser()['nama'];
         margin-top: 18px; text-align: right; font-size: 9.5pt;
         color: #555; border-top: 1px solid #ccc; padding-top: 8px; font-style: italic;
     }
+    .verification-detail { display: block; margin-top: 2px; font-size: 8pt; color: #555; }
 
     @media print {
         .print-toolbar { display: none !important; }
@@ -179,9 +180,19 @@ $printer = currentUser()['nama'];
                 <td><?= htmlspecialchars($row['creator_nama']) ?></td>
                 <td class="text-center">
                     <?php
-                        if ($row['status_verifikasi'] === 'disetujui') echo 'Terverifikasi';
-                        elseif ($row['status_verifikasi'] === 'ditolak') echo 'Ditolak';
-                        else echo 'Menunggu';
+                        if ($row['status_verifikasi'] === 'disetujui') {
+                            echo 'Terverifikasi';
+                            if (!empty($row['verifier_nama'])) {
+                                echo '<span class="verification-detail">oleh ' . htmlspecialchars($row['verifier_nama']) . '</span>';
+                            }
+                        } elseif ($row['status_verifikasi'] === 'ditolak') {
+                            echo 'Ditolak';
+                        } else {
+                            echo 'Menunggu';
+                        }
+                        if (!empty($row['catatan_admin'])) {
+                            echo '<span class="verification-detail">' . htmlspecialchars($row['catatan_admin']) . '</span>';
+                        }
                     ?>
                 </td>
             </tr>

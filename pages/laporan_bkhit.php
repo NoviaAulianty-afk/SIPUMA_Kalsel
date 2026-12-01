@@ -316,7 +316,6 @@ include __DIR__ . '/../includes/header.php';
         <?php if (!$dataI): ?><tr><td colspan="5" class="text-center text-muted py-3">Belum ada data luar ruangan.</td></tr><?php endif; ?>
         <?php $noLuar=0; ?>
         <?php foreach ($luarGrouped as $jenis=>$items): ?>
-            <?php $subtotal=array_sum(array_column($items,'jumlah')); ?>
             <?php foreach ($items as $j=>$lr): $noLuar++; $isEdited = (($_GET['edited_type'] ?? '') === 'luar_ruangan' && (int)($_GET['edited_id'] ?? 0) === (int)$lr['id']); ?>
             <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>><td class="text-center"><?=$noLuar?></td><td><?=$j===0?'<strong>'.htmlspecialchars($jenisLuarLabels[$jenis]??$jenis).'</strong>':''?></td><td><?=htmlspecialchars($lr['tema'])?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td>
             <td class="text-center"><?=$lr['jumlah']?></td>
@@ -329,11 +328,7 @@ include __DIR__ . '/../includes/header.php';
             <?php endif; ?>
             </td></tr>
             <?php endforeach; ?>
-            <tr class="table-light"><td colspan="3" class="text-end fw-semibold">Subtotal <?=htmlspecialchars($jenisLuarLabels[$jenis]??$jenis)?>:</td><td class="text-center fw-semibold"><?=$subtotal?></td><td></td></tr>
         <?php endforeach; ?>
-        <?php if ($dataI): ?>
-        <tr class="table-primary fw-bold"><td colspan="3" class="text-end">Total Keseluruhan:</td><td class="text-center"><?=array_sum(array_column($dataI,'jumlah'))?></td><td></td></tr>
-        <?php endif; ?>
         </tbody>
     </table></div></div>
 </div>
