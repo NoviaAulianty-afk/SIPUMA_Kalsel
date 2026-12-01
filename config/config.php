@@ -10,8 +10,8 @@ define('UPLOAD_PATH', __DIR__ . '/../uploads/');
 define('UPLOAD_URL', BASE_URL . '/uploads/');
 define('APP_VERSION', '1.0.0');
 
-// Session lifetime in seconds (8 hours)
-define('SESSION_LIFETIME', 28800);
+// Keep the session cookie only for the current browser session.
+define('SESSION_LIFETIME', 0);
 
 // Allowed image extensions
 define('ALLOWED_IMG_EXT', ['jpg', 'jpeg', 'png', 'gif', 'webp']);
