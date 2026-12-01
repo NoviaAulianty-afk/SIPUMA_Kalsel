@@ -18,7 +18,8 @@ ensurePublicationImageColumns($pdo);
 
 function getBestLink(array $row): string {
     foreach (['link_ig', 'link_fb', 'link_website', 'link_tiktok', 'link_youtube'] as $field) {
-        if (!empty($row[$field])) return $row[$field];
+        $link = trim((string)($row[$field] ?? ''));
+        if ($link !== '') return $link;
     }
     return '';
 }
@@ -44,6 +45,7 @@ foreach ($dataBKehumasan as &$row) $row['jenis_publikasi_bkhit'] = 'Produk Kehum
 unset($row);
 
 $dataB = array_merge($dataB, $dataBUcapan, $dataBKehumasan);
+$dataB = array_values(array_filter($dataB, static fn(array $row): bool => getBestLink($row) !== ''));
 usort($dataB, static function (array $a, array $b): int {
     return strcmp($a['waktu_unggah'], $b['waktu_unggah'])
         ?: strcmp($a['jenis_publikasi_bkhit'], $b['jenis_publikasi_bkhit']);
