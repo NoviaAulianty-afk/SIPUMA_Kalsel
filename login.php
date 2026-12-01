@@ -184,22 +184,19 @@ document.getElementById('togglePwd').addEventListener('click', function () {
         try { sessionStorage.setItem('sipuma_exit_on_back', '1'); } catch (e) {}
     }
 
-    function skipStaleLoginOnBack(isPersisted) {
+    function skipStaleLoginOnBack() {
         try {
             if (sessionStorage.getItem('sipuma_exit_on_back') !== '1') return;
-            const navEntries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
-            const isBackForward = isPersisted || (navEntries.length > 0 && navEntries[0].type === 'back_forward');
-            if (isBackForward && !params.has('success')) {
-                sessionStorage.removeItem('sipuma_exit_on_back');
+            if (!params.has('success')) {
                 window.history.back();
             }
         } catch (e) {}
     }
 
-    skipStaleLoginOnBack(false);
+    skipStaleLoginOnBack();
     window.addEventListener('pageshow', function (event) {
         if (event.persisted) {
-            skipStaleLoginOnBack(true);
+            skipStaleLoginOnBack();
         }
     });
 
