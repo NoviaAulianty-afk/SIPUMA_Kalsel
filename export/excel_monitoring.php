@@ -8,6 +8,8 @@ requireLogin();
 $month    = (int)($_GET['month'] ?? date('n'));
 $monthEnd = (int)($_GET['month_end'] ?? $month);
 $year     = (int)($_GET['year']  ?? date('Y'));
+$reportType = $_GET['report'] ?? 'berita';
+$reportTitle = $reportType === 'monitoring' ? 'Laporan Monitoring' : 'Laporan Publikasi';
 if ($month < 1 || $month > 12) $month = date('n');
 if ($monthEnd < 1 || $monthEnd > 12) $monthEnd = $month;
 if ($monthEnd < $month) { $tmp = $month; $month = $monthEnd; $monthEnd = $tmp; }
@@ -849,7 +851,7 @@ $s3->getDefaultRowDimension()->setRowHeight(18);
 $spreadsheet->setActiveSheetIndex(0);
 
 // ── Output ──────────────────────────────────────────────────────────
-$filename = "Publikasi_{$monthName}_{$year}.xlsx";
+$filename = "{$reportTitle} {$monthName} {$year}.xlsx";
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 header('Cache-Control: max-age=0');

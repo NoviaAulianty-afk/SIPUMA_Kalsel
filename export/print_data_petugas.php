@@ -32,7 +32,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Cetak — Data Petugas <?= APP_SHORT ?></title>
+<title>Daftar Data Petugas — <?= htmlspecialchars($roleLabel, ENT_QUOTES, 'UTF-8') ?></title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {

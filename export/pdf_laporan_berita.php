@@ -231,6 +231,6 @@ $pdf->Ln(8);
 $pdf->SetFont('helvetica','I',8);
 $pdf->Cell(0,5,'Dicetak oleh: '.currentUser()['nama'].' | '.date('d F Y, H:i').' WIB | '.APP_NAME,0,1,'C');
 
-$filename = "Laporan_Publikasi_Berita_{$monthName}_{$year}.pdf";
+$filename = "Laporan Publikasi {$monthName} {$year}.pdf";
 $pdf->Output($filename,'D');
 exit;

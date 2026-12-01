@@ -41,7 +41,7 @@ $printer = currentUser()['nama'];
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Cetak — Media Eksternal <?= $monthName ?> <?= $year ?></title>
+<title>Laporan Monitoring <?= htmlspecialchars($monthName, ENT_QUOTES, 'UTF-8') ?> <?= $year ?></title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 

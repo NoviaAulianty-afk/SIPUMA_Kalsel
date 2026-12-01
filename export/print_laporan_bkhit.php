@@ -28,6 +28,11 @@ $fromMonth = (int)date('n', strtotime($dateFrom));
 $fromYear  = (int)date('Y', strtotime($dateFrom));
 $toMonth   = (int)date('n', strtotime($dateTo));
 $toYear    = (int)date('Y', strtotime($dateTo));
+$reportFilePeriod = $fromYear === $toYear
+    ? ($fromMonth === $toMonth
+        ? $BULAN[$fromMonth] . ' ' . $fromYear
+        : $BULAN[$fromMonth] . ' - ' . $BULAN[$toMonth] . ' ' . $toYear)
+    : $BULAN[$fromMonth] . ' ' . $fromYear . ' - ' . $BULAN[$toMonth] . ' ' . $toYear;
 $nomorPeriod = (new DateTimeImmutable($dateTo))->modify('first day of next month');
 $nomorMonth  = (int)$nomorPeriod->format('n');
 $nomorYear   = (int)$nomorPeriod->format('Y');
@@ -119,7 +124,7 @@ $instansi = APP_INSTANSI;
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Cetak - Laporan Publikasi BKHIT</title>
+<title>Laporan Publikasi BKHIT Kalsel <?= htmlspecialchars($reportFilePeriod, ENT_QUOTES, 'UTF-8') ?></title>
 <style>
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• RESET â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 * { box-sizing: border-box; margin:0; padding:0; }

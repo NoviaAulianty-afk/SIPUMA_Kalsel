@@ -323,6 +323,6 @@ $pdf->SetFont('helvetica','I',8);
 $pdf->Cell(0,5,'Dicetak oleh: '.currentUser()['nama'].' | '.date('d F Y, H:i').' WIB | '.APP_NAME,0,1,'C');
 
 // Output
-$filename = "Laporan_Publikasi_BKHIT_{$monthName}_{$year}.pdf";
+$filename = "Laporan Publikasi BKHIT Kalsel {$monthName} {$year}.pdf";
 $pdf->Output($filename, 'D');
 exit;

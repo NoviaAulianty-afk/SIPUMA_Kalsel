@@ -34,7 +34,7 @@ $printer = currentUser()['nama'];
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Cetak — Laporan Kegiatan <?= $monthName ?> <?= $year ?></title>
+<title>Laporan Kegiatan <?= htmlspecialchars($monthName, ENT_QUOTES, 'UTF-8') ?> <?= $year ?></title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {

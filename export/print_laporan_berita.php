@@ -54,7 +54,7 @@ $printer = currentUser()['nama'];
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Cetak — Laporan Publikasi Berita <?= $monthName ?> <?= $year ?></title>
+<title>Laporan Publikasi <?= htmlspecialchars($monthName, ENT_QUOTES, 'UTF-8') ?> <?= $year ?></title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman&display=swap');
 

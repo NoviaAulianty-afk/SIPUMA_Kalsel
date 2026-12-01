@@ -51,7 +51,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="page-subtitle">Rekap media monitoring dan analisis isu eksternal</div>
     </div>
     <div class="d-flex gap-2 flex-wrap report-toolbar-actions">
-        <a href="<?= BASE_URL ?>/export/excel_monitoring.php?month=<?= $filterMonthStart ?>&month_end=<?= $filterMonthEnd ?>&year=<?= $filterYear ?>" class="btn btn-sm btn-success btn-download-excel">
+        <a href="<?= BASE_URL ?>/export/excel_monitoring.php?month=<?= $filterMonthStart ?>&month_end=<?= $filterMonthEnd ?>&year=<?= $filterYear ?>&amp;report=monitoring" class="btn btn-sm btn-success btn-download-excel">
             <i class="bi bi-file-earmark-excel me-1"></i> Unduh Excel
         </a>
         <a href="<?= BASE_URL ?>/export/excel_tahunan.php?year=<?= $filterYear ?>" class="btn btn-sm btn-outline-success btn-download-excel">

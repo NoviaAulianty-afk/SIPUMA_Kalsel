@@ -481,7 +481,7 @@ $summary->getStyle('A1:E2')->getAlignment()
 $summary->getDefaultRowDimension()->setRowHeight(18);
 
 $spreadsheet->setActiveSheetIndex(0);
-$filename = "Laporan_Tahunan_{$year}.xlsx";
+$filename = "Laporan Tahunan {$year}.xlsx";
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 header('Cache-Control: max-age=0');
