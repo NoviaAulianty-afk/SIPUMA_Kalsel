@@ -12,6 +12,7 @@ define('APP_VERSION', '1.0.0');
 
 // Keep the session cookie only for the current browser session.
 define('SESSION_LIFETIME', 0);
+define('SESSION_IDLE_TIMEOUT', 300);
 
 // Allowed image extensions
 define('ALLOWED_IMG_EXT', ['jpg', 'jpeg', 'png', 'gif', 'webp']);

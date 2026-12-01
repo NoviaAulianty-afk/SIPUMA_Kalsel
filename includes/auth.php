@@ -12,6 +12,17 @@ if (session_status() === PHP_SESSION_NONE) {
     ]);
 }
 
+if (isset($_SESSION['user_id'])) {
+    $now = time();
+    $lastActivity = (int)($_SESSION['last_activity'] ?? $now);
+    if ($now - $lastActivity >= SESSION_IDLE_TIMEOUT) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+    } else {
+        $_SESSION['last_activity'] = $now;
+    }
+}
+
 function isLoggedIn(): bool {
     return isset($_SESSION['user_id']) && !empty($_SESSION['user_id']);
 }
