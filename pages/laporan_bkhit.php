@@ -131,7 +131,7 @@ include __DIR__ . '/../includes/header.php';
     $defaultFrom = $filterYear.'-'.str_pad($filterMonth,2,'0',STR_PAD_LEFT).'-01';
     $defaultTo   = date('Y-m-t', mktime(0,0,0,$filterMonth,1,$filterYear));
     ?>
-    <a href="<?= BASE_URL ?>/export/print_laporan_bkhit.php?date_from=<?= $defaultFrom ?>&date_to=<?= $defaultTo ?>" target="_blank" class="btn btn-sm btn-secondary report-toolbar-actions">
+    <a href="<?= BASE_URL ?>/export/print_laporan_bkhit.php?date_from=<?= $defaultFrom ?>&date_to=<?= $defaultTo ?>" class="btn btn-sm btn-secondary report-toolbar-actions">
         <i class="bi bi-printer me-1"></i> Cetak
     </a>
 </div>
