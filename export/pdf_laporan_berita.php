@@ -73,10 +73,9 @@ function pdfColHeader(TCPDF $pdf, array $widths, array $labels): void {
 }
 
 // --- HEADER LAPORAN ---
-$pdf->SetFont('helvetica','B',13);
-$pdf->Cell(0,8,strtoupper(APP_INSTANSI),0,1,'C');
 $pdf->SetFont('helvetica','B',11);
 $pdf->Cell(0,7,'LAPORAN PUBLIKASI BERITA',0,1,'C');
+$pdf->Cell(0,7,strtoupper(APP_INSTANSI),0,1,'C');
 $pdf->SetFont('helvetica','',10);
 $pdf->Cell(0,6,"Periode: $monthName $year",0,1,'C');
 $pdf->Ln(4);

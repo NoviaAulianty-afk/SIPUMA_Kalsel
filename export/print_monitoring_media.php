@@ -109,8 +109,8 @@ $printer = currentUser()['nama'];
         border-bottom: 2px solid #000;
         padding-bottom: 12px;
     }
-    .laporan-header h1 { font-size: 14pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.03em; }
-    .laporan-header h2 { font-size: 12pt; font-weight: bold; margin-top: 4px; }
+    .laporan-header h1 { font-size: 13pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.03em; }
+    .laporan-header h2 { font-size: 13pt; font-weight: bold; margin-top: 4px; }
     .laporan-header p  { font-size: 11pt; margin-top: 4px; }
 
     .section-title {
@@ -197,8 +197,8 @@ $printer = currentUser()['nama'];
 <div class="print-content">
 
     <div class="laporan-header">
-        <h1><?= strtoupper(APP_INSTANSI) ?></h1>
-        <h2>LAPORAN MEDIA EKSTERNAL DAN ANALISIS ISU EKSTERNAL</h2>
+        <h1>LAPORAN MEDIA EKSTERNAL DAN ANALISIS ISU EKSTERNAL</h1>
+        <h2><?= strtoupper(APP_INSTANSI) ?></h2>
         <p>Periode: <?= $monthName ?> <?= $year ?></p>
     </div>
 

@@ -115,13 +115,13 @@ $printer = currentUser()['nama'];
         padding-bottom: 12px;
     }
     .laporan-header h1 {
-        font-size: 14pt;
+        font-size: 13pt;
         font-weight: bold;
         text-transform: uppercase;
         letter-spacing: 0.03em;
     }
     .laporan-header h2 {
-        font-size: 12pt;
+        font-size: 13pt;
         font-weight: bold;
         margin-top: 4px;
     }
@@ -224,8 +224,8 @@ $printer = currentUser()['nama'];
 <div class="print-content">
 
     <div class="laporan-header">
-        <h1><?= strtoupper(APP_INSTANSI) ?></h1>
-        <h2>LAPORAN PUBLIKASI BERITA</h2>
+        <h1>LAPORAN PUBLIKASI BERITA</h1>
+        <h2><?= strtoupper(APP_INSTANSI) ?></h2>
         <p>Periode: <?= $monthName ?> <?= $year ?></p>
     </div>
 

@@ -74,7 +74,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
         margin-bottom: 18px;
     }
     .laporan-header h1 { font-size: 13pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
-    .laporan-header h2 { font-size: 12pt; font-weight: bold; margin-top: 3px; }
+    .laporan-header h2 { font-size: 13pt; font-weight: bold; margin-top: 3px; }
     .laporan-header p  { font-size: 10.5pt; margin-top: 4px; color: #222; }
 
     table {
@@ -130,8 +130,8 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
 
 <div class="print-content">
     <div class="laporan-header">
-        <h1><?= strtoupper(APP_INSTANSI) ?></h1>
-        <h2>DAFTAR DATA PETUGAS &amp; PENGELOLA</h2>
+        <h1>DAFTAR DATA PETUGAS &amp; PENGELOLA</h1>
+        <h2><?= strtoupper(APP_INSTANSI) ?></h2>
     </div>
 
     <table>
