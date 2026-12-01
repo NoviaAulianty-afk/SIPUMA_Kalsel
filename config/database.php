@@ -7,6 +7,8 @@ define('DB_PASS', '');
 define('DB_NAME', 'sipuma_kalsel');
 define('DB_CHARSET', 'utf8mb4');
 
+date_default_timezone_set('Asia/Makassar');
+
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo === null) {
@@ -18,6 +20,7 @@ function getDB(): PDO {
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ];
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+            $pdo->exec("SET time_zone = '+08:00'");
         } catch (PDOException $e) {
             die(json_encode(['error' => 'Database connection failed: ' . $e->getMessage()]));
         }

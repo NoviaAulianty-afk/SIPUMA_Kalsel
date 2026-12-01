@@ -132,7 +132,9 @@ if (isAdmin()) {
         $rc = $recentConfig[$activeTab];
         $extraCols = ($activeTab === 'luar_ruangan') ? ', t.bulan AS item_month, t.tahun AS item_year' : '';
         $stmtRec = $pdo->query(
-            "SELECT t.id, t.`{$rc['title']}` AS item_title, t.`{$rc['date']}` AS item_date, u.nama AS creator_nama{$extraCols}
+            "SELECT t.id, t.`{$rc['title']}` AS item_title, t.`{$rc['date']}` AS item_date,
+                    t.created_at AS input_date,
+                    u.nama AS creator_nama{$extraCols}
              FROM `{$rc['table']}` t
              LEFT JOIN users u ON u.id = t.created_by
              ORDER BY t.id DESC
@@ -624,7 +626,7 @@ include __DIR__ . '/../includes/header.php';
                             <tr>
                                 <th style="width:40px">No</th>
                                 <th>Judul / Item</th>
-                                <th>Tanggal</th>
+                                <th>Tanggal Input</th>
                                 <th>Penginput</th>
                                 <th style="width:70px" class="text-center">Aksi</th>
                             </tr>
@@ -653,7 +655,7 @@ include __DIR__ . '/../includes/header.php';
                             <tr style="cursor:pointer;" onclick="window.location.href='<?= htmlspecialchars($gotoUrl, ENT_QUOTES) ?>'">
                                 <td><?= $ri + 1 ?></td>
                                 <td class="fw-semibold text-primary"><?= htmlspecialchars($rr['item_title']) ?></td>
-                                <td><?= $rr['item_date'] ? formatDate($rr['item_date']) : '-' ?></td>
+                                <td><?= $rr['input_date'] ? formatDate($rr['input_date']) : '-' ?></td>
                                 <td><?= htmlspecialchars($rr['creator_nama'] ?? '-') ?></td>
                                 <td class="text-center" onclick="event.stopPropagation();">
                                     <a href="<?= BASE_URL ?>/pages/<?= $rcItem['edit'] ?>?id=<?= $rr['id'] ?>&month=<?= $rowM ?>&year=<?= $rowY ?>" class="btn btn-sm btn-warning btn-action" title="Edit"><i class="bi bi-pencil"></i></a>
