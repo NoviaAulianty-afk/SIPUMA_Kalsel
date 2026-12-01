@@ -199,6 +199,59 @@ function formatDate(string $date): string {
     return date_format($d, 'j') . ' ' . $months[(int)date_format($d,'n')] . ' ' . date_format($d,'Y');
 }
 
+function normalizeImageOrientation($image, string $filePath, string $extension) {
+    if (!function_exists('exif_read_data') || !in_array($extension, ['jpg', 'jpeg'], true)) {
+        return $image;
+    }
+
+    $metadata = @exif_read_data($filePath);
+    $orientation = is_array($metadata) ? (int)($metadata['Orientation'] ?? 1) : 1;
+    $flip = null;
+    $rotation = 0;
+
+    switch ($orientation) {
+        case 2:
+            $flip = IMG_FLIP_HORIZONTAL;
+            break;
+        case 3:
+            $rotation = 180;
+            break;
+        case 4:
+            $flip = IMG_FLIP_VERTICAL;
+            break;
+        case 5:
+            $flip = IMG_FLIP_HORIZONTAL;
+            $rotation = 90;
+            break;
+        case 6:
+            $rotation = -90;
+            break;
+        case 7:
+            $flip = IMG_FLIP_HORIZONTAL;
+            $rotation = -90;
+            break;
+        case 8:
+            $rotation = 90;
+            break;
+    }
+
+    if ($flip !== null && !imageflip($image, $flip)) {
+        return false;
+    }
+    if ($rotation === 0) {
+        return $image;
+    }
+
+    $background = imagecolorallocate($image, 255, 255, 255);
+    $rotated = imagerotate($image, $rotation, $background);
+    if ($rotated === false) {
+        return false;
+    }
+
+    imagedestroy($image);
+    return $rotated;
+}
+
 function uploadImage(string $fileKey, string $subDir = ''): ?string {
     if (!isset($_FILES[$fileKey]) || $_FILES[$fileKey]['error'] !== UPLOAD_ERR_OK) {
         return null;
@@ -225,6 +278,14 @@ function uploadImage(string $fileKey, string $subDir = ''): ?string {
         $srcData = file_get_contents($file['tmp_name']);
         $src = @imagecreatefromstring($srcData);
         if ($src !== false) {
+            $orientedSrc = $subDir === 'profil'
+                ? normalizeImageOrientation($src, $file['tmp_name'], $ext)
+                : $src;
+            if ($orientedSrc === false) {
+                imagedestroy($src);
+                return null;
+            }
+            $src = $orientedSrc;
             $origW = imagesx($src);
             $origH = imagesy($src);
             $maxDim = 800;
