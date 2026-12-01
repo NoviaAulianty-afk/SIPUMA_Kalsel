@@ -114,7 +114,8 @@ $(document).ready(function () {
                         }
                     })
                     .fail(function (xhr) {
-                        const msg = xhr.responseJSON?.error || 'Terjadi kesalahan. Silakan coba lagi.';
+                        const msg = xhr.responseJSON?.error
+                            || (xhr.status ? `Permintaan gagal (HTTP ${xhr.status}).` : 'Tidak dapat terhubung ke server.');
                         showToast('danger', msg);
                     });
             }

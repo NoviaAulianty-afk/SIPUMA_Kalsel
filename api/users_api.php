@@ -168,7 +168,7 @@ switch ($action) {
         }
         try {
             ensureUserDeletionSupport($pdo);
-        } catch (PDOException $e) {
+        } catch (Throwable $e) {
             error_log('Failed to prepare permanent user deletion: ' . $e->getMessage());
             jsonResponse(['error' => 'Database belum siap untuk menghapus pengguna. Hubungi administrator sistem.'], 500);
         }
@@ -181,7 +181,7 @@ switch ($action) {
                 jsonResponse(['error' => 'Pengguna tidak ditemukan.'], 404);
             }
             $pdo->commit();
-        } catch (PDOException $e) {
+        } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('Failed to permanently delete user #' . $id . ': ' . $e->getMessage());
             jsonResponse(['error' => 'Pengguna tidak dapat dihapus. Periksa relasi data akun tersebut.'], 409);
