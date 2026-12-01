@@ -689,16 +689,17 @@ table.dt td.link-cell.link-empty { text-align:center; }
                     <td class="tc">0</td>
                 </tr>
             <?php else:
-                $isFirst=true;
                 $grandTotal+=array_sum(array_column($items,'jumlah'));
-                foreach ($items as $lr): $no++; ?>
+                foreach ($items as $itemIndex=>$lr): $no++; ?>
                 <tr>
                     <td class="tc"><?= $no ?></td>
-                    <td><?= $isFirst ? htmlspecialchars($jenisLuarLabels[$jenis]) : '' ?></td>
+                    <?php if ($itemIndex === 0): ?>
+                    <td rowspan="<?= count($items) ?>"><?= htmlspecialchars($jenisLuarLabels[$jenis]) ?></td>
+                    <?php endif; ?>
                     <td>- <?= htmlspecialchars($lr['tema']) ?></td>
                     <td class="tc"><?= $lr['jumlah'] ?></td>
                 </tr>
-                <?php $isFirst=false; endforeach; ?>
+                <?php endforeach; ?>
             <?php
             endif;
             endforeach; ?>
