@@ -19,13 +19,10 @@ switch ($action) {
         $jMed    = $_POST['jenis_media'] ?? '';
         $jPub    = $_POST['jenis_publikasi'] ?? 'online';
         $bType   = $_POST['bukti_type'] ?? 'link';
-        if (!in_array($jPub, $validJenisPub)) $jPub = 'online';
-        if (($jPub === 'televisi' || $jPub === 'youtube') && !in_array($jMed, $validJenisMed)) {
-            $jMed = 'nasional';
-        }
         if (!$judul || !$waktu || !in_array($jMed, $validJenisMed)) {
             header('Location: ' . BASE_URL . '/pages/input_data.php?tab=monitoring&error=' . urlencode('Input tidak lengkap.')); exit;
         }
+        if (!in_array($jPub, $validJenisPub)) $jPub = 'online';
         // Append timecode to judul for TV/YouTube
         $tc = trim($_POST['media_timecode'] ?? '');
         if (($jPub === 'televisi' || $jPub === 'youtube') && preg_match('/^\d{2}:\d{2}:\d{2}$/', $tc)) {
@@ -49,10 +46,6 @@ switch ($action) {
         $jMed    = $_POST['jenis_media'] ?? '';
         $jPub    = $_POST['jenis_publikasi'] ?? 'online';
         $bType   = $_POST['bukti_type'] ?? 'link';
-        if (!in_array($jPub, $validJenisPub)) $jPub = 'online';
-        if (($jPub === 'televisi' || $jPub === 'youtube') && !in_array($jMed, $validJenisMed)) {
-            $jMed = 'nasional';
-        }
         if (!$id || !$judul || !$waktu || !in_array($jMed, $validJenisMed)) {
             header('Location: ' . BASE_URL . '/pages/input_data.php?tab=monitoring&error=' . urlencode('Input tidak lengkap.')); exit;
         }
