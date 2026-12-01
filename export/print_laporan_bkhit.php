@@ -26,9 +26,10 @@ $defaultTgl  = tglIndo($todayIso, $BULAN);
 
 $fromMonth = (int)date('n', strtotime($dateFrom));
 $fromYear  = (int)date('Y', strtotime($dateFrom));
-$toMonth   = (int)date('n', strtotime($dateTo));
-$toYear    = (int)date('Y', strtotime($dateTo));
-$defaultNomor = '3459/PR.04.03/JJ.19/' . sprintf('%02d/%d', $toMonth, $toYear);
+$nomorPeriod = (new DateTimeImmutable($dateTo))->modify('first day of next month');
+$nomorMonth  = (int)$nomorPeriod->format('n');
+$nomorYear   = (int)$nomorPeriod->format('Y');
+$defaultNomor = '3459/PR.04.03/JJ.19/' . sprintf('%02d/%d', $nomorMonth, $nomorYear);
 
 $pdo = getDB();
 ensurePublicationImageColumns($pdo);
@@ -368,10 +369,10 @@ table.dt td.link-cell.link-empty { text-align:center; }
         <label class="fp-label" for="f-nomor-kode" style="margin-top:5px">Kode surat</label>
         <input type="text" id="f-nomor-kode" value="PR.04.03/JJ.19" readonly aria-label="Kode surat">
         <label class="fp-label" for="f-nomor-periode" style="margin-top:5px">Bulan/Tahun (otomatis)</label>
-        <input type="text" id="f-nomor-periode" value="<?= sprintf('%02d/%d', $toMonth, $toYear) ?>" readonly
+        <input type="text" id="f-nomor-periode" value="<?= sprintf('%02d/%d', $nomorMonth, $nomorYear) ?>" readonly
                aria-label="Bulan dan tahun periode laporan">
         <small style="display:block;color:rgba(255,255,255,.55);margin-top:4px">
-            Bulan/tahun mengikuti tanggal akhir periode laporan.
+            Bulan/tahun mengikuti satu bulan setelah akhir periode laporan.
         </small>
     </div>
 
@@ -794,8 +795,11 @@ function syncPeriode() {
     document.getElementById('p-dari-periode').textContent   = f ? tglIndo(f) : '______________________';
     document.getElementById('p-sampai-periode').textContent = t ? tglIndo(t) : '______________________';
     if (t) {
-        const [year, month] = t.split('-');
-        document.getElementById('f-nomor-periode').value = month + '/' + year;
+        const [year, month] = t.split('-').map(Number);
+        const nextMonth = month === 12 ? 1 : month + 1;
+        const nextYear = month === 12 ? year + 1 : year;
+        document.getElementById('f-nomor-periode').value =
+            String(nextMonth).padStart(2, '0') + '/' + nextYear;
     }
     syncNomorSurat();
 }
