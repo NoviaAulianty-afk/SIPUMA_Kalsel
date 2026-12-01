@@ -21,12 +21,14 @@ function tglIndo(string $date, array $bln): string {
 
 $defaultFrom = tglIndo($dateFrom, $BULAN);
 $defaultTo   = tglIndo($dateTo,   $BULAN);
-$defaultTgl  = tglIndo(date('Y-m-d'), $BULAN);
+$todayIso    = date('Y-m-d');
+$defaultTgl  = tglIndo($todayIso, $BULAN);
 
 $fromMonth = (int)date('n', strtotime($dateFrom));
 $fromYear  = (int)date('Y', strtotime($dateFrom));
 $toMonth   = (int)date('n', strtotime($dateTo));
 $toYear    = (int)date('Y', strtotime($dateTo));
+$defaultNomor = '3459/PR.04.03/JJ.19/' . sprintf('%02d/%d', $toMonth, $toYear);
 
 $pdo = getDB();
 ensurePublicationImageColumns($pdo);
@@ -355,14 +357,22 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
     <div class="fp-sec">Identitas Surat</div>
 
     <div>
-        <label class="fp-label">Nomor Surat <span>*</span></label>
-        <input type="text" id="f-nomor" placeholder="cth: 3459/PR.04.03/JJ.19/11/2026"
-               oninput="syncField('f-nomor','p-nomor')">
+        <label class="fp-label" for="f-nomor">Nomor urut</label>
+        <input type="text" id="f-nomor" value="3459" inputmode="numeric" aria-label="Nomor urut surat"
+               oninput="syncNomorSurat()">
+        <label class="fp-label" for="f-nomor-kode" style="margin-top:5px">Kode surat</label>
+        <input type="text" id="f-nomor-kode" value="PR.04.03/JJ.19" readonly aria-label="Kode surat">
+        <label class="fp-label" for="f-nomor-periode" style="margin-top:5px">Bulan/Tahun (otomatis)</label>
+        <input type="text" id="f-nomor-periode" value="<?= sprintf('%02d/%d', $toMonth, $toYear) ?>" readonly
+               aria-label="Bulan dan tahun periode laporan">
+        <small style="display:block;color:rgba(255,255,255,.55);margin-top:4px">
+            Bulan/tahun mengikuti tanggal akhir periode laporan.
+        </small>
     </div>
 
     <div>
         <label class="fp-label">Tanggal Surat <span>*</span></label>
-        <input type="date" id="f-tanggal" oninput="syncTanggal()">
+        <input type="date" id="f-tanggal" value="<?= $todayIso ?>" oninput="syncTanggal()">
     </div>
 
     <div>
@@ -450,7 +460,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
         </div>
 
         <div class="nota-title">NOTA DINAS</div>
-        <div class="nota-nomor">NOMOR: <span id="p-nomor">______________________</span></div>
+        <div class="nota-nomor">NOMOR: <span id="p-nomor"><?= htmlspecialchars($defaultNomor) ?></span></div>
 
         <table class="nota-tbl">
             <tr>
@@ -506,7 +516,7 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
         <div class="lamp-wrap">
             <div class="lamp-box">
                 <div class="lamp-head">Lampiran Laporan Publikasi<br><?= htmlspecialchars($instansi) ?></div>
-                <div class="lamp-row"><span class="lamp-k">Nomor</span><span>:</span><span id="lamp-nomor">-</span></div>
+                <div class="lamp-row"><span class="lamp-k">Nomor</span><span>:</span><span id="lamp-nomor"><?= htmlspecialchars($defaultNomor) ?></span></div>
                 <div class="lamp-row"><span class="lamp-k">Tanggal</span><span>:</span><span id="lamp-tgl"><?= $defaultTgl ?></span></div>
             </div>
         </div>
@@ -757,12 +767,15 @@ function syncTanggal() {
     document.getElementById('lamp-tgl').textContent   = lbl;
 }
 
-/* Sync nomor surat */
-document.getElementById('f-nomor').addEventListener('input', function() {
-    const v = this.value.trim() || '______________________';
-    document.getElementById('p-nomor').textContent   = v;
-    document.getElementById('lamp-nomor').textContent = this.value.trim() || '-';
-});
+/* Compose the editable serial with the locked code and report period. */
+function syncNomorSurat() {
+    const serial = document.getElementById('f-nomor').value.trim();
+    const code = document.getElementById('f-nomor-kode').value;
+    const period = document.getElementById('f-nomor-periode').value;
+    const nomor = serial ? `${serial}/${code}/${period}` : '______________________';
+    document.getElementById('p-nomor').textContent = nomor;
+    document.getElementById('lamp-nomor').textContent = serial ? nomor : '-';
+}
 
 /* Sync periode */
 function syncPeriode() {
@@ -770,6 +783,11 @@ function syncPeriode() {
     const t = document.getElementById('f-sampai-tgl').value;
     document.getElementById('p-dari-periode').textContent   = f ? tglIndo(f) : '______________________';
     document.getElementById('p-sampai-periode').textContent = t ? tglIndo(t) : '______________________';
+    if (t) {
+        const [year, month] = t.split('-');
+        document.getElementById('f-nomor-periode').value = month + '/' + year;
+    }
+    syncNomorSurat();
 }
 
 /* Sync kontak (sdr. & HP) */
@@ -804,9 +822,8 @@ function reloadData() {
     window.location.href = url.toString();
 }
 
-/* Set tanggal surat default = hari ini */
-document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
 syncTanggal();
+syncNomorSurat();
 </script>
 </body>
 </html>
