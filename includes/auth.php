@@ -4,6 +4,11 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 
+if (!defined('SESSION_GC_MAXLIFETIME')) {
+    error_log('SESSION_GC_MAXLIFETIME is missing from config.php; using a 86400-second fallback.');
+    define('SESSION_GC_MAXLIFETIME', 86400);
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start([
         'cookie_lifetime' => SESSION_LIFETIME,
