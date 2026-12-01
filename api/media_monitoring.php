@@ -33,8 +33,9 @@ switch ($action) {
             $judul = preg_replace('/\s*\(\d{1,2}:\d{2}:\d{2}\)\s*$/', '', $judul);
             $judul = rtrim($judul) . ' (' . $tc . ')';
         }
-        $bLink = $bType === 'link' ? (trim($_POST['bukti_link'] ?? '') ?: null) : null;
-        $bGambar = $bType === 'gambar' ? uploadImage('bukti_gambar', 'monitoring') : null;
+        $bLink = trim($_POST['bukti_link'] ?? '') ?: null;
+        $bGambar = uploadImage('bukti_gambar', 'monitoring');
+        $bType = $bGambar && !$bLink ? 'gambar' : 'link';
         $stmt = $pdo->prepare("INSERT INTO media_monitoring (judul_berita, waktu_unggah, jenis_media, jenis_publikasi, bukti_type, bukti_link, bukti_gambar, created_by) VALUES (?,?,?,?,?,?,?,?)");
         $stmt->execute([$judul, $waktu, $jMed, $jPub, $bType, $bLink, $bGambar, currentUser()['id']]);
         logActivity('tambah', 'media_monitoring', $pdo->lastInsertId(), "Judul: $judul");
@@ -63,8 +64,9 @@ switch ($action) {
         if (($jPub === 'televisi' || $jPub === 'youtube') && preg_match('/^\d{2}:\d{2}:\d{2}$/', $tc)) {
             $judul = rtrim($judul) . ' (' . $tc . ')';
         }
-        $bLink   = $bType === 'link' ? (trim($_POST['bukti_link'] ?? '') ?: null) : null;
-        $bGambar = $bType === 'gambar' ? (uploadImage('bukti_gambar', 'monitoring') ?: ($_POST['existing_gambar'] ?? null)) : null;
+        $bLink   = trim($_POST['bukti_link'] ?? '') ?: null;
+        $bGambar = uploadImage('bukti_gambar', 'monitoring') ?: ($_POST['existing_gambar'] ?? null);
+        $bType   = $bGambar && !$bLink ? 'gambar' : 'link';
         $pdo->prepare("UPDATE media_monitoring SET judul_berita=?, waktu_unggah=?, jenis_media=?, jenis_publikasi=?, bukti_type=?, bukti_link=?, bukti_gambar=? WHERE id=?")->execute([$judul, $waktu, $jMed, $jPub, $bType, $bLink, $bGambar, $id]);
         logActivity('edit', 'media_monitoring', $id);
         $retM = (int)($_POST['return_month'] ?? 0);

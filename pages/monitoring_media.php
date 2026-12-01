@@ -150,13 +150,17 @@ include __DIR__ . '/../includes/header.php';
                     ?></td>
                     <td class="text-center"><span class="badge bg-secondary"><?= $jenisPub[$row['jenis_publikasi']] ?? $row['jenis_publikasi'] ?></span></td>
                     <td>
-                        <?php if ($row['bukti_type'] === 'link' && $row['bukti_link']): ?>
-                            <?= renderReportLinkIcon($row['bukti_link']) ?>
-                        <?php elseif ($row['bukti_type'] === 'gambar' && $row['bukti_gambar']): ?>
-                            <a href="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) ?>" target="_blank">
-                                <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) ?>" class="img-preview">
-                            </a>
-                        <?php else: ?> - <?php endif; ?>
+                        <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
+                            <?php if (!empty($row['bukti_link'])): ?>
+                                <?= renderReportLinkIcon($row['bukti_link']) ?>
+                            <?php endif; ?>
+                            <?php if (!empty($row['bukti_gambar'])): ?>
+                                <a href="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) ?>" target="_blank">
+                                    <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) ?>" class="img-preview">
+                                </a>
+                            <?php endif; ?>
+                            <?php if (empty($row['bukti_link']) && empty($row['bukti_gambar'])): ?>-<?php endif; ?>
+                        </div>
                     </td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>

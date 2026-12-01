@@ -133,11 +133,7 @@ if (isAdmin()) {
         $extraCols = ($activeTab === 'luar_ruangan') ? ', t.bulan AS item_month, t.tahun AS item_year' : '';
         $stmtRec = $pdo->query(
             "SELECT t.id, t.`{$rc['title']}` AS item_title, t.`{$rc['date']}` AS item_date,
-                    CASE
-                        WHEN DATE(t.created_at) < CURRENT_DATE()
-                        THEN DATE_ADD(t.created_at, INTERVAL 8 HOUR)
-                        ELSE t.created_at
-                    END AS input_date,
+                    DATE_ADD(t.created_at, INTERVAL 8 HOUR) AS input_date,
                     u.nama AS creator_nama{$extraCols}
              FROM `{$rc['table']}` t
              LEFT JOIN users u ON u.id = t.created_by
@@ -478,31 +474,22 @@ include __DIR__ . '/../includes/header.php';
                         <input type="hidden" name="media_timecode" id="media_timecode_value" value="<?= htmlspecialchars($mediaTimecodeRaw) ?>">
                         <div class="form-text mt-1"><i class="bi bi-info-circle me-1"></i>Isi waktu tayang secara manual. Akan muncul di samping judul berita.</div>
                     </div>
-                    <!-- Bukti toggle -->
                     <div class="col-12">
-                        <label class="form-label">Bukti Media Eksternal <span class="text-danger">*</span></label>
-                        <div class="d-flex gap-4 mb-2">
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="bukti_type" value="link" id="bt_link" <?= ($editData['bukti_type'] ?? 'link') === 'link' ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="bt_link">Tautan / Link</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="bukti_type" value="gambar" id="bt_gambar" <?= ($editData['bukti_type'] ?? '') === 'gambar' ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="bt_gambar">Gambar / Screenshot</label>
-                            </div>
-                        </div>
-                        <div class="bukti-link-group">
-                            <input type="url" name="bukti_link" class="form-control" value="<?= htmlspecialchars($editData['bukti_link'] ?? '') ?>" placeholder="https://...">
-                        </div>
-                        <div class="bukti-gambar-group d-none">
-                            <input type="file" name="bukti_gambar" class="form-control img-input" data-preview="#preview_monitoring" accept="image/*">
-                            <?php if (!empty($editData['bukti_gambar'])): ?>
-                            <img src="<?= UPLOAD_URL . htmlspecialchars($editData['bukti_gambar']) ?>" id="preview_monitoring" class="img-preview mt-2">
-                            <input type="hidden" name="existing_gambar" value="<?= htmlspecialchars($editData['bukti_gambar']) ?>">
-                            <?php else: ?>
-                            <img id="preview_monitoring" class="img-preview mt-2 d-none" src="">
-                            <?php endif; ?>
-                        </div>
+                        <label class="form-label">Bukti Media Eksternal <span class="text-muted">(isi tautan, gambar, atau keduanya)</span></label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tautan / Link</label>
+                        <input type="url" name="bukti_link" class="form-control" value="<?= htmlspecialchars($editData['bukti_link'] ?? '') ?>" placeholder="https://...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Gambar / Screenshot</label>
+                        <input type="file" name="bukti_gambar" class="form-control img-input" data-preview="#preview_monitoring" accept="image/*">
+                        <?php if (!empty($editData['bukti_gambar'])): ?>
+                        <img src="<?= UPLOAD_URL . htmlspecialchars($editData['bukti_gambar']) ?>" id="preview_monitoring" class="img-preview mt-2">
+                        <input type="hidden" name="existing_gambar" value="<?= htmlspecialchars($editData['bukti_gambar']) ?>">
+                        <?php else: ?>
+                        <img id="preview_monitoring" class="img-preview mt-2 d-none" src="">
+                        <?php endif; ?>
                     </div>
                     <div class="col-12 d-flex gap-2">
                         <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Simpan</button>

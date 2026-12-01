@@ -119,31 +119,22 @@ include __DIR__ . '/../includes/header.php';
                     <div class="form-text mt-1"><i class="bi bi-info-circle me-1"></i>Isi waktu tayang secara manual.</div>
                 </div>
 
-                <!-- Bukti -->
                 <div class="col-12">
-                    <label class="form-label">Bukti Media Eksternal <span class="text-danger">*</span></label>
-                    <div class="d-flex gap-4 mb-2">
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="bukti_type" value="link" id="bt_link" <?= ($row['bukti_type'] ?? 'link') === 'link' ? 'checked' : '' ?>>
-                            <label class="form-check-label" for="bt_link">Tautan / Link</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="bukti_type" value="gambar" id="bt_gambar" <?= ($row['bukti_type'] ?? '') === 'gambar' ? 'checked' : '' ?>>
-                            <label class="form-check-label" for="bt_gambar">Gambar / Screenshot</label>
-                        </div>
-                    </div>
-                    <div class="bukti-link-group">
-                        <input type="url" name="bukti_link" class="form-control" value="<?= htmlspecialchars($row['bukti_link'] ?? '') ?>" placeholder="https://...">
-                    </div>
-                    <div class="bukti-gambar-group d-none">
-                        <input type="file" name="bukti_gambar" class="form-control img-input" data-preview="#preview_mon_edit" accept="image/*">
-                        <?php if (!empty($row['bukti_gambar'])): ?>
-                        <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) ?>" id="preview_mon_edit" class="img-preview mt-2">
-                        <input type="hidden" name="existing_gambar" value="<?= htmlspecialchars($row['bukti_gambar']) ?>">
-                        <?php else: ?>
-                        <img id="preview_mon_edit" class="img-preview mt-2 d-none" src="">
-                        <?php endif; ?>
-                    </div>
+                    <label class="form-label">Bukti Media Eksternal <span class="text-muted">(isi tautan, gambar, atau keduanya)</span></label>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Tautan / Link</label>
+                    <input type="url" name="bukti_link" class="form-control" value="<?= htmlspecialchars($row['bukti_link'] ?? '') ?>" placeholder="https://...">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Gambar / Screenshot</label>
+                    <input type="file" name="bukti_gambar" class="form-control img-input" data-preview="#preview_mon_edit" accept="image/*">
+                    <?php if (!empty($row['bukti_gambar'])): ?>
+                    <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) ?>" id="preview_mon_edit" class="img-preview mt-2">
+                    <input type="hidden" name="existing_gambar" value="<?= htmlspecialchars($row['bukti_gambar']) ?>">
+                    <?php else: ?>
+                    <img id="preview_mon_edit" class="img-preview mt-2 d-none" src="">
+                    <?php endif; ?>
                 </div>
 
                 <div class="col-12 d-flex gap-2">
@@ -205,21 +196,6 @@ include __DIR__ . '/../includes/header.php';
         updatePreview();
     }
     if(selPub){ selPub.addEventListener('change', toggleTvYt); toggleTvYt(); }
-
-    // Bukti toggle
-    document.querySelectorAll('input[name="bukti_type"]').forEach(function(r){
-        r.addEventListener('change', function(){
-            var isGambar = this.value==='gambar';
-            document.querySelector('.bukti-link-group').classList.toggle('d-none', isGambar);
-            document.querySelector('.bukti-gambar-group').classList.toggle('d-none', !isGambar);
-        });
-    });
-    // init
-    var currentType = document.querySelector('input[name="bukti_type"]:checked');
-    if(currentType && currentType.value==='gambar'){
-        document.querySelector('.bukti-link-group').classList.add('d-none');
-        document.querySelector('.bukti-gambar-group').classList.remove('d-none');
-    }
 
     updatePreview();
 })();

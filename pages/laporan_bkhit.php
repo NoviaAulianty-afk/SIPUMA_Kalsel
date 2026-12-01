@@ -208,11 +208,17 @@ include __DIR__ . '/../includes/header.php';
         <?php if (!$dataC): ?><tr><td colspan="4" class="text-center text-muted py-3">Belum ada data TV/YouTube untuk periode ini.</td></tr><?php endif; ?>
         <?php foreach ($dataC as $i=>$r): ?>
         <tr><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['judul_berita'])?></td><td class="text-center"><?=formatDate($r['waktu_unggah'])?></td>
-        <td class="text-center"><?php
-            if($r['bukti_type']==='link'&&$r['bukti_link']) echo renderReportLinkIcon($r['bukti_link']);
-            elseif($r['bukti_type']==='gambar'&&$r['bukti_gambar']) echo '<a href="'.UPLOAD_URL.htmlspecialchars($r['bukti_gambar']).'" target="_blank"><img src="'.UPLOAD_URL.htmlspecialchars($r['bukti_gambar']).'" class="img-preview"></a>';
-            else echo '-';
-        ?></td></tr>
+        <td class="text-center">
+            <?php if (!empty($r['bukti_link'])): ?>
+                <?= renderReportLinkIcon($r['bukti_link']) ?>
+            <?php endif; ?>
+            <?php if (!empty($r['bukti_gambar'])): ?>
+                <a href="<?= UPLOAD_URL . htmlspecialchars($r['bukti_gambar']) ?>" target="_blank">
+                    <img src="<?= UPLOAD_URL . htmlspecialchars($r['bukti_gambar']) ?>" class="img-preview">
+                </a>
+            <?php endif; ?>
+            <?php if (empty($r['bukti_link']) && empty($r['bukti_gambar'])): ?>-<?php endif; ?>
+        </td></tr>
         <?php endforeach; ?>
         </tbody>
     </table></div></div>

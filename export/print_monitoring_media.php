@@ -234,13 +234,13 @@ $printer = currentUser()['nama'];
                 </td>
                 <td class="text-center"><?= htmlspecialchars($jenisPub[$row['jenis_publikasi']] ?? $row['jenis_publikasi']) ?></td>
                 <td class="text-center">
-                    <?php if ($row['bukti_type'] === 'link' && $row['bukti_link']): ?>
+                    <?php if (!empty($row['bukti_link'])): ?>
                         <a href="<?= htmlspecialchars($row['bukti_link'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($row['bukti_link'], ENT_QUOTES, 'UTF-8') ?></a>
-                    <?php elseif ($row['bukti_type'] === 'gambar' && $row['bukti_gambar']): ?>
-                        <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar'], ENT_QUOTES, 'UTF-8') ?>" class="evidence-img" alt="Screenshot media monitoring">
-                    <?php else: ?>
-                        —
                     <?php endif; ?>
+                    <?php if (!empty($row['bukti_gambar'])): ?>
+                        <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar'], ENT_QUOTES, 'UTF-8') ?>" class="evidence-img" alt="Screenshot media monitoring">
+                    <?php endif; ?>
+                    <?php if (empty($row['bukti_link']) && empty($row['bukti_gambar'])): ?>—<?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; endif; ?>
