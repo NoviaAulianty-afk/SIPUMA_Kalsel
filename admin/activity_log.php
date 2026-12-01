@@ -6,7 +6,9 @@ requireAdmin();
 $pageTitle = 'Riwayat Aktivitas';
 $pdo = getDB();
 $logs = $pdo->query(
-    "SELECT al.*, u.nama FROM activity_log al JOIN users u ON u.id=al.user_id ORDER BY al.created_at DESC LIMIT 500"
+    "SELECT al.*, DATE_ADD(al.created_at, INTERVAL 8 HOUR) AS created_at_wita, u.nama
+     FROM activity_log al JOIN users u ON u.id=al.user_id
+     ORDER BY al.created_at DESC LIMIT 500"
 )->fetchAll();
 include __DIR__ . '/../includes/header.php';
 $actionBadge = ['tambah'=>'success','edit'=>'warning text-dark','hapus'=>'danger','login'=>'info text-dark','logout'=>'secondary'];
@@ -32,7 +34,7 @@ $actionBadge = ['tambah'=>'success','edit'=>'warning text-dark','hapus'=>'danger
                     <td><?= htmlspecialchars($l['tabel'] ?? '-') ?></td>
                     <td><?= $l['record_id'] ?? '-' ?></td>
                     <td><?= htmlspecialchars($l['keterangan'] ?? '-') ?></td>
-                    <td><?= date('d/m/Y H:i', strtotime($l['created_at'])) ?></td>
+                    <td><?= date('d/m/Y H:i', strtotime($l['created_at_wita'])) ?></td>
                 </tr>
                 <?php endforeach; ?>
                 </tbody>
