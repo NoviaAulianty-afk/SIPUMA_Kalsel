@@ -400,7 +400,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
         <label class="fp-label">Hal</label>
         <textarea id="f-hal" rows="2" oninput="syncHal()">Laporan Publikasi <?= htmlspecialchars($instansi) ?></textarea>
         <small style="display:block;color:rgba(255,255,255,.55);margin-top:4px">
-            Bulan laporan: <span id="f-hal-month"><?= htmlspecialchars($reportMonthLabel) ?></span> (otomatis)
+            Pada Hal ditambahkan: Bulan <span id="f-hal-month"><?= htmlspecialchars($reportMonthLabel) ?></span> (otomatis)
         </small>
     </div>
 
@@ -488,7 +488,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
             <tr>
                 <td class="nl">Hal</td>
                 <td class="ns">:</td>
-                <td id="p-hal">Laporan Publikasi <?= htmlspecialchars($instansi) ?> <?= htmlspecialchars($reportMonthLabel) ?></td>
+                <td id="p-hal">Laporan Publikasi <?= htmlspecialchars($instansi) ?> Bulan <?= htmlspecialchars($reportMonthLabel) ?></td>
             </tr>
             <tr>
                 <td class="nl">Tanggal</td>
@@ -767,7 +767,7 @@ function syncHal() {
     const t = document.getElementById('f-sampai-tgl').value;
     const month = t ? BLN[Number(t.split('-')[1])] : '';
     document.getElementById('f-hal-month').textContent = month;
-    document.getElementById('p-hal').textContent = [hal, month].filter(Boolean).join(' ');
+    document.getElementById('p-hal').textContent = [hal, month ? `Bulan ${month}` : ''].filter(Boolean).join(' ');
 }
 
 /* Sync field input â†’ elemen preview (teks biasa) */
