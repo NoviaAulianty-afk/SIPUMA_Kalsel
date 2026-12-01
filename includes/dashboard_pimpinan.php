@@ -70,7 +70,7 @@ $catCounts    = array_column($catData, 'jumlah');
         <h4 class="page-title mb-0">Dashboard Monitoring Pimpinan</h4>
         <div class="page-subtitle">Ringkasan visual keseluruhan data publikasi, media eksternal, dan kegiatan terverifikasi</div>
     </div>
-    <div class="text-muted" style="font-size:0.8rem"><i class="bi bi-calendar3 me-1"></i><?= date('d F Y') ?></div>
+    <div class="text-muted" style="font-size:0.8rem"><i class="bi bi-calendar3 me-1"></i><?= $dashboardDateWita ?></div>
 </div>
 
 <!-- Stat Cards (Sesuai Periode Terpilih) -->

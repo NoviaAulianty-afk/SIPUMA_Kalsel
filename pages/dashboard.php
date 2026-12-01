@@ -7,6 +7,7 @@ requireLogin();
 $pageTitle = 'Dashboard Umum';
 
 $pdo = getDB();
+$dashboardDateWita = (new DateTimeImmutable('now', new DateTimeZone('Asia/Makassar')))->format('d F Y');
 
 // Filter & Periode A/B
 $periodeData = getPeriodeFilter();
@@ -136,7 +137,7 @@ if (isPimpinan()) {
         <h4 class="page-title mb-0">Dashboard Umum</h4>
         <div class="page-subtitle">Rekapitulasi data publikasi dan monitoring media</div>
     </div>
-    <div class="text-muted" style="font-size:0.8rem"><i class="bi bi-calendar3 me-1"></i><?= date('d F Y') ?></div>
+    <div class="text-muted" style="font-size:0.8rem"><i class="bi bi-calendar3 me-1"></i><?= $dashboardDateWita ?></div>
 </div>
 
 <!-- Stat Cards -->
