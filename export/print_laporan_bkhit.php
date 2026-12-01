@@ -26,6 +26,8 @@ $defaultTgl  = tglIndo($todayIso, $BULAN);
 
 $fromMonth = (int)date('n', strtotime($dateFrom));
 $fromYear  = (int)date('Y', strtotime($dateFrom));
+$toMonth   = (int)date('n', strtotime($dateTo));
+$toYear    = (int)date('Y', strtotime($dateTo));
 $nomorPeriod = (new DateTimeImmutable($dateTo))->modify('first day of next month');
 $nomorMonth  = (int)$nomorPeriod->format('n');
 $nomorYear   = (int)$nomorPeriod->format('Y');
