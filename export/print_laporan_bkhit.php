@@ -31,6 +31,7 @@ $toYear    = (int)date('Y', strtotime($dateTo));
 $nomorPeriod = (new DateTimeImmutable($dateTo))->modify('first day of next month');
 $nomorMonth  = (int)$nomorPeriod->format('n');
 $nomorYear   = (int)$nomorPeriod->format('Y');
+$reportMonthLabel = $BULAN[$toMonth];
 $defaultNomor = '3459/PR.04.03/JJ.19/' . sprintf('%02d/%d', $nomorMonth, $nomorYear);
 
 $pdo = getDB();
@@ -397,7 +398,10 @@ table.dt td.link-cell.link-empty { text-align:center; }
 
     <div>
         <label class="fp-label">Hal</label>
-        <textarea id="f-hal" rows="2" oninput="syncField('f-hal','p-hal')">Laporan Publikasi <?= htmlspecialchars($instansi) ?></textarea>
+        <textarea id="f-hal" rows="2" oninput="syncHal()">Laporan Publikasi <?= htmlspecialchars($instansi) ?></textarea>
+        <small style="display:block;color:rgba(255,255,255,.55);margin-top:4px">
+            Bulan laporan: <span id="f-hal-month"><?= htmlspecialchars($reportMonthLabel) ?></span> (otomatis)
+        </small>
     </div>
 
     <div class="fp-sec" style="margin-top:8px">Periode Publikasi</div>
@@ -484,7 +488,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
             <tr>
                 <td class="nl">Hal</td>
                 <td class="ns">:</td>
-                <td id="p-hal">Laporan Publikasi <?= htmlspecialchars($instansi) ?></td>
+                <td id="p-hal">Laporan Publikasi <?= htmlspecialchars($instansi) ?> <?= htmlspecialchars($reportMonthLabel) ?></td>
             </tr>
             <tr>
                 <td class="nl">Tanggal</td>
@@ -764,6 +768,14 @@ function tglIndo(str) {
     return d.getDate() + ' ' + BLN[d.getMonth()+1] + ' ' + d.getFullYear();
 }
 
+function syncHal() {
+    const hal = document.getElementById('f-hal').value.trim();
+    const t = document.getElementById('f-sampai-tgl').value;
+    const month = t ? BLN[Number(t.split('-')[1])] : '';
+    document.getElementById('f-hal-month').textContent = month;
+    document.getElementById('p-hal').textContent = [hal, month].filter(Boolean).join(' ');
+}
+
 /* Sync field input â†’ elemen preview (teks biasa) */
 function syncField(inputId, previewId) {
     const val = document.getElementById(inputId).value.trim();
@@ -796,6 +808,7 @@ function syncPeriode() {
     const t = document.getElementById('f-sampai-tgl').value;
     document.getElementById('p-dari-periode').textContent   = f ? tglIndo(f) : '______________________';
     document.getElementById('p-sampai-periode').textContent = t ? tglIndo(t) : '______________________';
+    syncHal();
     if (t) {
         const [year, month] = t.split('-').map(Number);
         const nextMonth = month === 12 ? 1 : month + 1;
@@ -824,7 +837,6 @@ document.getElementById('f-kepala').addEventListener('input', function() {
 /* Sync yth, dari, hal */
 document.getElementById('f-yth').addEventListener('input',  () => syncField('f-yth','p-yth'));
 document.getElementById('f-dari').addEventListener('input', () => syncField('f-dari','p-dari'));
-document.getElementById('f-hal').addEventListener('input',  () => syncField('f-hal','p-hal'));
 
 /* Muat ulang data (ganti date range di URL) */
 function reloadData() {
@@ -839,6 +851,7 @@ function reloadData() {
 }
 
 syncTanggal();
+syncHal();
 syncNomorSurat();
 </script>
 </body>
