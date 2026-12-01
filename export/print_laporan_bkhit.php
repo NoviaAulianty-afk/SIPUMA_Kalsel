@@ -549,14 +549,13 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
         <!-- 3 -->
         <div class="sek">3.&nbsp; Jumlah Publikasi TV dan YouTube dari Monitoring</div>
         <table class="dt">
-            <thead><tr><th style="width:38px">No</th><th style="width:78px">Jenis</th><th style="width:100px">Gambar</th><th>Judul</th><th style="width:155px">Link</th></tr></thead>
+            <thead><tr><th style="width:38px">No</th><th style="width:110px">Gambar</th><th>Judul</th><th style="width:175px">Link</th></tr></thead>
             <tbody>
             <?php if (empty($dataC)): ?>
-                <tr><td class="tc" colspan="5">Belum ada data TV/YouTube monitoring.</td></tr>
+                <tr><td class="tc" colspan="4">Belum ada data TV/YouTube monitoring.</td></tr>
             <?php else: foreach ($dataC as $i=>$r): ?>
                 <tr>
                     <td class="tc"><?= $i+1 ?></td>
-                    <td class="tc"><?= $r['jenis_publikasi'] === 'youtube' ? 'YouTube' : 'TV' ?></td>
                     <td class="tc"><?php if (!empty($r['bukti_gambar'])): ?><img src="<?=UPLOAD_URL.htmlspecialchars($r['bukti_gambar'], ENT_QUOTES, 'UTF-8')?>" class="ss-img<?=isUploadedImagePortrait($r['bukti_gambar']) ? ' portrait' : ''?>"><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                     <td><?= htmlspecialchars($r['judul_berita']) ?></td>
                     <td style="font-size:8.5pt;word-break:break-all;"><?php if (!empty($r['bukti_link'])): ?><a href="<?=htmlspecialchars($r['bukti_link'], ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($r['bukti_link'], ENT_QUOTES, 'UTF-8')?></a><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
