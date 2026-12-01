@@ -698,19 +698,13 @@ table.dt td.link-cell.link-empty { text-align:center; }
             <?php else:
                 $itemTotal=array_sum(array_column($items,'jumlah'));
                 $grandTotal+=$itemTotal;
-                $no++;
-                foreach ($items as $itemIndex=>$lr): ?>
+                ?>
                 <tr>
-                    <?php if ($itemIndex === 0): ?>
-                    <td class="tc" rowspan="<?= count($items) ?>"><?= $no ?></td>
-                    <td rowspan="<?= count($items) ?>"><?= htmlspecialchars($jenisLuarLabels[$jenis]) ?></td>
-                    <?php endif; ?>
-                    <td>- <?= htmlspecialchars($lr['tema']) ?></td>
-                    <?php if ($itemIndex === 0): ?>
-                    <td class="tc" rowspan="<?= count($items) ?>"><?= $itemTotal ?></td>
-                    <?php endif; ?>
+                    <td class="tc"><?= ++$no ?></td>
+                    <td><?= htmlspecialchars($jenisLuarLabels[$jenis]) ?></td>
+                    <td><?php foreach ($items as $itemIndex=>$lr): ?><?= $itemIndex > 0 ? '<br>' : '' ?>- <?= htmlspecialchars($lr['tema']) ?><?php endforeach; ?></td>
+                    <td class="tc"><?= $itemTotal ?></td>
                 </tr>
-                <?php endforeach; ?>
             <?php
             endif;
             endforeach; ?>

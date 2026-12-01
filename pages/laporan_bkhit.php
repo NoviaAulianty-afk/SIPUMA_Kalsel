@@ -324,19 +324,42 @@ include __DIR__ . '/../includes/header.php';
         <?php if (!$dataI): ?><tr><td colspan="5" class="text-center text-muted py-3">Belum ada data luar ruangan.</td></tr><?php endif; ?>
         <?php $noLuar=0; ?>
         <?php foreach ($luarGrouped as $jenis=>$items): ?>
-            <?php $noLuar++; $itemTotal=array_sum(array_column($items,'jumlah')); ?>
-            <?php foreach ($items as $j=>$lr): $isEdited = (($_GET['edited_type'] ?? '') === 'luar_ruangan' && (int)($_GET['edited_id'] ?? 0) === (int)$lr['id']); ?>
-            <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>><?php if ($j === 0): ?><td rowspan="<?=count($items)?>" class="text-center"><?=$noLuar?></td><td rowspan="<?=count($items)?>"><strong><?=htmlspecialchars($jenisLuarLabels[$jenis]??$jenis)?></strong></td><?php endif; ?><td><?=htmlspecialchars($lr['tema'])?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td>
-            <?php if ($j === 0): ?><td rowspan="<?=count($items)?>" class="text-center"><?=$itemTotal?></td><?php endif; ?>
-            <td class="text-center">
-            <?php if (canAdminModifyCreator($pdo, (int)($lr['created_by'] ?? 0))): ?>
-            <a href="<?=BASE_URL?>/pages/edit_luar_ruangan.php?id=<?=$lr['id']?>&month=<?=$filterMonth?>&year=<?=$filterYear?>" class="btn btn-sm btn-warning btn-action me-1"><i class="bi bi-pencil"></i></a>
-            <button class="btn btn-sm btn-danger btn-action btn-delete" data-url="<?=BASE_URL?>/api/luar_ruangan.php?action=delete&id=<?=$lr['id']?>" data-label="<?=htmlspecialchars($lr['tema'],ENT_QUOTES)?>"><i class="bi bi-trash"></i></button>
-            <?php else: ?>
-            <span class="badge bg-light text-muted border" title="Data Admin Utama hanya dapat diubah oleh Admin Utama"><i class="bi bi-lock-fill me-1"></i>Admin Utama</span>
-            <?php endif; ?>
-            </td></tr>
-            <?php endforeach; ?>
+            <?php
+            $noLuar++;
+            $itemTotal=array_sum(array_column($items,'jumlah'));
+            $editedId=(int)($_GET['edited_id'] ?? 0);
+            $isEditedType=(($_GET['edited_type'] ?? '') === 'luar_ruangan');
+            $groupHasEditedItem=false;
+            foreach ($items as $lr) {
+                if ($isEditedType && (int)$lr['id'] === $editedId) {
+                    $groupHasEditedItem=true;
+                    break;
+                }
+            }
+            ?>
+            <tr<?= $groupHasEditedItem ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>>
+                <td class="text-center"><?=$noLuar?></td>
+                <td><strong><?=htmlspecialchars($jenisLuarLabels[$jenis]??$jenis)?></strong></td>
+                <td>
+                    <?php foreach ($items as $j=>$lr): $isEdited = $isEditedType && (int)$lr['id'] === $editedId; ?>
+                    <?php if ($j > 0): ?><br><?php endif; ?>
+                    - <?=htmlspecialchars($lr['tema'])?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?>
+                    <?php endforeach; ?>
+                </td>
+                <td class="text-center"><?=$itemTotal?></td>
+                <td class="text-center">
+                    <?php foreach ($items as $lr): ?>
+                    <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
+                        <?php if (canAdminModifyCreator($pdo, (int)($lr['created_by'] ?? 0))): ?>
+                        <a href="<?=BASE_URL?>/pages/edit_luar_ruangan.php?id=<?=$lr['id']?>&month=<?=$filterMonth?>&year=<?=$filterYear?>" class="btn btn-sm btn-warning btn-action"><i class="bi bi-pencil"></i></a>
+                        <button class="btn btn-sm btn-danger btn-action btn-delete" data-url="<?=BASE_URL?>/api/luar_ruangan.php?action=delete&id=<?=$lr['id']?>" data-label="<?=htmlspecialchars($lr['tema'],ENT_QUOTES)?>"><i class="bi bi-trash"></i></button>
+                        <?php else: ?>
+                        <span class="badge bg-light text-muted border" title="Data Admin Utama hanya dapat diubah oleh Admin Utama"><i class="bi bi-lock-fill me-1"></i>Admin Utama</span>
+                        <?php endif; ?>
+                    </div>
+                    <?php endforeach; ?>
+                </td>
+            </tr>
         <?php endforeach; ?>
         </tbody>
     </table></div></div>
