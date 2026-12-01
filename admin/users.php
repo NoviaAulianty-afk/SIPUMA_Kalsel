@@ -93,7 +93,7 @@ include __DIR__ . '/../includes/header.php';
                             <i class="bi bi-key"></i>
                         </a>
                         <?php if ($u['id'] != currentUser()['id']): ?>
-                        <button class="btn btn-sm btn-danger btn-action btn-delete"
+                        <button type="button" class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/users_api.php?action=delete&id=<?= $u['id'] ?>"
                             data-label="<?= htmlspecialchars($u['nama'], ENT_QUOTES) ?>"
                             title="Hapus">

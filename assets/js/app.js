@@ -91,13 +91,28 @@ $(document).ready(function () {
             cancelButtonText: 'Batal',
         }).then((result) => {
             if (result.isConfirmed) {
+                if (!url) {
+                    showToast('danger', 'Alamat penghapusan tidak ditemukan.');
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Menghapus data...',
+                    text: 'Mohon tunggu, jangan tutup halaman ini.',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
                 $.ajax({
                     url: url,
                     type: 'POST',
                     dataType: 'json',
+                    timeout: 60000,
                     data: { csrf_token: getCsrf(), _method: 'DELETE' }
                 })
                     .done(function (res) {
+                        Swal.close();
                         if (res && res.success) {
                             try {
                                 sessionStorage.setItem('pendingToast', JSON.stringify({
@@ -114,8 +129,11 @@ $(document).ready(function () {
                         }
                     })
                     .fail(function (xhr) {
+                        Swal.close();
                         const msg = xhr.responseJSON?.error
-                            || (xhr.status ? `Permintaan gagal (HTTP ${xhr.status}).` : 'Tidak dapat terhubung ke server.');
+                            || (xhr.statusText === 'timeout'
+                                ? 'Server terlalu lama merespons. Muat ulang halaman untuk memastikan status data sebelum mencoba lagi.'
+                                : (xhr.status ? `Permintaan gagal (HTTP ${xhr.status}).` : 'Tidak dapat terhubung ke server.'));
                         showToast('danger', msg);
                     });
             }
