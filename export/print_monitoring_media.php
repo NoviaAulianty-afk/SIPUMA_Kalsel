@@ -35,20 +35,6 @@ $stmtB = $pdo->prepare(
 $stmtB->execute([$month, $monthEnd, $year]);
 $dataB = $stmtB->fetchAll();
 
-$jenisMed = [
-    'internasional' => 'Internasional',
-    'nasional'      => 'Nasional',
-    'lokal'         => 'Lokal',
-    'radio'         => 'Radio',
-];
-$jenisPub = [
-    'online'   => 'Online',
-    'cetak'    => 'Cetak',
-    'radio'    => 'Radio',
-    'televisi' => 'Televisi',
-    'youtube'  => 'YouTube',
-];
-
 $printer = currentUser()['nama'];
 ?>
 <!DOCTYPE html>
@@ -208,37 +194,27 @@ $printer = currentUser()['nama'];
         <thead>
             <tr>
                 <th style="width:4%">No</th>
-                <th style="width:28%">Judul Berita</th>
-                <th style="width:9%">Waktu Unggah</th>
-                <th style="width:10%">Jenis Media</th>
-                <th style="width:10%">Jenis Publikasi</th>
-                <th style="width:39%">Media Eksternal (Link / Screenshot)</th>
+                <th style="width:35%">Judul Berita</th>
+                <th style="width:10%">Waktu Unggah</th>
+                <th style="width:51%">Media Eksternal (Link / Screenshot)</th>
             </tr>
         </thead>
         <tbody>
         <?php if (empty($dataA)): ?>
-            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: foreach ($dataA as $i => $row): ?>
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td><?= htmlspecialchars($row['judul_berita']) ?></td>
                 <td class="text-center"><?= date('d/m/Y', strtotime($row['waktu_unggah'])) ?></td>
                 <td class="text-center">
-                    <?php if (in_array($row['jenis_publikasi'], ['televisi', 'youtube'], true)): ?>
-                        -
-                    <?php else: ?>
-                        <?= htmlspecialchars($jenisMed[$row['jenis_media']] ?? $row['jenis_media']) ?>
-                    <?php endif; ?>
-                </td>
-                <td class="text-center"><?= htmlspecialchars($jenisPub[$row['jenis_publikasi']] ?? $row['jenis_publikasi']) ?></td>
-                <td class="text-center">
                     <?php if (!empty($row['bukti_link'])): ?>
                         <a href="<?= htmlspecialchars($row['bukti_link'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($row['bukti_link'], ENT_QUOTES, 'UTF-8') ?></a>
-                    <?php endif; ?>
-                    <?php if (!empty($row['bukti_gambar'])): ?>
+                    <?php elseif (!empty($row['bukti_gambar'])): ?>
                         <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar'], ENT_QUOTES, 'UTF-8') ?>" class="evidence-img" alt="Screenshot media monitoring">
+                    <?php else: ?>
+                        -
                     <?php endif; ?>
-                    <?php if (empty($row['bukti_link']) && empty($row['bukti_gambar'])): ?>-<?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; endif; ?>
@@ -266,9 +242,9 @@ $printer = currentUser()['nama'];
                 <td><?= htmlspecialchars($row['topik']) ?></td>
                 <td class="text-center"><?= date('d/m/Y', strtotime($row['waktu_unggah'])) ?></td>
                 <td class="text-center">
-                    <?php if ($row['bukti_type'] === 'link' && $row['bukti_link']): ?>
+                    <?php if (!empty($row['bukti_link'])): ?>
                         <a href="<?= htmlspecialchars($row['bukti_link'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($row['bukti_link'], ENT_QUOTES, 'UTF-8') ?></a>
-                    <?php elseif ($row['bukti_type'] === 'gambar' && $row['bukti_gambar']): ?>
+                    <?php elseif (!empty($row['bukti_gambar'])): ?>
                         [Screenshot tersedia]
                     <?php else: ?>
                         -
