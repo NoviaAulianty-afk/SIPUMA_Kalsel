@@ -302,6 +302,11 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
     .preview-area { padding:0; overflow:visible; display:block; }
     .a4 { width:100%; min-height:auto; margin:0; box-shadow:none; padding:1.5cm 2.54cm 2cm; page-break-after:always; zoom:1 !important; }
     .a4:last-child { page-break-after:avoid; }
+    .preview-area > .a4:nth-of-type(2) {
+        -webkit-box-decoration-break:clone;
+        box-decoration-break:clone;
+        padding-bottom:2.5cm;
+    }
     @page { size:A4 portrait; margin:0; }
     .kop { margin:0 -1.04cm 18px !important; }
     .p-isi-first { margin-top:3em; }
