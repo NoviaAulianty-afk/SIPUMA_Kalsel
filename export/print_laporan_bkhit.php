@@ -62,20 +62,15 @@ usort($dataB, static function (array $a, array $b): int {
         ?: strcmp($a['jenis_publikasi_bkhit'], $b['jenis_publikasi_bkhit']);
 });
 
-$stC = $pdo->prepare("SELECT * FROM media_monitoring WHERE jenis_publikasi IN ('televisi','youtube') AND NOT (jenis_publikasi='youtube' AND jenis_media='nasional') AND DATE(waktu_unggah) BETWEEN ? AND ? ORDER BY waktu_unggah ASC, id ASC");
+$stC = $pdo->prepare("SELECT * FROM media_monitoring WHERE jenis_publikasi IN ('televisi','youtube') AND DATE(waktu_unggah) BETWEEN ? AND ? ORDER BY waktu_unggah ASC, id ASC");
 $stC->execute([$dateFrom,$dateTo]); $dataC=$stC->fetchAll();
 
-$stD = $pdo->prepare("SELECT * FROM media_monitoring WHERE jenis_publikasi='youtube' AND jenis_media='nasional' AND DATE(waktu_unggah) BETWEEN ? AND ? ORDER BY waktu_unggah ASC, id ASC");
-$stD->execute([$dateFrom,$dateTo]); $dataDMon=$stD->fetchAll();
-foreach ($dataDMon as &$r) { $r['_judul']=$r['judul_berita']; $r['_waktu']=$r['waktu_unggah']; $r['_link']=$r['bukti_link']??''; $r['_gambar']=$r['bukti_gambar']??''; $r['_source']='monitoring'; }
-unset($r);
 ensureProdukKehumasanYouTubeColumn($pdo);
 $stDK = $pdo->prepare("SELECT id, judul_kegiatan, waktu, link_youtube FROM produk_kehumasan WHERE link_youtube IS NOT NULL AND link_youtube != '' AND DATE(waktu) BETWEEN ? AND ? ORDER BY waktu ASC, id ASC");
 $stDK->execute([$dateFrom,$dateTo]); $dataDKeh=$stDK->fetchAll();
 foreach ($dataDKeh as &$r) { $r['_judul']=$r['judul_kegiatan']; $r['_waktu']=$r['waktu']; $r['_link']=$r['link_youtube']; $r['_gambar']=''; $r['_source']='kehumasan'; }
 unset($r);
-$dataD = array_merge($dataDMon, $dataDKeh);
-usort($dataD, static fn($a,$b) => strcmp($a['_waktu'],$b['_waktu']) ?: ($a['id']<=>$b['id']));
+$dataD = $dataDKeh;
 
 $stE = $pdo->prepare("SELECT * FROM media_monitoring WHERE jenis_publikasi='cetak' AND DATE(waktu_unggah) BETWEEN ? AND ? ORDER BY waktu_unggah ASC, id ASC");
 $stE->execute([$dateFrom,$dateTo]); $dataE=$stE->fetchAll();
@@ -552,40 +547,41 @@ table.dt tbody tr:nth-child(even) td { background:#f4f6fa; }
         </table>
 
         <!-- 3 -->
-        <div class="sek">3.&nbsp; Jumlah Publikasi di TV dan Kanal Youtube</div>
+        <div class="sek">3.&nbsp; Jumlah Publikasi TV dan YouTube dari Monitoring</div>
         <table class="dt">
-            <thead><tr><th style="width:38px">No</th><th style="width:110px">Tangkap Layar</th><th>Judul</th><th style="width:175px">Link</th></tr></thead>
+            <thead><tr><th style="width:38px">No</th><th style="width:78px">Jenis</th><th style="width:100px">Gambar</th><th>Judul</th><th style="width:155px">Link</th></tr></thead>
             <tbody>
             <?php if (empty($dataC)): ?>
-                <tr><td class="tc">-</td><td class="tc">-</td><td class="tc">-</td><td class="tc">-</td></tr>
+                <tr><td class="tc" colspan="5">Belum ada data TV/YouTube monitoring.</td></tr>
             <?php else: foreach ($dataC as $i=>$r): ?>
                 <tr>
                     <td class="tc"><?= $i+1 ?></td>
-                    <td class="tc"><?php if($r['bukti_gambar']): ?><img src="<?=UPLOAD_URL.htmlspecialchars($r['bukti_gambar'])?>" class="ss-img<?=isUploadedImagePortrait($r['bukti_gambar']) ? ' portrait' : ''?>"><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
+                    <td class="tc"><?= $r['jenis_publikasi'] === 'youtube' ? 'YouTube' : 'TV' ?></td>
+                    <td class="tc"><?php if (!empty($r['bukti_gambar'])): ?><img src="<?=UPLOAD_URL.htmlspecialchars($r['bukti_gambar'], ENT_QUOTES, 'UTF-8')?>" class="ss-img<?=isUploadedImagePortrait($r['bukti_gambar']) ? ' portrait' : ''?>"><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                     <td><?= htmlspecialchars($r['judul_berita']) ?></td>
-                    <td style="font-size:8.5pt;word-break:break-all;"><?= ($r['bukti_link']??'') ? '<a href="'.htmlspecialchars($r['bukti_link']).'">'.htmlspecialchars($r['bukti_link']).'</a>' : '-' ?></td>
+                    <td style="font-size:8.5pt;word-break:break-all;"><?php if (!empty($r['bukti_link'])): ?><a href="<?=htmlspecialchars($r['bukti_link'], ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($r['bukti_link'], ENT_QUOTES, 'UTF-8')?></a><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                 </tr>
             <?php endforeach; endif; ?>
             </tbody>
         </table>
 
         <!-- 4 -->
-        <div class="sek">4.&nbsp; Jumlah Publikasi di Youtube UPT</div>
+        <div class="sek">4.&nbsp; Kanal YouTube UPT dari Produk Kehumasan</div>
         <table class="dt">
-            <thead><tr><th style="width:38px">No</th><th style="width:110px">Tangkap Layar</th><th>Judul</th><th style="width:175px">Link</th></tr></thead>
+            <thead><tr><th style="width:38px">No</th><th>Judul</th><th style="width:110px">Waktu</th><th style="width:175px">Link YouTube</th></tr></thead>
             <tbody>
             <?php if (empty($dataD)): ?>
-                <tr><td class="tc">-</td><td class="tc">-</td><td class="tc">-</td><td class="tc">-</td></tr>
+                <tr><td class="tc" colspan="4">Belum ada data YouTube UPT.</td></tr>
             <?php else: foreach ($dataD as $i=>$r): ?>
                 <tr>
                     <td class="tc"><?= $i+1 ?></td>
-                    <td class="tc"><?php if($r['_gambar']): ?><img src="<?=UPLOAD_URL.htmlspecialchars($r['_gambar'])?>" class="ss-img<?=isUploadedImagePortrait($r['_gambar']) ? ' portrait' : ''?>"><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                     <td><?= htmlspecialchars($r['_judul']) ?>
                         <?php if ($r['_source']==='kehumasan'): ?>
                         <span style="font-size:7.5pt;color:#666;display:block">(Produk Kehumasan)</span>
                         <?php endif; ?>
                     </td>
-                    <td style="font-size:8.5pt;word-break:break-all;"><?= $r['_link'] ? '<a href="'.htmlspecialchars($r['_link']).'">'.htmlspecialchars($r['_link']).'</a>' : '-' ?></td>
+                    <td class="tc"><?= !empty($r['_waktu']) ? date('d/m/Y', strtotime($r['_waktu'])) : '-' ?></td>
+                    <td style="font-size:8.5pt;word-break:break-all;"><?php if (!empty($r['_link'])): ?><a href="<?=htmlspecialchars($r['_link'], ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($r['_link'], ENT_QUOTES, 'UTF-8')?></a><?php else: ?><span class="ss-nil">-</span><?php endif; ?></td>
                 </tr>
             <?php endforeach; endif; ?>
             </tbody>
