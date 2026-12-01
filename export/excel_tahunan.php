@@ -352,24 +352,22 @@ foreach ($months as $month => $monthName) {
 
     $monitoringSheet = $spreadsheet->createSheet();
     $monitoringSheet->setTitle("Monitoring " . substr($monthName, 0, 3) . " {$year}");
-    annualSetupSheet($monitoringSheet, "MONITORING DAN ANALISIS MEDIA — {$monthName} {$year}", 6);
+    annualSetupSheet($monitoringSheet, "MONITORING DAN ANALISIS MEDIA — {$monthName} {$year}", 5);
     $row = 4;
 
     $rows = [];
     foreach ($data['monitoring'][$month] as $index => $item) {
         $evidence = $item['bukti_type'] === 'link' ? ($item['bukti_link'] ?: '-') : ($item['bukti_gambar'] ? '' : '-');
         $rows[] = annualTableRecord(
-            [$index + 1, $item['judul_berita'], date('d F Y', strtotime($item['waktu_unggah'])),
-                $labels['jenis_media'][$item['jenis_media']] ?? $item['jenis_media'],
-                $labels['jenis_publikasi'][$item['jenis_publikasi']] ?? $item['jenis_publikasi'], $evidence],
-            [5 => $item['bukti_type'] === 'link' ? $item['bukti_link'] : null],
-            $item['bukti_type'] === 'gambar' && $item['bukti_gambar'] ? [5 => $item['bukti_gambar']] : [],
+            [$index + 1, $item['judul_berita'], date('d F Y', strtotime($item['waktu_unggah'])), $evidence],
+            [3 => $item['bukti_type'] === 'link' ? $item['bukti_link'] : null],
+            $item['bukti_type'] === 'gambar' && $item['bukti_gambar'] ? [3 => $item['bukti_gambar']] : [],
             [2]
         );
     }
     annualSection($monitoringSheet, $row, "A. Rekap Media Eksternal — {$monthName} {$year}",
-        ['No', 'Judul Berita', 'Waktu Unggah', 'Jenis Media', 'Jenis Publikasi', 'Media Eksternal (Link/Screenshot)'],
-        $rows, '0F3460', [5, 45, 18, 28, 28, 30]);
+        ['No', 'Judul Berita', 'Waktu Unggah', 'Media Eksternal (Link/Screenshot)'],
+        $rows, '0F3460', [5, 45, 18, 30]);
 
     $rows = [];
     foreach ($data['analisis'][$month] as $index => $item) {
