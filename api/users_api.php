@@ -147,18 +147,52 @@ switch ($action) {
         ]);
 
     case 'delete':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            jsonResponse(['error' => 'Metode penghapusan tidak valid.'], 405);
+        }
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         if ($id == currentUser()['id']) jsonResponse(['error' => 'Anda tidak dapat menghapus akun sendiri.'], 403);
-        $stDel = $pdo->prepare("SELECT role, is_super_admin FROM users WHERE id=? LIMIT 1");
+        $stDel = $pdo->prepare("SELECT nama, username, role, is_super_admin FROM users WHERE id=? LIMIT 1");
         $stDel->execute([$id]);
         $targetDel = $stDel->fetch();
-        if ($targetDel && $targetDel['role'] === 'admin' && !empty($targetDel['is_super_admin']) && !isSuperAdmin()) {
-            jsonResponse(['error' => 'Akun Admin Utama tidak dapat dinonaktifkan oleh Admin biasa.'], 403);
+        if (!$targetDel) jsonResponse(['error' => 'Pengguna tidak ditemukan.'], 404);
+        if ($targetDel['role'] === 'admin' && !empty($targetDel['is_super_admin'])) {
+            if (!isSuperAdmin()) {
+                jsonResponse(['error' => 'Akun Admin Utama tidak dapat dihapus oleh Admin biasa.'], 403);
+            }
+            $superAdminCount = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role='admin' AND is_super_admin=1")->fetchColumn();
+            if ($superAdminCount <= 1) {
+                jsonResponse(['error' => 'Admin Utama terakhir tidak dapat dihapus.'], 409);
+            }
         }
-        $pdo->prepare("UPDATE users SET is_active=0 WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'users', $id);
-        jsonResponse(['success' => true, 'message' => 'Pengguna berhasil dinonaktifkan.']);
+        try {
+            ensureUserDeletionSupport($pdo);
+        } catch (PDOException $e) {
+            error_log('Failed to prepare permanent user deletion: ' . $e->getMessage());
+            jsonResponse(['error' => 'Database belum siap untuk menghapus pengguna. Hubungi administrator sistem.'], 500);
+        }
+        try {
+            $pdo->beginTransaction();
+            $deleteUser = $pdo->prepare("DELETE FROM users WHERE id=?");
+            $deleteUser->execute([$id]);
+            if ($deleteUser->rowCount() !== 1) {
+                $pdo->rollBack();
+                jsonResponse(['error' => 'Pengguna tidak ditemukan.'], 404);
+            }
+            $pdo->commit();
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Failed to permanently delete user #' . $id . ': ' . $e->getMessage());
+            jsonResponse(['error' => 'Pengguna tidak dapat dihapus. Periksa relasi data akun tersebut.'], 409);
+        }
+        logActivity(
+            'hapus',
+            'users',
+            $id,
+            'Akun ' . $targetDel['nama'] . ' (' . $targetDel['username'] . ') dihapus secara permanen.'
+        );
+        jsonResponse(['success' => true, 'message' => 'Pengguna berhasil dihapus. Data dan riwayat tetap dipertahankan.']);
 
     default:
         jsonResponse(['error' => 'Action tidak dikenal.'], 400);

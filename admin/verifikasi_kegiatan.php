@@ -17,9 +17,9 @@ if (in_array($statusFilter, ['menunggu', 'disetujui', 'ditolak'], true)) {
 }
 
 $stmt = $pdo->prepare(
-    "SELECT ak.*, u.nama AS creator_nama, v.nama AS verifier_nama
+    "SELECT ak.*, COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
      FROM agenda_kegiatan ak
-     JOIN users u ON u.id = ak.created_by
+     LEFT JOIN users u ON u.id = ak.created_by
      LEFT JOIN users v ON v.id = ak.verified_by
      $where
      ORDER BY FIELD(ak.status_verifikasi, 'menunggu', 'disetujui', 'ditolak'), ak.tanggal_kegiatan DESC, ak.id DESC"

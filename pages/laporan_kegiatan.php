@@ -26,9 +26,9 @@ $years = range(date('Y'), 2020);
 
 $extraWhere = isPimpinan() ? " AND ak.status_verifikasi = 'disetujui'" : '';
 $stmt = $pdo->prepare(
-    "SELECT ak.*, u.nama AS creator_nama, v.nama AS verifier_nama
+    "SELECT ak.*, COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
      FROM agenda_kegiatan ak
-     JOIN users u ON u.id = ak.created_by
+     LEFT JOIN users u ON u.id = ak.created_by
      LEFT JOIN users v ON v.id = ak.verified_by
      WHERE ak.hidden_from_laporan = 0 AND MONTH(ak.tanggal_kegiatan) BETWEEN ? AND ? AND YEAR(ak.tanggal_kegiatan) = ? $extraWhere
      ORDER BY ak.tanggal_kegiatan ASC, COALESCE(NULLIF(TRIM(ak.waktu), ''), 'zzz') ASC, ak.id ASC"

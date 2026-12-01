@@ -6,8 +6,9 @@ requireAdmin();
 $pageTitle = 'Riwayat Aktivitas';
 $pdo = getDB();
 $logs = $pdo->query(
-    "SELECT al.*, DATE_ADD(al.created_at, INTERVAL 8 HOUR) AS created_at_wita, u.nama
-     FROM activity_log al JOIN users u ON u.id=al.user_id
+    "SELECT al.*, DATE_ADD(al.created_at, INTERVAL 8 HOUR) AS created_at_wita,
+             COALESCE(u.nama, al.username) AS nama
+     FROM activity_log al LEFT JOIN users u ON u.id=al.user_id
      ORDER BY al.created_at DESC LIMIT 500"
 )->fetchAll();
 include __DIR__ . '/../includes/header.php';

@@ -31,9 +31,9 @@ foreach ($stmtKegBulan->fetchAll() as $kr) {
 
 // Daftar kegiatan terverifikasi Admin sesuai periode
 $stmtKegList = $pdo->prepare(
-    "SELECT ak.*, u.nama AS creator_nama, v.nama AS verifier_nama
+    "SELECT ak.*, COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
      FROM agenda_kegiatan ak
-     JOIN users u ON u.id = ak.created_by
+     LEFT JOIN users u ON u.id = ak.created_by
      LEFT JOIN users v ON v.id = ak.verified_by
      WHERE ak.hidden_from_laporan = 0
        AND ak.status_verifikasi = 'disetujui'

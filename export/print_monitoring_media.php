@@ -17,8 +17,8 @@ $pdo = getDB();
 
 // A: Rekap Media Monitoring
 $stmtA = $pdo->prepare(
-    "SELECT mm.*, u.nama as creator_nama FROM media_monitoring mm
-     JOIN users u ON u.id = mm.created_by
+    "SELECT mm.*, COALESCE(u.nama, 'Pengguna dihapus') as creator_nama FROM media_monitoring mm
+     LEFT JOIN users u ON u.id = mm.created_by
      WHERE MONTH(mm.waktu_unggah) BETWEEN ? AND ? AND YEAR(mm.waktu_unggah)=?
      ORDER BY mm.waktu_unggah ASC, mm.id ASC"
 );
@@ -27,8 +27,8 @@ $dataA = $stmtA->fetchAll();
 
 // B: Analisis Isu Eksternal
 $stmtB = $pdo->prepare(
-    "SELECT ai.*, u.nama as creator_nama FROM analisis_isu ai
-     JOIN users u ON u.id = ai.created_by
+    "SELECT ai.*, COALESCE(u.nama, 'Pengguna dihapus') as creator_nama FROM analisis_isu ai
+     LEFT JOIN users u ON u.id = ai.created_by
      WHERE MONTH(ai.waktu_unggah) BETWEEN ? AND ? AND YEAR(ai.waktu_unggah)=?
      ORDER BY ai.waktu_unggah ASC, ai.id ASC"
 );

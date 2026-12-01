@@ -12,9 +12,9 @@ $id = (int)($_GET['id'] ?? 0);
 if (!$id) { header('Location: ' . BASE_URL . '/admin/verifikasi_kegiatan.php'); exit; }
 
 $stmt = $pdo->prepare(
-    "SELECT ak.*, u.nama AS creator_nama
+    "SELECT ak.*, COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama
      FROM agenda_kegiatan ak
-     JOIN users u ON u.id = ak.created_by
+     LEFT JOIN users u ON u.id = ak.created_by
      WHERE ak.id = ? LIMIT 1"
 );
 $stmt->execute([$id]);

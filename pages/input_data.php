@@ -134,7 +134,7 @@ if (isAdmin()) {
         $stmtRec = $pdo->query(
             "SELECT t.id, t.`{$rc['title']}` AS item_title, t.`{$rc['date']}` AS item_date,
                     DATE_ADD(t.created_at, INTERVAL 8 HOUR) AS input_date,
-                    u.nama AS creator_nama{$extraCols}
+                    COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama{$extraCols}
              FROM `{$rc['table']}` t
              LEFT JOIN users u ON u.id = t.created_by
              ORDER BY t.id DESC

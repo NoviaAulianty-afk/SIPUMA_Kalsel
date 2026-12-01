@@ -75,12 +75,12 @@ CREATE TABLE IF NOT EXISTS `rekap_pemberitaan` (
     `bukti_gambar` VARCHAR(500) DEFAULT NULL,
     `wilker_id` INT UNSIGNED NOT NULL,
     `category_id` INT UNSIGNED NOT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (`wilker_id`) REFERENCES `wilker`(`id`) ON DELETE RESTRICT,
     FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON DELETE RESTRICT,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -94,10 +94,10 @@ CREATE TABLE IF NOT EXISTS `ucapan` (
     `link_fb` VARCHAR(500) DEFAULT NULL,
     `link_tiktok` VARCHAR(500) DEFAULT NULL,
     `bukti_gambar` VARCHAR(500) DEFAULT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -112,10 +112,10 @@ CREATE TABLE IF NOT EXISTS `produk_kehumasan` (
     `link_fb` VARCHAR(500) DEFAULT NULL,
     `link_tiktok` VARCHAR(500) DEFAULT NULL,
     `link_youtube` VARCHAR(500) DEFAULT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -127,10 +127,10 @@ CREATE TABLE IF NOT EXISTS `komunikasi_internal` (
     `judul_kegiatan` VARCHAR(500) NOT NULL,
     `jumlah` INT UNSIGNED NOT NULL DEFAULT 1,
     `link_hasil_kegiatan` VARCHAR(500) DEFAULT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -142,10 +142,10 @@ CREATE TABLE IF NOT EXISTS `insight_akun_media_sosial` (
     `platform` VARCHAR(100) NOT NULL,
     `jumlah` INT UNSIGNED NOT NULL DEFAULT 1,
     `link_hasil_kegiatan` VARCHAR(500) DEFAULT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -163,10 +163,10 @@ CREATE TABLE IF NOT EXISTS `media_monitoring` (
     `bukti_type` ENUM('link','gambar') NOT NULL DEFAULT 'link',
     `bukti_link` VARCHAR(500) DEFAULT NULL,
     `bukti_gambar` VARCHAR(500) DEFAULT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -180,10 +180,10 @@ CREATE TABLE IF NOT EXISTS `analisis_isu` (
     `bukti_link` VARCHAR(500) DEFAULT NULL,
     `bukti_gambar` VARCHAR(500) DEFAULT NULL,
     `keterangan` TEXT DEFAULT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -194,10 +194,10 @@ CREATE TABLE IF NOT EXISTS `jumlah_rilis` (
     `nomor_rilis` VARCHAR(100) NOT NULL,
     `judul` VARCHAR(500) NOT NULL,
     `tanggal_rilis` DATE NOT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -211,10 +211,10 @@ CREATE TABLE IF NOT EXISTS `luar_ruangan` (
     `jumlah` INT UNSIGNED NOT NULL DEFAULT 1,
     `bulan` TINYINT UNSIGNED NOT NULL,
     `tahun` YEAR NOT NULL,
-    `created_by` INT UNSIGNED NOT NULL,
+    `created_by` INT UNSIGNED DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -222,12 +222,12 @@ CREATE TABLE IF NOT EXISTS `luar_ruangan` (
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `activity_log` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    `user_id` INT UNSIGNED NOT NULL,
+    `user_id` INT UNSIGNED DEFAULT NULL,
     `username` VARCHAR(50) NOT NULL,
     `action` ENUM('tambah','edit','hapus','login','logout') NOT NULL,
     `tabel` VARCHAR(100) DEFAULT NULL,
     `record_id` INT UNSIGNED DEFAULT NULL,
     `keterangan` TEXT DEFAULT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

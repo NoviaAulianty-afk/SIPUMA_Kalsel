@@ -27,6 +27,15 @@ function requireLogin(): void {
         header('Location: ' . BASE_URL . '/login.php');
         exit;
     }
+    $stmt = getDB()->prepare("SELECT is_active FROM users WHERE id = ? LIMIT 1");
+    $stmt->execute([$_SESSION['user_id']]);
+    $account = $stmt->fetch();
+    if (!$account || !(int)$account['is_active']) {
+        $_SESSION = [];
+        session_destroy();
+        header('Location: ' . BASE_URL . '/login.php');
+        exit;
+    }
     if (!headers_sent()) {
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         header('Pragma: no-cache');

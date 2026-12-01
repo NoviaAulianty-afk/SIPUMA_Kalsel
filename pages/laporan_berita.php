@@ -33,11 +33,11 @@ $categoryList  = $pdo->query("SELECT * FROM categories WHERE is_active=1 ORDER B
 
 // A: Rekap Pemberitaan
 $stmtA = $pdo->prepare(
-    "SELECT rp.*, w.nama as wilker_nama, c.nama as category_nama, u.nama as creator_nama
+    "SELECT rp.*, w.nama as wilker_nama, c.nama as category_nama, COALESCE(u.nama, 'Pengguna dihapus') as creator_nama
      FROM rekap_pemberitaan rp
      JOIN wilker w ON w.id = rp.wilker_id
      JOIN categories c ON c.id = rp.category_id
-     JOIN users u ON u.id = rp.created_by
+     LEFT JOIN users u ON u.id = rp.created_by
      WHERE MONTH(rp.waktu_unggah) BETWEEN ? AND ? AND YEAR(rp.waktu_unggah)=?
      ORDER BY rp.waktu_unggah ASC, rp.id ASC"
 );
@@ -46,7 +46,7 @@ $dataA = $stmtA->fetchAll();
 
 // B: Ucapan Selamat dan Hari Besar
 $stmtB = $pdo->prepare(
-    "SELECT u.*, us.nama as creator_nama FROM ucapan u JOIN users us ON us.id=u.created_by
+    "SELECT u.*, COALESCE(us.nama, 'Pengguna dihapus') as creator_nama FROM ucapan u LEFT JOIN users us ON us.id=u.created_by
      WHERE MONTH(u.waktu_unggah) BETWEEN ? AND ? AND YEAR(u.waktu_unggah)=?
      ORDER BY u.waktu_unggah ASC, u.id ASC"
 );
@@ -55,7 +55,7 @@ $dataB = $stmtB->fetchAll();
 
 // C: Produk Kehumasan
 $stmtC = $pdo->prepare(
-    "SELECT pk.*, us.nama as creator_nama FROM produk_kehumasan pk JOIN users us ON us.id=pk.created_by
+    "SELECT pk.*, COALESCE(us.nama, 'Pengguna dihapus') as creator_nama FROM produk_kehumasan pk LEFT JOIN users us ON us.id=pk.created_by
      WHERE MONTH(pk.waktu) BETWEEN ? AND ? AND YEAR(pk.waktu)=?
      ORDER BY pk.waktu ASC, pk.id ASC"
 );
@@ -64,7 +64,7 @@ $dataC = $stmtC->fetchAll();
 
 // D: Produk Komunikasi Internal
 $stmtD = $pdo->prepare(
-    "SELECT ki.*, us.nama as creator_nama FROM komunikasi_internal ki JOIN users us ON us.id=ki.created_by
+    "SELECT ki.*, COALESCE(us.nama, 'Pengguna dihapus') as creator_nama FROM komunikasi_internal ki LEFT JOIN users us ON us.id=ki.created_by
      WHERE MONTH(ki.tanggal_kegiatan) BETWEEN ? AND ? AND YEAR(ki.tanggal_kegiatan)=?
      ORDER BY ki.tanggal_kegiatan ASC, ki.id ASC"
 );

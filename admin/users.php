@@ -96,8 +96,8 @@ include __DIR__ . '/../includes/header.php';
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/users_api.php?action=delete&id=<?= $u['id'] ?>"
                             data-label="<?= htmlspecialchars($u['nama'], ENT_QUOTES) ?>"
-                            title="Nonaktifkan">
-                            <i class="bi bi-person-x"></i>
+                            title="Hapus">
+                            <i class="bi bi-trash"></i>
                         </button>
                         <?php endif; ?>
                         <?php else: ?>
