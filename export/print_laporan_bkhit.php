@@ -263,7 +263,7 @@ a { color:#0d6efd; text-decoration:underline; }
 .nota-tbl td { padding:1px 5px; border:none; font-size:12pt; vertical-align:top; }
 .nota-tbl .nl { width:78px; font-weight:normal; white-space:nowrap; }
 .nota-tbl .ns { width:18px; text-align:center; font-weight:normal; }
-.nota-tbl tr:last-child td { border-bottom:2px solid #000; }
+.nota-tbl tr:last-child td { padding-bottom:4px; border-bottom:3px solid #000; }
 
 /* Paragraf isi surat */
 .p-isi {
