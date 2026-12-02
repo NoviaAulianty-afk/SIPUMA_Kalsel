@@ -46,7 +46,7 @@ $printer = currentUser()['nama'];
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-        font-family: 'Times New Roman', Times, serif;
+        font-family: Arial, sans-serif;
         font-size: 11pt;
         color: #000;
         background: #fff;
@@ -66,7 +66,7 @@ $printer = currentUser()['nama'];
         gap: 12px;
         z-index: 999;
         box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        font-family: 'Segoe UI', sans-serif;
+        font-family: Arial, sans-serif;
         font-size: 13px;
     }
     .print-toolbar .toolbar-title { font-weight: 600; }

@@ -56,12 +56,10 @@ $printer = currentUser()['nama'];
 <meta charset="UTF-8">
 <title>Laporan Publikasi <?= htmlspecialchars($monthName, ENT_QUOTES, 'UTF-8') ?> <?= $year ?></title>
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman&display=swap');
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-        font-family: 'Times New Roman', Times, serif;
+        font-family: Arial, sans-serif;
         font-size: 11pt;
         color: #000;
         background: #fff;
@@ -81,7 +79,7 @@ $printer = currentUser()['nama'];
         gap: 12px;
         z-index: 999;
         box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        font-family: 'Segoe UI', sans-serif;
+        font-family: Arial, sans-serif;
         font-size: 13px;
     }
     .print-toolbar .toolbar-title { font-weight: 600; }
