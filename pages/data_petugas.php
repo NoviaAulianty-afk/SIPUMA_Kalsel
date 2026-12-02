@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/user_role_views.php';
 require_once __DIR__ . '/../includes/auth.php';
 requireLogin();
 if (!isAdmin() && !isPimpinan()) {
@@ -13,12 +12,17 @@ $pageTitle = 'Data Petugas';
 $pdo = getDB();
 ensureUserPimpinanRole($pdo);
 ensureUserProfileColumns($pdo);
-ensureUserRoleViews($pdo);
 
 $roleFilter = $_GET['role'] ?? 'all';
-$roleViews = ['admin' => 'admin', 'user' => 'petugas', 'pimpinan' => 'pimpinan'];
-$roleView = $roleViews[$roleFilter] ?? 'data_petugas';
-$stmt = $pdo->query("SELECT * FROM `$roleView` ORDER BY FIELD(role, 'pimpinan', 'admin', 'user'), nama ASC");
+$where = '';
+$params = [];
+if (in_array($roleFilter, ['admin', 'user', 'pimpinan'], true)) {
+    $where = "WHERE role = ?";
+    $params[] = $roleFilter;
+}
+
+$stmt = $pdo->prepare("SELECT * FROM users $where ORDER BY FIELD(role, 'pimpinan', 'admin', 'user'), nama ASC");
+$stmt->execute($params);
 $petugas = $stmt->fetchAll();
 
 include __DIR__ . '/../includes/header.php';
