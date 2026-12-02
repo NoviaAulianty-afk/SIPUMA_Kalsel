@@ -152,6 +152,7 @@ a { color:#0d6efd; text-decoration:underline; }
 .fp-label span { color:#fca5a5; }
 
 .form-panel input[type=text],
+.form-panel input[type=email],
 .form-panel input[type=date],
 .form-panel textarea {
     width:100%; background:rgba(255,255,255,.1);
@@ -262,7 +263,7 @@ a { color:#0d6efd; text-decoration:underline; }
 .nota-tbl td { padding:1px 5px; border:none; font-size:12pt; vertical-align:top; }
 .nota-tbl .nl { width:78px; font-weight:normal; white-space:nowrap; }
 .nota-tbl .ns { width:18px; text-align:center; font-weight:normal; }
-.nota-tbl tr:last-child td { border-bottom:1px solid #000; }
+.nota-tbl tr:last-child td { border-bottom:2px solid #000; }
 
 /* Paragraf isi surat */
 .p-isi {
@@ -372,6 +373,12 @@ table.dt td.link-cell.link-empty { text-align:center; }
     <div class="fp-sec">Identitas Surat</div>
 
     <div>
+        <label class="fp-label" for="f-email">Email</label>
+        <input type="email" id="f-email" value="karantinaselatan@karantinaindonesia.go.id"
+               oninput="syncField('f-email','p-email')">
+    </div>
+
+    <div>
         <label class="fp-label" for="f-nomor">Nomor urut</label>
         <input type="text" id="f-nomor" value="3459" inputmode="numeric" aria-label="Nomor urut surat"
                oninput="syncNomorSurat()">
@@ -435,12 +442,6 @@ table.dt td.link-cell.link-empty { text-align:center; }
         <label class="fp-label">HP</label>
         <input type="text" id="f-hp" placeholder="cth: 087832763495"
                oninput="syncKontak()">
-    </div>
-
-    <div>
-        <label class="fp-label" for="f-email">Email</label>
-        <input type="email" id="f-email" value="karantinaselatan@karantinaindonesia.go.id"
-               oninput="syncField('f-email','p-email')">
     </div>
 
     <div class="fp-sec" style="margin-top:8px">Tanda Tangan</div>
