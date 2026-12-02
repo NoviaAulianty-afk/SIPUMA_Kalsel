@@ -175,6 +175,106 @@ switch ($action) {
         header('Location: ' . BASE_URL . '/pages/laporan_kegiatan.php' . $retQ . urlencode('Laporan kegiatan berhasil diperbarui.'));
         exit;
 
+    case 'update_owner':
+        if (isAdmin() || isPimpinan()) {
+            header('Location: ' . BASE_URL . '/pages/dashboard.php?error=' . urlencode('Aksi tidak diizinkan.'));
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        $editUrl = BASE_URL . '/pages/edit_riwayat_kegiatan.php?id=' . $id;
+        $stmt = $pdo->prepare(
+            "SELECT dokumentasi FROM agenda_kegiatan
+             WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
+               AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0
+             LIMIT 1"
+        );
+        $stmt->execute([$id, currentUser()['id']]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?error=' . urlencode('Agenda tidak ditemukan atau sudah tidak dapat diedit.'));
+            exit;
+        }
+
+        $nama = trim($_POST['nama_kegiatan'] ?? '');
+        $tanggal = trim($_POST['tanggal_kegiatan'] ?? '');
+        $tglSelesai = trim($_POST['tanggal_selesai'] ?? '') ?: null;
+        if ($tglSelesai && $tglSelesai < $tanggal) {
+            $tglSelesai = $tanggal;
+        }
+        $lokasi = trim($_POST['lokasi'] ?? '');
+        if (!$nama || !$tanggal || !$lokasi) {
+            header('Location: ' . $editUrl . '&error=' . urlencode('Nama kegiatan, tanggal kegiatan, dan lokasi wajib diisi.'));
+            exit;
+        }
+
+        $wMulai = trim($_POST['waktu_mulai'] ?? '');
+        $wSelesai = trim($_POST['waktu_selesai'] ?? '');
+        $waktu = null;
+        if ($wMulai && $wSelesai) {
+            $waktu = $wMulai . ' - ' . $wSelesai . ' WITA';
+        } elseif ($wMulai) {
+            $waktu = $wMulai . ' WITA';
+        } elseif ($wSelesai) {
+            $waktu = 's/d ' . $wSelesai . ' WITA';
+        }
+
+        $jenisSel = trim($_POST['jenis_kegiatan_select'] ?? '');
+        $jenisCust = trim($_POST['jenis_kegiatan_custom'] ?? '');
+        $jenis = ($jenisSel === '__custom__') ? ($jenisCust ?: null) : ($jenisSel ?: null);
+
+        $pesertaKat = $_POST['peserta_kategori'] ?? [];
+        if (!is_array($pesertaKat)) $pesertaKat = [];
+        $pesertaKat = array_values(array_intersect($pesertaKat, ['Internal', 'Eksternal']));
+        $pesertaKet = trim($_POST['peserta_detail'] ?? '');
+        $pesertaParts = [];
+        if (!empty($pesertaKat)) {
+            $pesertaParts[] = implode(' & ', $pesertaKat);
+        }
+        if ($pesertaKet !== '') {
+            $pesertaParts[] = $pesertaKet;
+        }
+        $peserta = !empty($pesertaParts) ? implode(' — ', $pesertaParts) : null;
+        $keterangan = trim($_POST['keterangan'] ?? '') ?: null;
+
+        $dokumentasi = $row['dokumentasi'];
+        if (!empty($_FILES['dokumentasi']) && $_FILES['dokumentasi']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $dokumentasi = uploadImage('dokumentasi', 'agenda');
+            if (!$dokumentasi) {
+                header('Location: ' . $editUrl . '&error=' . urlencode('Gagal mengunggah dokumentasi baru.'));
+                exit;
+            }
+        }
+
+        $stmt = $pdo->prepare(
+            "UPDATE agenda_kegiatan
+             SET nama_kegiatan = ?, tanggal_kegiatan = ?, tanggal_selesai = ?, waktu = ?,
+                 lokasi = ?, jenis_kegiatan = ?, peserta = ?, dokumentasi = ?, keterangan = ?
+             WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
+               AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0"
+        );
+        $stmt->execute([
+            $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $jenis, $peserta,
+            $dokumentasi, $keterangan, $id, currentUser()['id']
+        ]);
+        if ($stmt->rowCount() === 0) {
+            $check = $pdo->prepare(
+                "SELECT 1 FROM agenda_kegiatan
+                 WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
+                   AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0
+                 LIMIT 1"
+            );
+            $check->execute([$id, currentUser()['id']]);
+            if (!$check->fetchColumn()) {
+                header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?error=' . urlencode('Agenda sudah tidak dapat diedit.'));
+                exit;
+            }
+        }
+
+        logActivity('edit', 'agenda_kegiatan', $id, "Agenda: $nama");
+        header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?success=' . urlencode('Agenda kegiatan berhasil diperbarui.'));
+        exit;
+
     case 'verify':
         requireAdmin();
         $id      = (int)($_POST['id'] ?? 0);

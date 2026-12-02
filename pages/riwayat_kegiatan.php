@@ -38,6 +38,13 @@ include __DIR__ . '/../includes/header.php';
     </a>
 </div>
 
+<?php if (!empty($_GET['success'])): ?>
+<div class="alert alert-success"><?= htmlspecialchars($_GET['success']) ?></div>
+<?php endif; ?>
+<?php if (!empty($_GET['error'])): ?>
+<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
+<?php endif; ?>
+
 <div class="card card-accent-indigo">
     <div class="card-header d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
@@ -56,7 +63,7 @@ include __DIR__ . '/../includes/header.php';
                         <th>Tanggal &amp; Lokasi</th>
                         <th class="text-center">Dokumentasi</th>
                         <th class="text-center">Status Verifikasi</th>
-                        <th style="width:70px">Aksi</th>
+                        <th style="width:110px">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -119,6 +126,11 @@ include __DIR__ . '/../includes/header.php';
                         </td>
                         <td class="text-center">
                             <?php if (empty($row['deleted_by_admin']) && $row['status_verifikasi'] === 'menunggu'): ?>
+                            <a href="<?= BASE_URL ?>/pages/edit_riwayat_kegiatan.php?id=<?= (int)$row['id'] ?>"
+                               class="btn btn-sm btn-warning btn-action"
+                               title="Edit kegiatan">
+                                <i class="bi bi-pencil"></i>
+                            </a>
                             <button class="btn btn-sm btn-danger btn-action btn-delete"
                                 data-url="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=delete&id=<?= $row['id'] ?>"
                                 data-label="<?= htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES) ?>">

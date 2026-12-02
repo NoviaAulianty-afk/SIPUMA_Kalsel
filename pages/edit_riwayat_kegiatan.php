@@ -1,0 +1,212 @@
+<?php
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/auth.php';
+requireLogin();
+if (isAdmin() || isPimpinan()) {
+    header('Location: ' . BASE_URL . '/pages/dashboard.php');
+    exit;
+}
+
+$pageTitle = 'Edit Riwayat Kegiatan';
+$pdo = getDB();
+ensureAgendaKegiatanTable($pdo);
+
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $pdo->prepare(
+    "SELECT * FROM agenda_kegiatan
+     WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
+       AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0
+     LIMIT 1"
+);
+$stmt->execute([$id, currentUser()['id']]);
+$row = $stmt->fetch();
+if (!$row) {
+    header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?error=' . urlencode('Agenda tidak ditemukan atau sudah tidak dapat diedit.'));
+    exit;
+}
+
+$wMulai = '';
+$wSelesai = '';
+if (!empty($row['waktu'])) {
+    if (preg_match('/(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})/', $row['waktu'], $waktuMatch)) {
+        $wMulai = $waktuMatch[1];
+        $wSelesai = $waktuMatch[2];
+    } elseif (preg_match('/s\/d\s*(\d{2}:\d{2})/', $row['waktu'], $waktuMatch)) {
+        $wSelesai = $waktuMatch[1];
+    } elseif (preg_match('/(\d{2}:\d{2})/', $row['waktu'], $waktuMatch)) {
+        $wMulai = $waktuMatch[1];
+    }
+}
+
+$jenisOptions = [
+    'Rapat / Koordinasi',
+    'Sosialisasi / Edukasi',
+    'Pemeriksaan / Pengawasan',
+    'Pelatihan / Bimtek',
+    'Kunjungan / Monitoring',
+    'Pelayanan Publik',
+];
+$curJenis = $row['jenis_kegiatan'] ?? '';
+$isCustomJenis = $curJenis !== '' && !in_array($curJenis, $jenisOptions, true);
+
+$curPeserta = $row['peserta'] ?? '';
+$hasInternal = stripos($curPeserta, 'Internal') !== false;
+$hasEksternal = stripos($curPeserta, 'Eksternal') !== false;
+$pesertaDetail = $curPeserta;
+if (strpos($curPeserta, '—') !== false) {
+    $pesertaParts = explode('—', $curPeserta, 2);
+    $pesertaDetail = trim($pesertaParts[1] ?? '');
+} elseif (in_array(trim($curPeserta), ['Internal', 'Eksternal', 'Internal & Eksternal'], true)) {
+    $pesertaDetail = '';
+}
+
+$backUrl = BASE_URL . '/pages/riwayat_kegiatan.php';
+include __DIR__ . '/../includes/header.php';
+?>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="page-title mb-0">Edit Riwayat Kegiatan</h4>
+        <div class="page-subtitle">Perbarui agenda sebelum diverifikasi oleh Admin</div>
+    </div>
+</div>
+
+<?php if (!empty($_GET['error'])): ?>
+<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
+<?php endif; ?>
+
+<div class="card card-accent-sky">
+    <div class="card-header"><i class="bi bi-calendar-check me-2 text-primary"></i><strong>Form Edit Agenda Kegiatan</strong></div>
+    <div class="card-body">
+        <form method="POST" action="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=update_owner" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
+            <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <label class="form-label">Nama Kegiatan <span class="text-danger">*</span></label>
+                    <input type="text" name="nama_kegiatan" class="form-control" required value="<?= htmlspecialchars($row['nama_kegiatan']) ?>">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Dari Tanggal <span class="text-danger">*</span></label>
+                    <input type="date" name="tanggal_kegiatan" id="tgl_mulai" class="form-control" required value="<?= htmlspecialchars($row['tanggal_kegiatan']) ?>">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Sampai Tanggal</label>
+                    <input type="date" name="tanggal_selesai" id="tgl_selesai" class="form-control" value="<?= htmlspecialchars($row['tanggal_selesai'] ?: $row['tanggal_kegiatan']) ?>">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Dari Jam</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-alarm"></i></span>
+                        <input type="time" name="waktu_mulai" class="form-control" value="<?= htmlspecialchars($wMulai) ?>">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Sampai Jam</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-alarm"></i></span>
+                        <input type="time" name="waktu_selesai" class="form-control" value="<?= htmlspecialchars($wSelesai) ?>">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Lokasi <span class="text-danger">*</span></label>
+                    <input type="text" name="lokasi" class="form-control" required value="<?= htmlspecialchars($row['lokasi']) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Jenis Kegiatan</label>
+                    <select name="jenis_kegiatan_select" id="jenis_kegiatan_select" class="form-select">
+                        <option value="">-- Pilih Jenis --</option>
+                        <?php foreach ($jenisOptions as $option): ?>
+                        <option value="<?= htmlspecialchars($option) ?>" <?= $curJenis === $option ? 'selected' : '' ?>><?= htmlspecialchars($option) ?></option>
+                        <?php endforeach; ?>
+                        <option value="__custom__" <?= $isCustomJenis ? 'selected' : '' ?>>Lainnya (Isi Sendiri)...</option>
+                    </select>
+                    <input type="text" name="jenis_kegiatan_custom" id="jenis_kegiatan_custom"
+                           class="form-control mt-2 <?= $isCustomJenis ? '' : 'd-none' ?>"
+                           placeholder="Ketik jenis kegiatan..."
+                           value="<?= $isCustomJenis ? htmlspecialchars($curJenis) : '' ?>">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Peserta</label>
+                    <div class="d-flex gap-3 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="peserta_kategori[]" value="Internal" id="peserta_internal" <?= $hasInternal ? 'checked' : '' ?>>
+                            <label class="form-check-label" for="peserta_internal">Internal</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="peserta_kategori[]" value="Eksternal" id="peserta_eksternal" <?= $hasEksternal ? 'checked' : '' ?>>
+                            <label class="form-check-label" for="peserta_eksternal">Eksternal</label>
+                        </div>
+                    </div>
+                    <input type="text" name="peserta_detail" class="form-control form-control-sm" placeholder="Detail peserta (opsional)" value="<?= htmlspecialchars($pesertaDetail) ?>">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Dokumentasi (Foto)</label>
+                    <?php if (!empty($row['dokumentasi'])): ?>
+                    <div class="mb-2">
+                        <img id="prev_edit_agenda" src="<?= UPLOAD_URL . htmlspecialchars($row['dokumentasi']) ?>" class="img-preview" alt="Dokumentasi">
+                    </div>
+                    <?php else: ?>
+                    <img id="prev_edit_agenda" src="" class="img-preview d-none mb-2" alt="Dokumentasi">
+                    <?php endif; ?>
+                    <input type="file" name="dokumentasi" class="form-control img-input" accept="image/*" data-preview="#prev_edit_agenda">
+                    <div class="form-text">Kosongkan jika tidak ingin mengganti foto dokumentasi.</div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label">Keterangan</label>
+                    <textarea name="keterangan" class="form-control" rows="2"><?= htmlspecialchars($row['keterangan'] ?? '') ?></textarea>
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Simpan Perubahan</button>
+                    <a href="<?= htmlspecialchars($backUrl) ?>" class="btn btn-secondary">Kembali</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('jenis_kegiatan_select')?.addEventListener('change', function() {
+    var customInput = document.getElementById('jenis_kegiatan_custom');
+    if (!customInput) return;
+    if (this.value === '__custom__') {
+        customInput.classList.remove('d-none');
+        customInput.focus();
+    } else {
+        customInput.classList.add('d-none');
+        customInput.value = '';
+    }
+});
+
+document.getElementById('tgl_mulai')?.addEventListener('change', function() {
+    var tglSelesai = document.getElementById('tgl_selesai');
+    if (tglSelesai && (!tglSelesai.value || tglSelesai.value < this.value)) {
+        tglSelesai.value = this.value;
+    }
+});
+
+document.querySelectorAll('.img-input').forEach(function(input) {
+    input.addEventListener('change', function() {
+        var preview = document.querySelector(this.dataset.preview);
+        if (!preview) return;
+        if (this.files && this.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.classList.remove('d-none');
+            };
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+});
+</script>
+
+<?php include __DIR__ . '/../includes/footer.php'; ?>
