@@ -331,6 +331,9 @@ table.dt td.link-cell.link-empty { text-align:center; }
     .kop { margin:0 -1.04cm 18px !important; }
     .p-isi-first { margin-top:3em; }
     .ttd-wrap { margin-top:2.2cm; }
+    .a4:first-child .p-isi { line-height:1.5; margin-bottom:8px; }
+    .a4:first-child .p-isi-first { margin-top:1em; }
+    .a4:first-child .ttd-wrap { margin-top:0.5cm; }
     .sek { break-after:avoid; page-break-after:avoid; }
     .ttd-wrap { break-inside:avoid; page-break-inside:avoid; }
     table.dt { page-break-inside:auto; }
