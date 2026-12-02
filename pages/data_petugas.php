@@ -12,17 +12,12 @@ $pageTitle = 'Data Petugas';
 $pdo = getDB();
 ensureUserPimpinanRole($pdo);
 ensureUserProfileColumns($pdo);
+ensureUserRoleViews($pdo);
 
 $roleFilter = $_GET['role'] ?? 'all';
-$where = '';
-$params = [];
-if (in_array($roleFilter, ['admin', 'user', 'pimpinan'], true)) {
-    $where = "WHERE role = ?";
-    $params[] = $roleFilter;
-}
-
-$stmt = $pdo->prepare("SELECT * FROM users $where ORDER BY FIELD(role, 'pimpinan', 'admin', 'user'), nama ASC");
-$stmt->execute($params);
+$roleViews = ['admin' => 'admin', 'user' => 'petugas', 'pimpinan' => 'pimpinan'];
+$roleView = $roleViews[$roleFilter] ?? 'data_petugas';
+$stmt = $pdo->query("SELECT * FROM `$roleView` ORDER BY FIELD(role, 'pimpinan', 'admin', 'user'), nama ASC");
 $petugas = $stmt->fetchAll();
 
 include __DIR__ . '/../includes/header.php';
