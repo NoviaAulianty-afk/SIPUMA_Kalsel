@@ -15,6 +15,17 @@ $laporanItems = [
     ['href' => BASE_URL . '/pages/laporan_kegiatan.php', 'icon' => 'bi-journal-check',     'label' => 'Laporan Kegiatan',           'page' => 'laporan_kegiatan.php'],
 ];
 
+$settingPages = ['categories.php', 'wilker.php', 'media_sosial.php', 'data_petugas.php', 'users.php', 'activity_log.php'];
+$settingActive = in_array($currentPage, $settingPages);
+$settingItems = [
+    ['href' => BASE_URL . '/admin/categories.php',   'icon' => 'bi-tags',              'label' => 'Kategori Berita',   'page' => 'categories.php'],
+    ['href' => BASE_URL . '/admin/wilker.php',       'icon' => 'bi-geo-alt',           'label' => 'Wilayah Kerja',     'page' => 'wilker.php'],
+    ['href' => BASE_URL . '/admin/media_sosial.php', 'icon' => 'bi-share',             'label' => 'Akun Media Sosial', 'page' => 'media_sosial.php'],
+    ['href' => BASE_URL . '/pages/data_petugas.php', 'icon' => 'bi-person-lines-fill', 'label' => 'Data Petugas',      'page' => 'data_petugas.php'],
+    ['href' => BASE_URL . '/admin/users.php',        'icon' => 'bi-people',            'label' => 'Kelola Pengguna',   'page' => 'users.php'],
+    ['href' => BASE_URL . '/admin/activity_log.php', 'icon' => 'bi-clock-history',     'label' => 'Riwayat Aktivitas', 'page' => 'activity_log.php'],
+];
+
 if ($user['role'] === 'pimpinan') {
     $navItems = [
         ['href' => BASE_URL . '/pages/dashboard.php',    'icon' => 'bi-speedometer2',     'label' => 'Dashboard Pimpinan', 'page' => 'dashboard.php'],
@@ -47,12 +58,6 @@ if ($user['role'] === 'admin') {
 
 $adminItems = [
     ['href' => BASE_URL . '/admin/verifikasi_kegiatan.php', 'icon' => 'bi-patch-check',       'label' => 'Verifikasi Kegiatan', 'page' => 'verifikasi_kegiatan.php', 'badge' => $pendingAgendaCount],
-    ['href' => BASE_URL . '/admin/categories.php',          'icon' => 'bi-tags',              'label' => 'Kategori Berita',     'page' => 'categories.php'],
-    ['href' => BASE_URL . '/admin/wilker.php',              'icon' => 'bi-geo-alt',           'label' => 'Wilayah Kerja',       'page' => 'wilker.php'],
-    ['href' => BASE_URL . '/admin/media_sosial.php',        'icon' => 'bi-share',             'label' => 'Akun Media Sosial',   'page' => 'media_sosial.php'],
-    ['href' => BASE_URL . '/pages/data_petugas.php',        'icon' => 'bi-person-lines-fill', 'label' => 'Data Petugas',        'page' => 'data_petugas.php'],
-    ['href' => BASE_URL . '/admin/users.php',               'icon' => 'bi-people',            'label' => 'Kelola Pengguna',     'page' => 'users.php'],
-    ['href' => BASE_URL . '/admin/activity_log.php',        'icon' => 'bi-clock-history',     'label' => 'Riwayat Aktivitas',   'page' => 'activity_log.php'],
 ];
 ?>
 <nav id="sidebar">
@@ -118,6 +123,27 @@ $adminItems = [
 
     <!-- ── Footer: User Info ── -->
     <div class="sidebar-footer">
+        <?php if ($user['role'] === 'admin'): ?>
+        <div class="sidebar-group sidebar-group-settings <?= $settingActive ? 'open' : '' ?>">
+            <button type="button" class="sidebar-link sidebar-group-toggle w-100 <?= $settingActive ? 'active' : '' ?>"
+                    aria-expanded="<?= $settingActive ? 'true' : 'false' ?>"
+                    aria-controls="settingGroupBody"
+                    onclick="const group = this.closest('.sidebar-group'); group.classList.toggle('open'); this.setAttribute('aria-expanded', group.classList.contains('open'));">
+                <i class="bi bi-gear"></i>
+                <span>Setting</span>
+                <i class="bi bi-chevron-down sidebar-chevron ms-auto"></i>
+            </button>
+            <div class="sidebar-group-body" id="settingGroupBody">
+                <?php foreach ($settingItems as $item): ?>
+                <a href="<?= $item['href'] ?>"
+                   class="sidebar-link sidebar-child <?= $currentPage === $item['page'] ? 'active' : '' ?>">
+                    <i class="bi <?= $item['icon'] ?>"></i>
+                    <span><?= $item['label'] ?></span>
+                </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
         <div class="sidebar-user-card">
             <div class="sidebar-avatar"><?= $userInitial ?></div>
             <div class="overflow-hidden">
