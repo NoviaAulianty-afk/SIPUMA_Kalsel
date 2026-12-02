@@ -262,6 +262,7 @@ a { color:#0d6efd; text-decoration:underline; }
 .nota-tbl td { padding:1px 5px; border:none; font-size:12pt; vertical-align:top; }
 .nota-tbl .nl { width:78px; font-weight:normal; white-space:nowrap; }
 .nota-tbl .ns { width:18px; text-align:center; font-weight:normal; }
+.nota-tbl tr:last-child td { border-bottom:1px solid #000; }
 
 /* Paragraf isi surat */
 .p-isi {
@@ -436,6 +437,12 @@ table.dt td.link-cell.link-empty { text-align:center; }
                oninput="syncKontak()">
     </div>
 
+    <div>
+        <label class="fp-label" for="f-email">Email</label>
+        <input type="email" id="f-email" value="karantinaselatan@karantinaindonesia.go.id"
+               oninput="syncField('f-email','p-email')">
+    </div>
+
     <div class="fp-sec" style="margin-top:8px">Tanda Tangan</div>
 
     <div>
@@ -470,7 +477,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
                 <div class="k3">KALIMANTAN SELATAN</div>
                 <div class="k4">
                     JALAN MAYJEND SUTOYO S. NO. 1134 BANJARMASIN (70118)<br>
-                    TELP.: (0511) 3361334, 3353980 Email: karantinaselatan@karantinaindonesia.go.id<br>
+                    TELP.: (0511) 3361334, 3353980 Email: <span id="p-email">karantinaselatan@karantinaindonesia.go.id</span><br>
                     Website: https://karantinaselatan.karantinaindonesia.go.id
                 </div>
             </div>
