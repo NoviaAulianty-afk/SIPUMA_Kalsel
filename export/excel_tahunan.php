@@ -394,20 +394,32 @@ $monthlyStmt = $pdo->prepare(
         FROM rekap_pemberitaan WHERE YEAR(waktu_unggah) = ? GROUP BY MONTH(waktu_unggah)
         UNION ALL
         SELECT MONTH(waktu_unggah), 0, COUNT(*), 0
-        FROM ucapan WHERE YEAR(waktu_unggah) = ? GROUP BY MONTH(waktu_unggah)
+        FROM ucapan
+        WHERE YEAR(waktu_unggah) = ?
+          AND (
+              NULLIF(TRIM(link_ig), '') IS NOT NULL
+              OR NULLIF(TRIM(link_fb), '') IS NOT NULL
+              OR NULLIF(TRIM(link_tiktok), '') IS NOT NULL
+          )
+        GROUP BY MONTH(waktu_unggah)
         UNION ALL
         SELECT MONTH(waktu), 0, COUNT(*), 0
-        FROM produk_kehumasan WHERE YEAR(waktu) = ? GROUP BY MONTH(waktu)
-        UNION ALL
-        SELECT MONTH(created_at), 0, COUNT(*), 0
-        FROM komunikasi_internal WHERE YEAR(created_at) = ? GROUP BY MONTH(created_at)
+        FROM produk_kehumasan
+        WHERE YEAR(waktu) = ?
+          AND (
+              NULLIF(TRIM(link_ig), '') IS NOT NULL
+              OR NULLIF(TRIM(link_fb), '') IS NOT NULL
+              OR NULLIF(TRIM(link_tiktok), '') IS NOT NULL
+              OR NULLIF(TRIM(link_youtube), '') IS NOT NULL
+          )
+        GROUP BY MONTH(waktu)
         UNION ALL
         SELECT MONTH(waktu_unggah), 0, 0, COUNT(*)
         FROM media_monitoring WHERE YEAR(waktu_unggah) = ? GROUP BY MONTH(waktu_unggah)
      ) counts
      GROUP BY bln ORDER BY bln"
 );
-$monthlyStmt->execute([$year, $year, $year, $year, $year]);
+$monthlyStmt->execute([$year, $year, $year, $year]);
 foreach ($monthlyStmt->fetchAll(PDO::FETCH_ASSOC) as $item) {
     $monthly[(int)$item['bln']] = $item;
 }

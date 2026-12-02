@@ -13,13 +13,32 @@ $stmtPMon = $pdo->prepare("SELECT COUNT(*) FROM media_monitoring WHERE MONTH(wak
 $stmtPMon->execute([$filterMonthStart, $filterMonthEnd, $filterYear]);
 $pMonCount = (int)$stmtPMon->fetchColumn();
 
-$stmtPKehumasan = $pdo->prepare("SELECT COUNT(*) FROM produk_kehumasan WHERE MONTH(waktu) BETWEEN ? AND ? AND YEAR(waktu)=?");
+$stmtPKehumasan = $pdo->prepare(
+    "SELECT COUNT(*)
+     FROM produk_kehumasan
+     WHERE MONTH(waktu) BETWEEN ? AND ?
+       AND YEAR(waktu) = ?
+       AND (
+           NULLIF(TRIM(link_ig), '') IS NOT NULL
+           OR NULLIF(TRIM(link_fb), '') IS NOT NULL
+           OR NULLIF(TRIM(link_tiktok), '') IS NOT NULL
+           OR NULLIF(TRIM(link_youtube), '') IS NOT NULL
+       )"
+);
 $stmtPKehumasan->execute([$filterMonthStart, $filterMonthEnd, $filterYear]);
-$stmtPUcapan = $pdo->prepare("SELECT COUNT(*) FROM ucapan WHERE MONTH(waktu_unggah) BETWEEN ? AND ? AND YEAR(waktu_unggah)=?");
+$stmtPUcapan = $pdo->prepare(
+    "SELECT COUNT(*)
+     FROM ucapan
+     WHERE MONTH(waktu_unggah) BETWEEN ? AND ?
+       AND YEAR(waktu_unggah) = ?
+       AND (
+           NULLIF(TRIM(link_ig), '') IS NOT NULL
+           OR NULLIF(TRIM(link_fb), '') IS NOT NULL
+           OR NULLIF(TRIM(link_tiktok), '') IS NOT NULL
+       )"
+);
 $stmtPUcapan->execute([$filterMonthStart, $filterMonthEnd, $filterYear]);
-$stmtPInternal = $pdo->prepare("SELECT COUNT(*) FROM komunikasi_internal WHERE MONTH(created_at) BETWEEN ? AND ? AND YEAR(created_at)=?");
-$stmtPInternal->execute([$filterMonthStart, $filterMonthEnd, $filterYear]);
-$pNonBeritaCount = (int)$stmtPKehumasan->fetchColumn() + (int)$stmtPUcapan->fetchColumn() + (int)$stmtPInternal->fetchColumn();
+$pNonBeritaCount = (int)$stmtPKehumasan->fetchColumn() + (int)$stmtPUcapan->fetchColumn();
 
 // Kegiatan terverifikasi Admin per bulan di tahun filter
 $kegiatanPerBulan = array_fill(1, 12, 0);

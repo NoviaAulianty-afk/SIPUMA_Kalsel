@@ -50,16 +50,33 @@ $stmt = $pdo->prepare("SELECT MONTH(waktu_unggah) as bln, COUNT(*) as cnt FROM r
 $stmt->execute([$filterYear]);
 foreach ($stmt->fetchAll() as $row) { $rekap[(int)$row['bln']]['berita'] = (int)$row['cnt']; }
 
-// Non-Berita = ucapan + produk_kehumasan + komunikasi_internal
-$stmt = $pdo->prepare("SELECT MONTH(waktu_unggah) as bln, COUNT(*) as cnt FROM ucapan WHERE YEAR(waktu_unggah)=? GROUP BY bln");
+// Non-Berita = ucapan + produk_kehumasan yang memiliki minimal satu link publikasi
+$stmt = $pdo->prepare(
+    "SELECT MONTH(waktu_unggah) AS bln, COUNT(*) AS cnt
+     FROM ucapan
+     WHERE YEAR(waktu_unggah) = ?
+       AND (
+           NULLIF(TRIM(link_ig), '') IS NOT NULL
+           OR NULLIF(TRIM(link_fb), '') IS NOT NULL
+           OR NULLIF(TRIM(link_tiktok), '') IS NOT NULL
+       )
+     GROUP BY bln"
+);
 $stmt->execute([$filterYear]);
 foreach ($stmt->fetchAll() as $row) { $rekap[(int)$row['bln']]['non_berita'] += (int)$row['cnt']; }
 
-$stmt = $pdo->prepare("SELECT MONTH(waktu) as bln, COUNT(*) as cnt FROM produk_kehumasan WHERE YEAR(waktu)=? GROUP BY bln");
-$stmt->execute([$filterYear]);
-foreach ($stmt->fetchAll() as $row) { $rekap[(int)$row['bln']]['non_berita'] += (int)$row['cnt']; }
-
-$stmt = $pdo->prepare("SELECT MONTH(created_at) as bln, COUNT(*) as cnt FROM komunikasi_internal WHERE YEAR(created_at)=? GROUP BY bln");
+$stmt = $pdo->prepare(
+    "SELECT MONTH(waktu) AS bln, COUNT(*) AS cnt
+     FROM produk_kehumasan
+     WHERE YEAR(waktu) = ?
+       AND (
+           NULLIF(TRIM(link_ig), '') IS NOT NULL
+           OR NULLIF(TRIM(link_fb), '') IS NOT NULL
+           OR NULLIF(TRIM(link_tiktok), '') IS NOT NULL
+           OR NULLIF(TRIM(link_youtube), '') IS NOT NULL
+       )
+     GROUP BY bln"
+);
 $stmt->execute([$filterYear]);
 foreach ($stmt->fetchAll() as $row) { $rekap[(int)$row['bln']]['non_berita'] += (int)$row['cnt']; }
 
