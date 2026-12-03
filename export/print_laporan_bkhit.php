@@ -335,7 +335,8 @@ table.dt td.link-cell.link-empty { text-align:center; }
     .ttd-wrap { margin-top:2.2cm; }
     .a4:first-child .nota-tbl tr:last-child td { padding-bottom:12px; }
     .a4:first-child .p-isi { line-height:1.5; margin-bottom:8px; }
-    .a4:first-child .p-isi-first { margin-top:4.5em; }
+    .a4:first-child .p-isi-first { margin-top:3em; }
+    .a4:first-child .p-isi-first + .p-isi { margin-top:1.5em; }
     .a4:first-child .nota-nomor,
     .a4:first-child .nota-tbl td { font-family:Arial,sans-serif; font-size:12pt; }
     .a4:first-child .p-isi,
