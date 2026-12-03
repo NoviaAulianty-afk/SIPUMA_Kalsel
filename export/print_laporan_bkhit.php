@@ -792,8 +792,13 @@ const BLN = ['','Januari','Februari','Maret','April','Mei','Juni',
 
 function tglIndo(str) {
     if (!str) return '';
-    const d = new Date(str + 'T00:00:00');
-    return d.getDate() + ' ' + BLN[d.getMonth()+1] + ' ' + d.getFullYear();
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if (!match) return '';
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (!BLN[month] || day < 1 || day > 31) return '';
+    return day + ' ' + BLN[month] + ' ' + year;
 }
 
 function syncHal() {
