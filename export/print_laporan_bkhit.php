@@ -389,7 +389,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
 
     <div>
         <label class="fp-label" for="f-email">Email</label>
-        <input type="email" id="f-email" value="karantinaselatan@karantinaindonesia.go.id"
+        <input type="email" id="f-email" value="karantinakalsel@karantinaindonesia.go.id"
                oninput="syncField('f-email','p-email')">
     </div>
 
@@ -499,7 +499,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
                 <div class="k3">KALIMANTAN SELATAN</div>
                 <div class="k4">
                     JALAN MAYJEND SUTOYO S. NO. 1134 BANJARMASIN (70118)<br>
-                    TELP.: (0511) 3361334, 3353980 Email: <span id="p-email">karantinaselatan@karantinaindonesia.go.id</span><br>
+                    TELP.: (0511) 3361334, 3353980 Email: <span id="p-email">karantinakalsel@karantinaindonesia.go.id</span><br>
                     Website: <span id="p-website"><?= htmlspecialchars($defaultWebsite, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
             </div>
