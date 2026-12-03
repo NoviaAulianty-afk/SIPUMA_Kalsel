@@ -855,18 +855,25 @@ function syncPeriode() {
 
 /* Sync kontak (sdr. & HP) */
 function syncKontak() {
-    const sdr = document.getElementById('f-sdr').value.trim();
-    const hp  = document.getElementById('f-hp').value.trim();
+    const sdrInput = document.getElementById('f-sdr');
+    const hpInput = document.getElementById('f-hp');
+    const sdr = sdrInput.value.trim();
+    const hp  = hpInput.value.trim();
     document.getElementById('p-sdr').textContent = sdr || '______________________';
     document.getElementById('p-hp').textContent  = hp  || '__________________';
+    localStorage.setItem('sipuma_bkhit_print_sdr', sdrInput.value);
+    localStorage.setItem('sipuma_bkhit_print_hp', hpInput.value);
 }
 
 /* Sync nama kepala (dua tempat: nota dinas & lampiran) */
-document.getElementById('f-kepala').addEventListener('input', function() {
-    const v = this.value.trim() || '________________________';
+function syncKepala() {
+    const input = document.getElementById('f-kepala');
+    const v = input.value.trim() || '________________________';
     document.getElementById('p-kepala').textContent   = v;
     document.getElementById('lamp-kepala').textContent = v;
-});
+    localStorage.setItem('sipuma_bkhit_print_kepala', input.value);
+}
+document.getElementById('f-kepala').addEventListener('input', syncKepala);
 
 /* Sync yth, dari, hal */
 document.getElementById('f-yth').addEventListener('input',  () => syncField('f-yth','p-yth'));
@@ -891,6 +898,14 @@ const savedWebsite = localStorage.getItem('sipuma_bkhit_print_website');
 if (savedWebsite !== null) {
     document.getElementById('f-website').value = savedWebsite;
 }
+const savedSdr = localStorage.getItem('sipuma_bkhit_print_sdr');
+const savedHp = localStorage.getItem('sipuma_bkhit_print_hp');
+const savedKepala = localStorage.getItem('sipuma_bkhit_print_kepala');
+if (savedSdr !== null) document.getElementById('f-sdr').value = savedSdr;
+if (savedHp !== null) document.getElementById('f-hp').value = savedHp;
+if (savedKepala !== null) document.getElementById('f-kepala').value = savedKepala;
+syncKontak();
+syncKepala();
 syncWebsite();
 </script>
 </body>
