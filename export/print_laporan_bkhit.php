@@ -340,6 +340,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
     .a4:first-child .ttd-right p,
     .a4:first-child .ttd-nama { font-family:Arial,sans-serif; font-size:11pt; }
     .a4:first-child .ttd-wrap { margin-top:1cm; }
+    .a4:first-child .ttd-ruang { height:130px; }
     .sek { break-after:avoid; page-break-after:avoid; }
     .ttd-wrap { break-inside:avoid; page-break-inside:avoid; }
     table.dt { page-break-inside:auto; }
