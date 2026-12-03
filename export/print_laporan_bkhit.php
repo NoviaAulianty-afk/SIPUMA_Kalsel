@@ -21,7 +21,7 @@ function tglIndo(string $date, array $bln): string {
 
 $defaultFrom = tglIndo($dateFrom, $BULAN);
 $defaultTo   = tglIndo($dateTo,   $BULAN);
-$todayIso    = date('Y-m-d');
+$todayIso    = (new DateTimeImmutable('now', new DateTimeZone('Asia/Makassar')))->format('Y-m-d');
 $defaultTgl  = tglIndo($todayIso, $BULAN);
 $defaultWebsite = 'https://karantinaindonesia.go.id/kalimantan-selatan';
 
@@ -801,6 +801,13 @@ function tglIndo(str) {
     return day + ' ' + BLN[month] + ' ' + year;
 }
 
+function tanggalHariIniIso() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+}
+
 function syncHal() {
     const hal = document.getElementById('f-hal').value.trim();
     const t = document.getElementById('f-sampai-tgl').value;
@@ -896,6 +903,7 @@ function reloadData() {
     window.location.href = url.toString();
 }
 
+document.getElementById('f-tanggal').value = tanggalHariIniIso();
 syncTanggal();
 syncHal();
 syncNomorSurat();
