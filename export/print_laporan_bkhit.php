@@ -23,6 +23,7 @@ $defaultFrom = tglIndo($dateFrom, $BULAN);
 $defaultTo   = tglIndo($dateTo,   $BULAN);
 $todayIso    = date('Y-m-d');
 $defaultTgl  = tglIndo($todayIso, $BULAN);
+$defaultWebsite = 'https://karantinaindonesia.go.id/kalimantan-selatan';
 
 $fromMonth = (int)date('n', strtotime($dateFrom));
 $fromYear  = (int)date('Y', strtotime($dateFrom));
@@ -153,6 +154,7 @@ a { color:#0d6efd; text-decoration:underline; }
 
 .form-panel input[type=text],
 .form-panel input[type=email],
+.form-panel input[type=url],
 .form-panel input[type=date],
 .form-panel textarea {
     width:100%; background:rgba(255,255,255,.1);
@@ -392,6 +394,12 @@ table.dt td.link-cell.link-empty { text-align:center; }
     </div>
 
     <div>
+        <label class="fp-label" for="f-website">Website</label>
+        <input type="url" id="f-website" value="<?= htmlspecialchars($defaultWebsite, ENT_QUOTES, 'UTF-8') ?>"
+               oninput="syncWebsite()">
+    </div>
+
+    <div>
         <label class="fp-label" for="f-nomor">Nomor urut</label>
         <input type="text" id="f-nomor" value="3459" inputmode="numeric" aria-label="Nomor urut surat"
                oninput="syncNomorSurat()">
@@ -492,7 +500,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
                 <div class="k4">
                     JALAN MAYJEND SUTOYO S. NO. 1134 BANJARMASIN (70118)<br>
                     TELP.: (0511) 3361334, 3353980 Email: <span id="p-email">karantinaselatan@karantinaindonesia.go.id</span><br>
-                    Website: https://karantinaselatan.karantinaindonesia.go.id
+                    Website: <span id="p-website"><?= htmlspecialchars($defaultWebsite, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
             </div>
         </div>
@@ -804,6 +812,12 @@ function syncField(inputId, previewId) {
     el.textContent = val || '';
 }
 
+function syncWebsite() {
+    const website = document.getElementById('f-website').value.trim();
+    document.getElementById('p-website').textContent = website;
+    localStorage.setItem('sipuma_bkhit_print_website', website);
+}
+
 /* Sync tanggal surat */
 function syncTanggal() {
     const val  = document.getElementById('f-tanggal').value;
@@ -873,6 +887,11 @@ function reloadData() {
 syncTanggal();
 syncHal();
 syncNomorSurat();
+const savedWebsite = localStorage.getItem('sipuma_bkhit_print_website');
+if (savedWebsite !== null) {
+    document.getElementById('f-website').value = savedWebsite;
+}
+syncWebsite();
 </script>
 </body>
 </html>
