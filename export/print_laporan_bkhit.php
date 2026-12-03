@@ -320,7 +320,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
     body { display:block; background:#fff; }
     .form-panel { display:none !important; }
     .preview-area { padding:0; overflow:visible; display:block; }
-    .a4 { width:100%; min-height:auto; margin:0; box-shadow:none; padding:1.5cm 2.54cm 2cm; page-break-after:always; zoom:1 !important; }
+    .a4 { width:21cm; min-height:auto; margin:0; box-shadow:none; padding:1.5cm 2.54cm 2cm; page-break-after:always; zoom:1 !important; }
     .a4:last-child { page-break-after:avoid; }
     .preview-area > .a4:nth-of-type(2) {
         -webkit-box-decoration-break:clone;
@@ -336,7 +336,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
     .a4:first-child .p-isi { line-height:1.5; margin-bottom:8px; }
     .a4:first-child .p-isi-first { margin-top:1em; }
     .a4:first-child .nota-nomor,
-    .a4:first-child .nota-tbl td,
+    .a4:first-child .nota-tbl td { font-family:Arial,sans-serif; font-size:12pt; }
     .a4:first-child .p-isi,
     .a4:first-child .ttd-right p,
     .a4:first-child .ttd-nama { font-family:Arial,sans-serif; font-size:11pt; }
