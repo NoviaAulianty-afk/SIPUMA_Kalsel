@@ -329,6 +329,7 @@ table.dt td.link-cell.link-empty { text-align:center; }
     }
     @page { size:A4 portrait; margin:0; }
     .kop { margin:0 -1.04cm 18px !important; }
+    .a4:first-child { padding-top:0.5cm; }
     .p-isi-first { margin-top:3em; }
     .ttd-wrap { margin-top:2.2cm; }
     .a4:first-child .p-isi { line-height:1.5; margin-bottom:8px; }
