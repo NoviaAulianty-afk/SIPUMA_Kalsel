@@ -156,7 +156,7 @@ include __DIR__ . '/../includes/header.php';
                         <th style="width:60px">No</th>
                         <th>Nama</th>
                         <th>Asal Media</th>
-                        <th>No. Telp</th>
+                        <th class="text-center">No. Telp</th>
                         <th class="text-center">WhatsApp</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -175,7 +175,7 @@ include __DIR__ . '/../includes/header.php';
                         <td><?= $index + 1 ?></td>
                         <td><?= htmlspecialchars($contact['nama']) ?></td>
                         <td><?= htmlspecialchars($contact['asal_media']) ?></td>
-                        <td><?= htmlspecialchars($contact['no_telp']) ?></td>
+                        <td class="text-center"><?= htmlspecialchars($contact['no_telp']) ?></td>
                         <td class="text-center">
                             <a href="https://wa.me/<?= htmlspecialchars($waNumber) ?>" target="_blank" rel="noopener noreferrer"
                                class="btn btn-sm btn-success" aria-label="Hubungi <?= htmlspecialchars($contact['nama']) ?> melalui WhatsApp" title="Hubungi melalui WhatsApp">
