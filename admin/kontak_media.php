@@ -6,7 +6,16 @@ requireAdmin();
 
 $pageTitle = 'Kontak Media';
 $pdo = getDB();
-ensureKontakMediaTable($pdo);
+$pdo->exec(
+    "CREATE TABLE IF NOT EXISTS kontak_media (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        nama VARCHAR(150) NOT NULL,
+        asal_media VARCHAR(150) NOT NULL,
+        no_telp VARCHAR(30) NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+);
 
 $errorMessage = '';
 $formValues = ['nama' => '', 'asal_media' => '', 'no_telp' => ''];
