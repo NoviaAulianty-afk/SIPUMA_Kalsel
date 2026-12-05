@@ -17,7 +17,7 @@ $monthName = ($month === $monthEnd) ? MONTHS_ID[$month] : (MONTHS_ID[$month] . '
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
 ensureAgendaKegiatanCategoryColumn($pdo);
-$kategoriOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan ORDER BY id")->fetchAll();
+$kategoriOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan WHERE parent_id IS NULL ORDER BY id")->fetchAll();
 $kategoriFilter = (string)($_GET['kategori_kegiatan_id'] ?? '');
 $kategoriIds = array_map('strval', array_column($kategoriOptions, 'id'));
 if ($kategoriFilter !== '' && $kategoriFilter !== 'unclassified'

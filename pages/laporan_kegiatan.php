@@ -10,7 +10,7 @@ $pageTitle = 'Laporan Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
 ensureAgendaKegiatanCategoryColumn($pdo);
-$kategoriKegiatanOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan ORDER BY id")->fetchAll();
+$kategoriKegiatanOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan WHERE parent_id IS NULL ORDER BY id")->fetchAll();
 
 // Filter & Periode A/B
 $periodeData = getPeriodeFilter();

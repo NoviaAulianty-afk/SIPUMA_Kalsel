@@ -8,13 +8,14 @@ requireAdmin();
 $pageTitle = 'Edit Jenis Kegiatan';
 $pdo = getDB();
 ensureJenisKegiatanTable($pdo);
+$kategoriKegiatan = $pdo->query("SELECT id, nama FROM jenis_kegiatan WHERE parent_id IS NULL ORDER BY id")->fetchAll();
 $id = (int)($_GET['id'] ?? 0);
 if (!$id) {
     header('Location: ' . BASE_URL . '/admin/jenis_kegiatan.php');
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT * FROM jenis_kegiatan WHERE id = ? LIMIT 1");
+$stmt = $pdo->prepare("SELECT * FROM jenis_kegiatan WHERE id = ? AND parent_id IS NOT NULL LIMIT 1");
 $stmt->execute([$id]);
 $jenis = $stmt->fetch();
 if (!$jenis) {
@@ -30,6 +31,9 @@ include __DIR__ . '/../includes/header.php';
         <div class="page-subtitle">Ubah data jenis kegiatan</div>
     </div>
 </div>
+<?php if (!empty($_GET['error'])): ?>
+<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
+<?php endif; ?>
 <div class="card">
     <div class="card-header"><i class="bi bi-calendar2-check me-2 text-primary"></i><strong>Edit Jenis Kegiatan</strong></div>
     <div class="card-body">
@@ -40,6 +44,16 @@ include __DIR__ . '/../includes/header.php';
                 <div class="col-12">
                     <label class="form-label">Nama Jenis Kegiatan <span class="text-danger">*</span></label>
                     <input type="text" name="nama" class="form-control" maxlength="100" required value="<?= htmlspecialchars($jenis['nama']) ?>">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Kelompok Kegiatan <span class="text-danger">*</span></label>
+                    <select name="kategori_kegiatan_id" class="form-select" required>
+                        <?php foreach ($kategoriKegiatan as $kategori): ?>
+                        <option value="<?= (int)$kategori['id'] ?>" <?= (int)$jenis['parent_id'] === (int)$kategori['id'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars(preg_replace('/^Kegiatan\s+/i', '', $kategori['nama'])) ?>
+                        </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div class="col-12">
                     <div class="form-check form-switch">

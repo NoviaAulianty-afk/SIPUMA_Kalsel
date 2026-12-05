@@ -35,9 +35,7 @@ switch ($action) {
 
         $lokasi     = trim($_POST['lokasi'] ?? '');
         $kategoriKegiatanId = (int)($_POST['kategori_kegiatan_id'] ?? 0);
-        $jenisSel   = trim($_POST['jenis_kegiatan_select'] ?? '');
-        $jenisCust  = trim($_POST['jenis_kegiatan_custom'] ?? '');
-        $jenis      = ($jenisSel === '__custom__') ? ($jenisCust ?: null) : ($jenisSel ?: null);
+        $jenisKegiatanId = (int)($_POST['jenis_kegiatan_id'] ?? 0);
 
         $pesertaKat = $_POST['peserta_kategori'] ?? [];
         if (!is_array($pesertaKat)) $pesertaKat = [];
@@ -61,8 +59,13 @@ switch ($action) {
             header('Location: ' . $errUrl . '?error=' . urlencode('Nama kegiatan, tanggal kegiatan, dan lokasi wajib diisi.'));
             exit;
         }
-        if (!isValidJenisKegiatan($pdo, $kategoriKegiatanId)) {
-            header('Location: ' . $errUrl . '?error=' . urlencode('Kategori kegiatan wajib dipilih.'));
+        if (!isValidKategoriKegiatan($pdo, $kategoriKegiatanId)) {
+            header('Location: ' . $errUrl . '?error=' . urlencode('Kelompok kegiatan wajib dipilih.'));
+            exit;
+        }
+        $jenis = getJenisKegiatanName($pdo, $jenisKegiatanId, $kategoriKegiatanId);
+        if ($jenis === null) {
+            header('Location: ' . $errUrl . '?error=' . urlencode('Jenis kegiatan tidak sesuai dengan kelompok yang dipilih.'));
             exit;
         }
 
@@ -114,10 +117,12 @@ switch ($action) {
             header('Location: ' . BASE_URL . '/pages/laporan_kegiatan.php?error=' . urlencode('ID kegiatan tidak valid.'));
             exit;
         }
-        $existingCategoryStmt = $pdo->prepare("SELECT kategori_kegiatan_id FROM agenda_kegiatan WHERE id = ?");
+        $existingCategoryStmt = $pdo->prepare("SELECT kategori_kegiatan_id, jenis_kegiatan FROM agenda_kegiatan WHERE id = ?");
         $existingCategoryStmt->execute([$id]);
-        $existingCategoryId = $existingCategoryStmt->fetchColumn();
-        $existingCategoryId = $existingCategoryId === false || $existingCategoryId === null ? null : (int)$existingCategoryId;
+        $existingAgenda = $existingCategoryStmt->fetch();
+        $existingCategoryId = !$existingAgenda || $existingAgenda['kategori_kegiatan_id'] === null
+            ? null
+            : (int)$existingAgenda['kategori_kegiatan_id'];
 
         $nama       = trim($_POST['nama_kegiatan'] ?? '');
         $tanggal    = trim($_POST['tanggal_kegiatan'] ?? '');
@@ -139,9 +144,7 @@ switch ($action) {
 
         $lokasi    = trim($_POST['lokasi'] ?? '');
         $kategoriKegiatanId = (int)($_POST['kategori_kegiatan_id'] ?? 0);
-        $jenisSel  = trim($_POST['jenis_kegiatan_select'] ?? '');
-        $jenisCust = trim($_POST['jenis_kegiatan_custom'] ?? '');
-        $jenis     = ($jenisSel === '__custom__') ? ($jenisCust ?: null) : ($jenisSel ?: null);
+        $jenisKegiatanId = (int)($_POST['jenis_kegiatan_id'] ?? 0);
 
         $pesertaKat = $_POST['peserta_kategori'] ?? [];
         if (!is_array($pesertaKat)) $pesertaKat = [];
@@ -161,8 +164,14 @@ switch ($action) {
             header('Location: ' . BASE_URL . "/pages/edit_agenda_kegiatan.php?id=$id&error=" . urlencode('Nama kegiatan, tanggal kegiatan, dan lokasi wajib diisi.'));
             exit;
         }
-        if (!isValidJenisKegiatan($pdo, $kategoriKegiatanId, $existingCategoryId)) {
-            header('Location: ' . BASE_URL . "/pages/edit_agenda_kegiatan.php?id=$id&error=" . urlencode('Kategori kegiatan wajib dipilih.'));
+        if (!isValidKategoriKegiatan($pdo, $kategoriKegiatanId)) {
+            header('Location: ' . BASE_URL . "/pages/edit_agenda_kegiatan.php?id=$id&error=" . urlencode('Kelompok kegiatan wajib dipilih.'));
+            exit;
+        }
+        $existingJenis = $existingCategoryId === $kategoriKegiatanId ? $existingAgenda['jenis_kegiatan'] : null;
+        $jenis = getJenisKegiatanName($pdo, $jenisKegiatanId, $kategoriKegiatanId, $existingJenis);
+        if ($jenis === null) {
+            header('Location: ' . BASE_URL . "/pages/edit_agenda_kegiatan.php?id=$id&error=" . urlencode('Jenis kegiatan tidak sesuai dengan kelompok yang dipilih.'));
             exit;
         }
 
@@ -224,7 +233,7 @@ switch ($action) {
         $id = (int)($_POST['id'] ?? 0);
         $editUrl = BASE_URL . '/pages/edit_riwayat_kegiatan.php?id=' . $id;
         $stmt = $pdo->prepare(
-            "SELECT dokumentasi, kategori_kegiatan_id FROM agenda_kegiatan
+            "SELECT dokumentasi, kategori_kegiatan_id, jenis_kegiatan FROM agenda_kegiatan
              WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
                AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0
              LIMIT 1"
@@ -249,8 +258,8 @@ switch ($action) {
         }
         $kategoriKegiatanId = (int)($_POST['kategori_kegiatan_id'] ?? 0);
         $existingCategoryId = $row['kategori_kegiatan_id'] === null ? null : (int)$row['kategori_kegiatan_id'];
-        if (!isValidJenisKegiatan($pdo, $kategoriKegiatanId, $existingCategoryId)) {
-            header('Location: ' . $editUrl . '&error=' . urlencode('Kategori kegiatan wajib dipilih.'));
+        if (!isValidKategoriKegiatan($pdo, $kategoriKegiatanId)) {
+            header('Location: ' . $editUrl . '&error=' . urlencode('Kelompok kegiatan wajib dipilih.'));
             exit;
         }
 
@@ -265,9 +274,13 @@ switch ($action) {
             $waktu = 's/d ' . $wSelesai . ' WITA';
         }
 
-        $jenisSel = trim($_POST['jenis_kegiatan_select'] ?? '');
-        $jenisCust = trim($_POST['jenis_kegiatan_custom'] ?? '');
-        $jenis = ($jenisSel === '__custom__') ? ($jenisCust ?: null) : ($jenisSel ?: null);
+        $jenisKegiatanId = (int)($_POST['jenis_kegiatan_id'] ?? 0);
+        $existingJenis = $existingCategoryId === $kategoriKegiatanId ? $row['jenis_kegiatan'] : null;
+        $jenis = getJenisKegiatanName($pdo, $jenisKegiatanId, $kategoriKegiatanId, $existingJenis);
+        if ($jenis === null) {
+            header('Location: ' . $editUrl . '&error=' . urlencode('Jenis kegiatan tidak sesuai dengan kelompok yang dipilih.'));
+            exit;
+        }
 
         $pesertaKat = $_POST['peserta_kategori'] ?? [];
         if (!is_array($pesertaKat)) $pesertaKat = [];

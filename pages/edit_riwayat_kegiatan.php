@@ -27,9 +27,16 @@ if (!$row) {
     header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?error=' . urlencode('Agenda tidak ditemukan atau sudah tidak dapat diedit.'));
     exit;
 }
-$kategoriStmt = $pdo->prepare("SELECT id, nama FROM jenis_kegiatan WHERE is_active = 1 OR id = ? ORDER BY id");
+$kategoriStmt = $pdo->prepare("SELECT id, nama FROM jenis_kegiatan WHERE parent_id IS NULL AND (is_active = 1 OR id = ?) ORDER BY id");
 $kategoriStmt->execute([(int)($row['kategori_kegiatan_id'] ?? 0)]);
 $kategoriKegiatanOptions = $kategoriStmt->fetchAll();
+$jenisStmt = $pdo->prepare(
+    "SELECT id, nama, parent_id FROM jenis_kegiatan
+     WHERE parent_id IS NOT NULL AND (is_active = 1 OR (nama = ? AND parent_id = ?))
+     ORDER BY parent_id, nama"
+);
+$jenisStmt->execute([$row['jenis_kegiatan'] ?? '', (int)($row['kategori_kegiatan_id'] ?? 0)]);
+$jenisKegiatanOptions = $jenisStmt->fetchAll();
 
 $wMulai = '';
 $wSelesai = '';
@@ -44,16 +51,7 @@ if (!empty($row['waktu'])) {
     }
 }
 
-$jenisOptions = [
-    'Rapat / Koordinasi',
-    'Sosialisasi / Edukasi',
-    'Pemeriksaan / Pengawasan',
-    'Pelatihan / Bimtek',
-    'Kunjungan / Monitoring',
-    'Pelayanan Publik',
-];
 $curJenis = $row['jenis_kegiatan'] ?? '';
-$isCustomJenis = $curJenis !== '' && !in_array($curJenis, $jenisOptions, true);
 
 $curPeserta = $row['peserta'] ?? '';
 $hasInternal = stripos($curPeserta, 'Internal') !== false;
@@ -123,7 +121,7 @@ include __DIR__ . '/../includes/header.php';
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Kategori Kegiatan <span class="text-danger">*</span></label>
-                    <select name="kategori_kegiatan_id" class="form-select" required>
+                    <select name="kategori_kegiatan_id" id="kategori_kegiatan_id" class="form-select" required>
                         <option value="">-- Pilih Internal atau Eksternal --</option>
                         <?php foreach ($kategoriKegiatanOptions as $kategori): ?>
                         <option value="<?= (int)$kategori['id'] ?>" <?= (int)$row['kategori_kegiatan_id'] === (int)$kategori['id'] ? 'selected' : '' ?>><?= htmlspecialchars($kategori['nama']) ?></option>
@@ -132,18 +130,16 @@ include __DIR__ . '/../includes/header.php';
                     <div class="form-text">Internal: kegiatan pegawai/unit BKHIT. Eksternal: kegiatan bersama masyarakat, pelaku usaha, atau instansi lain.</div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Jenis Kegiatan</label>
-                    <select name="jenis_kegiatan_select" id="jenis_kegiatan_select" class="form-select">
+                    <label class="form-label">Jenis Kegiatan <span class="text-danger">*</span></label>
+                    <select name="jenis_kegiatan_id" id="jenis_kegiatan_id" class="form-select" required>
                         <option value="">-- Pilih Jenis --</option>
-                        <?php foreach ($jenisOptions as $option): ?>
-                        <option value="<?= htmlspecialchars($option) ?>" <?= $curJenis === $option ? 'selected' : '' ?>><?= htmlspecialchars($option) ?></option>
+                        <?php foreach ($jenisKegiatanOptions as $jenis): ?>
+                        <option value="<?= (int)$jenis['id'] ?>" data-kategori-id="<?= (int)$jenis['parent_id'] ?>"
+                            <?= (int)$jenis['parent_id'] === (int)$row['kategori_kegiatan_id'] && $curJenis === $jenis['nama'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($jenis['nama']) ?></option>
                         <?php endforeach; ?>
-                        <option value="__custom__" <?= $isCustomJenis ? 'selected' : '' ?>>Lainnya (Isi Sendiri)...</option>
                     </select>
-                    <input type="text" name="jenis_kegiatan_custom" id="jenis_kegiatan_custom"
-                           class="form-control mt-2 <?= $isCustomJenis ? '' : 'd-none' ?>"
-                           placeholder="Ketik jenis kegiatan..."
-                           value="<?= $isCustomJenis ? htmlspecialchars($curJenis) : '' ?>">
+                    <div class="form-text">Pilihan jenis kegiatan mengikuti kelompok Internal atau Eksternal yang dipilih.</div>
                 </div>
 
                 <div class="col-md-6">
@@ -189,17 +185,22 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
-document.getElementById('jenis_kegiatan_select')?.addEventListener('change', function() {
-    var customInput = document.getElementById('jenis_kegiatan_custom');
-    if (!customInput) return;
-    if (this.value === '__custom__') {
-        customInput.classList.remove('d-none');
-        customInput.focus();
-    } else {
-        customInput.classList.add('d-none');
-        customInput.value = '';
+var kategoriKegiatanSelect = document.getElementById('kategori_kegiatan_id');
+var jenisKegiatanSelect = document.getElementById('jenis_kegiatan_id');
+function filterJenisKegiatan() {
+    if (!kategoriKegiatanSelect || !jenisKegiatanSelect) return;
+    Array.from(jenisKegiatanSelect.options).forEach(function(option) {
+        if (!option.value) return;
+        var matchesCategory = option.dataset.kategoriId === kategoriKegiatanSelect.value;
+        option.hidden = !matchesCategory;
+        option.disabled = !matchesCategory;
+    });
+    if (jenisKegiatanSelect.selectedOptions.length && jenisKegiatanSelect.selectedOptions[0].disabled) {
+        jenisKegiatanSelect.value = '';
     }
-});
+}
+kategoriKegiatanSelect?.addEventListener('change', filterJenisKegiatan);
+filterJenisKegiatan();
 
 document.getElementById('tgl_mulai')?.addEventListener('change', function() {
     var tglSelesai = document.getElementById('tgl_selesai');

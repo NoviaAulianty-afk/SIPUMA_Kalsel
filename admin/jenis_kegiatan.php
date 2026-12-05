@@ -8,52 +8,94 @@ requireAdmin();
 $pageTitle = 'Kelola Jenis Kegiatan';
 $pdo = getDB();
 ensureJenisKegiatanTable($pdo);
-$jenisKegiatan = $pdo->query("SELECT * FROM jenis_kegiatan ORDER BY id")->fetchAll();
+$kategoriKegiatan = $pdo->query(
+    "SELECT * FROM jenis_kegiatan
+     WHERE parent_id IS NULL
+     ORDER BY CASE nama
+         WHEN 'Kegiatan Internal' THEN 0
+         WHEN 'Kegiatan Eksternal' THEN 1
+         ELSE 2
+     END, nama"
+)->fetchAll();
+$jenisByKategori = [];
+$jenisKegiatan = $pdo->query("SELECT * FROM jenis_kegiatan WHERE parent_id IS NOT NULL ORDER BY nama")->fetchAll();
+foreach ($jenisKegiatan as $jenis) {
+    $jenisByKategori[(int)$jenis['parent_id']][] = $jenis;
+}
+$maxJenisRows = 0;
+foreach ($kategoriKegiatan as $kategori) {
+    $maxJenisRows = max($maxJenisRows, count($jenisByKategori[(int)$kategori['id']] ?? []));
+}
 include __DIR__ . '/../includes/header.php';
 ?>
 <div class="card card-accent-sky mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
             <i class="bi bi-calendar2-check icon-sky"></i>
-            <span>Jenis Kegiatan</span>
+            <div>
+                <span class="fw-semibold">Jenis Kegiatan per Kelompok</span>
+                <small class="d-block text-muted">Daftar ini menjadi pilihan jenis kegiatan pada Agenda user.</small>
+            </div>
         </div>
-        <a href="<?= BASE_URL ?>/admin/tambah_jenis_kegiatan.php" class="btn btn-sm btn-outline-primary">
-            <i class="bi bi-plus-circle me-1"></i>Tambah Jenis Kegiatan
-        </a>
     </div>
-    <div class="card-body p-0">
-        <table class="table table-hover mb-0">
-            <thead><tr><th>No</th><th>Nama Jenis Kegiatan</th><th>Status</th><th>Aksi</th></tr></thead>
+    <div class="card-body">
+        <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+            <thead>
+                <tr>
+                    <?php foreach ($kategoriKegiatan as $kategori): ?>
+                    <th class="bg-light" style="width:50%">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><?= htmlspecialchars(preg_replace('/^Kegiatan\s+/i', '', $kategori['nama'])) ?></span>
+                            <a href="<?= BASE_URL ?>/admin/tambah_jenis_kegiatan.php?kategori_id=<?= (int)$kategori['id'] ?>" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Jenis
+                            </a>
+                        </div>
+                    </th>
+                    <?php endforeach; ?>
+                </tr>
+            </thead>
             <tbody>
-            <?php foreach ($jenisKegiatan as $i => $jenis): ?>
+            <?php for ($i = 0; $i < $maxJenisRows; $i++): ?>
             <tr>
-                <td><?= $i + 1 ?></td>
-                <td><?= htmlspecialchars($jenis['nama']) ?></td>
+                <?php foreach ($kategoriKegiatan as $kategori): $jenis = $jenisByKategori[(int)$kategori['id']][$i] ?? null; ?>
                 <td>
-                    <button type="button"
-                        class="btn btn-sm py-0 px-2 btn-toggle-status <?= $jenis['is_active'] ? 'btn-success' : 'btn-danger' ?>"
-                        data-id="<?= (int)$jenis['id'] ?>"
-                        title="Klik untuk <?= $jenis['is_active'] ? 'menonaktifkan' : 'mengaktifkan' ?>">
-                        <?= $jenis['is_active'] ? 'Aktif' : 'Nonaktif' ?>
-                    </button>
+                    <?php if ($jenis): ?>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-semibold"><?= htmlspecialchars($jenis['nama']) ?></div>
+                            <span class="badge <?= $jenis['is_active'] ? 'bg-success' : 'bg-secondary' ?>"><?= $jenis['is_active'] ? 'Aktif' : 'Nonaktif' ?></span>
+                        </div>
+                        <div class="d-flex gap-1 flex-shrink-0">
+                            <button type="button"
+                                class="btn btn-sm py-1 px-2 btn-toggle-status <?= $jenis['is_active'] ? 'btn-outline-success' : 'btn-outline-secondary' ?>"
+                                data-id="<?= (int)$jenis['id'] ?>"
+                                title="Klik untuk <?= $jenis['is_active'] ? 'menonaktifkan' : 'mengaktifkan' ?>">
+                                <?= $jenis['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?>
+                            </button>
+                            <a href="<?= BASE_URL ?>/admin/edit_jenis_kegiatan.php?id=<?= (int)$jenis['id'] ?>" class="btn btn-sm btn-warning btn-action" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-danger btn-action btn-delete"
+                                data-url="<?= BASE_URL ?>/api/jenis_kegiatan_api.php?action=delete&id=<?= (int)$jenis['id'] ?>"
+                                data-label="<?= htmlspecialchars($jenis['nama'], ENT_QUOTES) ?>" title="Hapus">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <?php else: ?>
+                    <span class="text-muted">Belum ada jenis kegiatan.</span>
+                    <?php endif; ?>
                 </td>
-                <td>
-                    <a href="<?= BASE_URL ?>/admin/edit_jenis_kegiatan.php?id=<?= (int)$jenis['id'] ?>" class="btn btn-sm btn-warning btn-action me-1" title="Edit">
-                        <i class="bi bi-pencil"></i>
-                    </a>
-                    <button type="button" class="btn btn-sm btn-danger btn-action btn-delete"
-                        data-url="<?= BASE_URL ?>/api/jenis_kegiatan_api.php?action=delete&id=<?= (int)$jenis['id'] ?>"
-                        data-label="<?= htmlspecialchars($jenis['nama'], ENT_QUOTES) ?>" title="Hapus">
-                        <i class="bi bi-trash"></i>
-                    </button>
-                </td>
+                <?php endforeach; ?>
             </tr>
-            <?php endforeach; ?>
-            <?php if (!$jenisKegiatan): ?>
-            <tr><td colspan="4" class="text-center text-muted py-4">Belum ada jenis kegiatan.</td></tr>
+            <?php endfor; ?>
+            <?php if (!$maxJenisRows): ?>
+            <tr><?php foreach ($kategoriKegiatan as $kategori): ?><td class="text-center text-muted py-4">Belum ada jenis kegiatan.</td><?php endforeach; ?></tr>
             <?php endif; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 

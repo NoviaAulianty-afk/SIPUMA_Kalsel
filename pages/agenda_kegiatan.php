@@ -13,7 +13,8 @@ $pageTitle = 'Agenda Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
 ensureAgendaKegiatanCategoryColumn($pdo);
-$kategoriKegiatanOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan WHERE is_active = 1 ORDER BY id")->fetchAll();
+$kategoriKegiatanOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan WHERE parent_id IS NULL AND is_active = 1 ORDER BY id")->fetchAll();
+$jenisKegiatanOptions = $pdo->query("SELECT id, nama, parent_id FROM jenis_kegiatan WHERE parent_id IS NOT NULL AND is_active = 1 ORDER BY parent_id, nama")->fetchAll();
 
 $backUrl = getReturnUrl(BASE_URL . '/pages/dashboard.php');
 
@@ -34,6 +35,10 @@ include __DIR__ . '/../includes/header.php';
         </a>
     </div>
 </div>
+
+<?php if (!empty($_GET['error'])): ?>
+<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
+<?php endif; ?>
 
 <div class="card card-accent-sky">
     <div class="card-header d-flex align-items-center gap-2">
@@ -79,7 +84,7 @@ include __DIR__ . '/../includes/header.php';
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Kategori Kegiatan <span class="text-danger">*</span></label>
-                    <select name="kategori_kegiatan_id" class="form-select" required>
+                    <select name="kategori_kegiatan_id" id="kategori_kegiatan_id" class="form-select" required>
                         <option value="">-- Pilih Internal atau Eksternal --</option>
                         <?php foreach ($kategoriKegiatanOptions as $kategori): ?>
                         <option value="<?= (int)$kategori['id'] ?>"><?= htmlspecialchars($kategori['nama']) ?></option>
@@ -88,18 +93,14 @@ include __DIR__ . '/../includes/header.php';
                     <div class="form-text">Internal: kegiatan pegawai/unit BKHIT. Eksternal: kegiatan bersama masyarakat, pelaku usaha, atau instansi lain.</div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Jenis Kegiatan</label>
-                    <select name="jenis_kegiatan_select" id="jenis_kegiatan_select" class="form-select">
+                    <label class="form-label">Jenis Kegiatan <span class="text-danger">*</span></label>
+                    <select name="jenis_kegiatan_id" id="jenis_kegiatan_id" class="form-select" required>
                         <option value="">-- Pilih Jenis --</option>
-                        <option value="Rapat / Koordinasi">Rapat / Koordinasi</option>
-                        <option value="Sosialisasi / Edukasi">Sosialisasi / Edukasi</option>
-                        <option value="Pemeriksaan / Pengawasan">Pemeriksaan / Pengawasan</option>
-                        <option value="Pelatihan / Bimtek">Pelatihan / Bimtek</option>
-                        <option value="Kunjungan / Monitoring">Kunjungan / Monitoring</option>
-                        <option value="Pelayanan Publik">Pelayanan Publik</option>
-                        <option value="__custom__">Lainnya (Isi Sendiri)...</option>
+                        <?php foreach ($jenisKegiatanOptions as $jenis): ?>
+                        <option value="<?= (int)$jenis['id'] ?>" data-kategori-id="<?= (int)$jenis['parent_id'] ?>"><?= htmlspecialchars($jenis['nama']) ?></option>
+                        <?php endforeach; ?>
                     </select>
-                    <input type="text" name="jenis_kegiatan_custom" id="jenis_kegiatan_custom" class="form-control mt-2 d-none" placeholder="Ketik jenis kegiatan...">
+                    <div class="form-text">Pilihan jenis kegiatan mengikuti kelompok Internal atau Eksternal yang dipilih.</div>
                 </div>
 
                 <div class="col-md-6">
@@ -140,17 +141,22 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
-document.getElementById('jenis_kegiatan_select')?.addEventListener('change', function() {
-    var customInput = document.getElementById('jenis_kegiatan_custom');
-    if (!customInput) return;
-    if (this.value === '__custom__') {
-        customInput.classList.remove('d-none');
-        customInput.focus();
-    } else {
-        customInput.classList.add('d-none');
-        customInput.value = '';
+var kategoriKegiatanSelect = document.getElementById('kategori_kegiatan_id');
+var jenisKegiatanSelect = document.getElementById('jenis_kegiatan_id');
+function filterJenisKegiatan() {
+    if (!kategoriKegiatanSelect || !jenisKegiatanSelect) return;
+    Array.from(jenisKegiatanSelect.options).forEach(function(option) {
+        if (!option.value) return;
+        var matchesCategory = option.dataset.kategoriId === kategoriKegiatanSelect.value;
+        option.hidden = !matchesCategory;
+        option.disabled = !matchesCategory;
+    });
+    if (jenisKegiatanSelect.selectedOptions.length && jenisKegiatanSelect.selectedOptions[0].disabled) {
+        jenisKegiatanSelect.value = '';
     }
-});
+}
+kategoriKegiatanSelect?.addEventListener('change', filterJenisKegiatan);
+filterJenisKegiatan();
 
 document.getElementById('tgl_mulai')?.addEventListener('change', function() {
     var tglSelesai = document.getElementById('tgl_selesai');
