@@ -44,11 +44,18 @@ include __DIR__ . '/../includes/header.php';
             <thead>
                 <tr>
                     <?php foreach ($kategoriKegiatan as $kategori): ?>
-                    <th class="bg-light" style="width:50%">
+                    <?php
+                    $isInternal = $kategori['nama'] === 'Kegiatan Internal';
+                    $groupLabel = $isInternal ? 'INTERNAL' : 'EKSTERNAL';
+                    $groupTitle = $isInternal ? 'KEGIATAN INTERNAL' : 'KEGIATAN EKSTERNAL';
+                    $groupColor = $isInternal ? '#eaf2ff' : '#fff3e6';
+                    $groupTextColor = $isInternal ? '#174a7e' : '#814300';
+                    ?>
+                    <th scope="col" style="width:50%; background-color:<?= $groupColor ?> !important; color:<?= $groupTextColor ?> !important">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span><?= htmlspecialchars(preg_replace('/^Kegiatan\s+/i', '', $kategori['nama'])) ?></span>
+                            <span class="fw-bold" style="color:<?= $groupTextColor ?> !important"><?= htmlspecialchars($groupTitle) ?></span>
                             <a href="<?= BASE_URL ?>/admin/tambah_jenis_kegiatan.php?kategori_id=<?= (int)$kategori['id'] ?>" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-plus-circle me-1"></i>Tambah Jenis
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Jenis <?= htmlspecialchars($groupLabel) ?>
                             </a>
                         </div>
                     </th>
