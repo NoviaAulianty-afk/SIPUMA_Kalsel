@@ -212,6 +212,7 @@ include __DIR__ . '/../includes/header.php';
                         <th class="text-center">Dokumentasi</th>
                         <th class="text-center">Keterangan</th>
                         <th>Penginput</th>
+                        <th class="text-center">Berita Acara</th>
                         <th class="text-center">Status Verifikasi</th>
                         <?php if (isAdmin()): ?>
                         <th style="width:90px">Aksi</th>
@@ -220,7 +221,7 @@ include __DIR__ . '/../includes/header.php';
                 </thead>
                 <tbody>
                 <?php if (empty($dataKegiatan)): ?>
-                    <tr><td colspan="<?= isAdmin() ? 12 : 11 ?>" class="text-center text-muted py-4">Belum ada laporan kegiatan untuk periode ini.</td></tr>
+                    <tr><td colspan="<?= isAdmin() ? 13 : 12 ?>" class="text-center text-muted py-4">Belum ada laporan kegiatan untuk periode ini.</td></tr>
                 <?php else: ?>
                     <?php foreach ($dataKegiatan as $i => $row): $isEdited = (($_GET['edited_type'] ?? '') === 'agenda' && (int)($_GET['edited_id'] ?? 0) === (int)$row['id']); ?>
                     <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>>
@@ -250,6 +251,14 @@ include __DIR__ . '/../includes/header.php';
                         </td>
                         <td<?= empty($row['keterangan']) ? ' class="text-center"' : '' ?>><?= !empty($row['keterangan']) ? nl2br(htmlspecialchars($row['keterangan'])) : '-' ?></td>
                         <td><?= htmlspecialchars($row['creator_nama']) ?></td>
+                        <td class="text-center">
+                            <a href="<?= BASE_URL ?>/export/print_berita_acara.php?id=<?= (int)$row['id'] ?>"
+                               target="_blank" rel="noopener"
+                               class="btn btn-sm btn-outline-primary text-nowrap"
+                               aria-label="Cetak berita acara kegiatan <?= htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES) ?>">
+                                <i class="bi bi-printer me-1"></i>Cetak Berita Acara
+                            </a>
+                        </td>
                         <td class="text-center">
                             <?php if ($row['status_verifikasi'] === 'disetujui'): ?>
                                 <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Terverifikasi</span>
