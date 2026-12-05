@@ -5,14 +5,15 @@ $user = currentUser();
 $userInitial = strtoupper(substr($user['nama'], 0, 1));
 
 // Pages that belong to the "Laporan" group
-$laporanPages = ['laporan_berita.php', 'monitoring_media.php', 'laporan_bkhit.php', 'laporan_kegiatan.php'];
+$laporanPages = ['laporan_berita.php', 'monitoring_media.php', 'laporan_bkhit.php', 'laporan_kegiatan.php', 'laporan_rekapitulasi.php'];
 $laporanActive = in_array($currentPage, $laporanPages);
 
 $laporanItems = [
-    ['href' => BASE_URL . '/pages/laporan_berita.php',   'icon' => 'bi-newspaper',         'label' => 'Laporan Kehumasan',          'page' => 'laporan_berita.php'],
-    ['href' => BASE_URL . '/pages/monitoring_media.php', 'icon' => 'bi-broadcast-pin',     'label' => 'Monitoring & Analisis Media','page' => 'monitoring_media.php'],
-    ['href' => BASE_URL . '/pages/laporan_bkhit.php',    'icon' => 'bi-file-earmark-text', 'label' => 'Laporan Publikasi BKHIT',    'page' => 'laporan_bkhit.php'],
-    ['href' => BASE_URL . '/pages/laporan_kegiatan.php', 'icon' => 'bi-journal-check',     'label' => 'Laporan Kegiatan',           'page' => 'laporan_kegiatan.php'],
+    ['href' => BASE_URL . '/pages/laporan_berita.php',       'icon' => 'bi-newspaper',         'label' => 'Laporan Kehumasan',          'page' => 'laporan_berita.php'],
+    ['href' => BASE_URL . '/pages/monitoring_media.php',     'icon' => 'bi-broadcast-pin',     'label' => 'Monitoring & Analisis Media','page' => 'monitoring_media.php'],
+    ['href' => BASE_URL . '/pages/laporan_bkhit.php',        'icon' => 'bi-file-earmark-text', 'label' => 'Laporan Publikasi BKHIT',    'page' => 'laporan_bkhit.php'],
+    ['href' => BASE_URL . '/pages/laporan_kegiatan.php',     'icon' => 'bi-journal-check',     'label' => 'Laporan Kegiatan',           'page' => 'laporan_kegiatan.php'],
+    ['href' => BASE_URL . '/pages/laporan_rekapitulasi.php', 'icon' => 'bi-bar-chart-line',    'label' => 'Laporan Rekapitulasi',       'page' => 'laporan_rekapitulasi.php'],
 ];
 
 $settingPages = ['data_petugas.php', 'users.php', 'categories.php', 'wilker.php', 'media_sosial.php', 'kontak_media.php', 'jenis_kegiatan.php', 'activity_log.php'];
