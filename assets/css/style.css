@@ -1356,11 +1356,6 @@ a:hover { text-decoration: none; }
     transition: max-height 0.28s cubic-bezier(.4,0,.2,1);
 }
 
-.sidebar-group-settings {
-    display: flex;
-    flex-direction: column-reverse;
-}
-
 .sidebar-group.open .sidebar-group-body {
     max-height: 300px;
 }

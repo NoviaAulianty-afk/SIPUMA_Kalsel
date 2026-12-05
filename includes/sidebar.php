@@ -74,6 +74,32 @@ $adminItems = [
             <span>Dashboard Umum</span>
         </a>
 
+        <div class="sidebar-label">Publikasi &amp; Laporan</div>
+        <a href="<?= BASE_URL ?>/pages/input_data.php"
+           class="sidebar-link <?= $currentPage === 'input_data.php' ? 'active' : '' ?>">
+            <i class="bi bi-plus-circle"></i>
+            <span>Input Data Publikasi</span>
+        </a>
+        <div class="sidebar-group <?= $settingActive ? 'open' : '' ?>">
+            <button type="button" class="sidebar-link sidebar-group-toggle w-100 <?= $settingActive ? 'active' : '' ?>"
+                    aria-expanded="<?= $settingActive ? 'true' : 'false' ?>"
+                    aria-controls="settingGroupBody"
+                    onclick="const group = this.closest('.sidebar-group'); group.classList.toggle('open'); this.setAttribute('aria-expanded', group.classList.contains('open'));">
+                <i class="bi bi-gear"></i>
+                <span>Setting</span>
+                <i class="bi bi-chevron-down sidebar-chevron ms-auto"></i>
+            </button>
+            <div class="sidebar-group-body" id="settingGroupBody">
+                <?php foreach ($settingItems as $item): ?>
+                <a href="<?= $item['href'] ?>"
+                   class="sidebar-link sidebar-child <?= $currentPage === $item['page'] ? 'active' : '' ?>">
+                    <i class="bi <?= $item['icon'] ?>"></i>
+                    <span><?= $item['label'] ?></span>
+                </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
         <div class="sidebar-label">Administrasi</div>
         <?php foreach ($adminItems as $item): ?>
         <a href="<?= $item['href'] ?>"
@@ -85,13 +111,6 @@ $adminItems = [
             <?php endif; ?>
         </a>
         <?php endforeach; ?>
-
-        <div class="sidebar-label">Publikasi &amp; Laporan</div>
-        <a href="<?= BASE_URL ?>/pages/input_data.php"
-           class="sidebar-link <?= $currentPage === 'input_data.php' ? 'active' : '' ?>">
-            <i class="bi bi-plus-circle"></i>
-            <span>Input Data Publikasi</span>
-        </a>
         <?php else: ?>
         <?php foreach ($navItems as $item): ?>
         <a href="<?= $item['href'] ?>"
@@ -124,27 +143,6 @@ $adminItems = [
 
     <!-- ── Footer: User Info ── -->
     <div class="sidebar-footer">
-        <?php if ($user['role'] === 'admin'): ?>
-        <div class="sidebar-group sidebar-group-settings <?= $settingActive ? 'open' : '' ?>">
-            <button type="button" class="sidebar-link sidebar-group-toggle w-100 <?= $settingActive ? 'active' : '' ?>"
-                    aria-expanded="<?= $settingActive ? 'true' : 'false' ?>"
-                    aria-controls="settingGroupBody"
-                    onclick="const group = this.closest('.sidebar-group'); group.classList.toggle('open'); this.setAttribute('aria-expanded', group.classList.contains('open'));">
-                <i class="bi bi-gear"></i>
-                <span>Setting</span>
-                <i class="bi bi-chevron-down sidebar-chevron ms-auto"></i>
-            </button>
-            <div class="sidebar-group-body" id="settingGroupBody">
-                <?php foreach ($settingItems as $item): ?>
-                <a href="<?= $item['href'] ?>"
-                   class="sidebar-link sidebar-child <?= $currentPage === $item['page'] ? 'active' : '' ?>">
-                    <i class="bi <?= $item['icon'] ?>"></i>
-                    <span><?= $item['label'] ?></span>
-                </a>
-                <?php endforeach; ?>
-            </div>
-        </div>
-        <?php endif; ?>
         <div class="sidebar-user-card">
             <div class="sidebar-avatar"><?= $userInitial ?></div>
             <div class="overflow-hidden">
