@@ -85,80 +85,80 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
         width: 210mm;
         min-height: 297mm;
         margin: 16px auto;
-        padding: 16mm 20mm;
+        padding: 12mm 18mm;
         background: #fff;
         box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
     }
     .letterhead {
         display: flex;
         align-items: center;
-        gap: 12mm;
-        padding-bottom: 5mm;
+        gap: 10mm;
+        padding-bottom: 3.5mm;
         border-bottom: 3px double #111;
         text-align: center;
     }
     .letterhead img {
-        width: 25mm;
-        height: 25mm;
+        width: 22mm;
+        height: 22mm;
         object-fit: contain;
-        flex: 0 0 25mm;
+        flex: 0 0 22mm;
     }
-    .letterhead-text { flex: 1; line-height: 1.35; }
+    .letterhead-text { flex: 1; line-height: 1.3; }
     .agency { font-size: 12pt; font-weight: 700; }
     .branch { font-size: 12pt; font-weight: 700; text-transform: uppercase; }
-    .address { margin-top: 2mm; font-size: 8.5pt; line-height: 1.35; }
+    .address { margin-top: 1.5mm; font-size: 8.5pt; line-height: 1.3; }
     h1 {
-        margin: 9mm 0 7mm;
-        font-size: 14pt;
+        margin: 6mm 0 4.5mm;
+        font-size: 13.5pt;
         text-align: center;
         text-decoration: underline;
         text-transform: uppercase;
     }
-    .intro { margin: 0 0 5mm; text-align: justify; line-height: 1.6; }
-    .details { width: 100%; border-collapse: collapse; line-height: 1.5; }
-    .details td { padding: 2mm 1mm; vertical-align: top; }
-    .details td:first-child { width: 39mm; }
+    .intro { margin: 0 0 3.5mm; text-align: justify; line-height: 1.45; }
+    .details { width: 100%; border-collapse: collapse; line-height: 1.4; }
+    .details td { padding: 1.4mm 1mm; vertical-align: top; }
+    .details td:first-child { width: 38mm; }
     .details td:nth-child(2) { width: 5mm; }
-    .section { margin-top: 7mm; }
-    .section-title { margin-bottom: 2mm; font-weight: 700; }
+    .section { margin-top: 4.5mm; }
+    .section-title { margin-bottom: 1.5mm; font-weight: 700; }
     .writing-lines-input {
         width: 100%;
-        min-height: 24mm;
+        min-height: 21mm;
         border: 0;
         outline: none;
         resize: vertical;
         font-family: inherit;
-        font-size: 11pt;
-        line-height: 8mm;
+        font-size: 10.5pt;
+        line-height: 7mm;
         color: #111;
         padding: 0 2px;
         background-color: transparent;
         background-image: repeating-linear-gradient(
             to bottom,
             transparent 0,
-            transparent calc(8mm - 1px),
-            #777 calc(8mm - 1px),
-            #777 8mm
+            transparent calc(7mm - 1px),
+            #777 calc(7mm - 1px),
+            #777 7mm
         );
-        background-size: 100% 8mm;
+        background-size: 100% 7mm;
     }
     .writing-lines-input:focus {
         background-color: rgba(59, 130, 246, 0.04);
     }
     .signature {
         width: 72mm;
-        margin: 10mm 0 0 auto;
+        margin: 7mm 0 0 auto;
         text-align: center;
-        line-height: 1.5;
+        line-height: 1.45;
     }
-    .signature-space { height: 22mm; }
+    .signature-space { height: 16mm; }
     .signature-line { border-bottom: 1px solid #111; margin-bottom: 1.5mm; }
     .sig-input {
         border: 0;
-        border-bottom: 1px dashed #94a3b8;
+        border-bottom: 1px solid #777;
         background: transparent;
         font-family: inherit;
-        font-size: 11pt;
+        font-size: 10.5pt;
         color: #111;
         text-align: center;
         outline: none;
@@ -168,8 +168,8 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
         background: rgba(59, 130, 246, 0.05);
         border-bottom-color: #2563eb;
     }
-    .sig-date { width: 40mm; }
-    .sig-name { width: 100%; font-weight: 600; }
+    .sig-date { width: 32mm; }
+    .sig-name { width: 100%; font-weight: 600; border-bottom: 0; }
     .toolbar-hint {
         font-size: 9pt;
         color: #cbd5e1;
@@ -183,11 +183,11 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
             width: 210mm;
             min-height: 0;
             margin: 0;
-            padding: 16mm 20mm;
+            padding: 12mm 18mm;
             box-shadow: none;
         }
         .writing-lines-input { resize: none; overflow: hidden; }
-        .sig-input { border-bottom-color: transparent; }
+        .sig-name { border-bottom: 0; }
         .sig-input::placeholder { color: transparent; }
         .writing-lines-input::placeholder { color: transparent; }
         .signature, .letterhead, .details, .section { break-inside: avoid; page-break-inside: avoid; }
