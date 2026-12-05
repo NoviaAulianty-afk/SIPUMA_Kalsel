@@ -148,12 +148,12 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
         background-color: rgba(59, 130, 246, 0.04);
     }
     .signature {
-        width: 72mm;
-        margin: 7mm 0 0 auto;
+        width: 82mm;
+        margin: 12mm 0 0 auto;
         text-align: center;
-        line-height: 1.45;
+        line-height: 1.5;
     }
-    .signature-space { height: 16mm; }
+    .signature-space { height: 18mm; }
     .signature-line { border-bottom: 1px solid #111; margin-bottom: 1.5mm; }
     .sig-input {
         border: 0;
@@ -170,7 +170,7 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
         background: rgba(59, 130, 246, 0.05);
         border-bottom-color: #2563eb;
     }
-    .sig-date { width: 32mm; }
+    .sig-date { width: 44mm; }
     .sig-name { width: 100%; font-weight: 600; border-bottom: 0; }
     .toolbar-hint {
         font-size: 9pt;
