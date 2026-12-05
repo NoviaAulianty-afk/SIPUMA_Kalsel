@@ -156,12 +156,12 @@ $printer = currentUser()['nama'] ?? '';
     }
     .signature-wrap {
         width: 86mm;
-        margin: 38px 0 0 auto;
+        margin: 18mm 0 0 auto;
         text-align: center;
         font-size: 10pt;
         line-height: 1.5;
     }
-    .sig-space { height: 30mm; }
+    .sig-space { height: 34mm; }
     .sig-line { border-bottom: 1px solid #111; margin-bottom: 3px; }
     .sig-input {
         border: 0;
