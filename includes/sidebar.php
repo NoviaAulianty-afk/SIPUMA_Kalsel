@@ -15,15 +15,16 @@ $laporanItems = [
     ['href' => BASE_URL . '/pages/laporan_kegiatan.php', 'icon' => 'bi-journal-check',     'label' => 'Laporan Kegiatan',           'page' => 'laporan_kegiatan.php'],
 ];
 
-$settingPages = ['categories.php', 'wilker.php', 'media_sosial.php', 'data_petugas.php', 'kontak_media.php', 'users.php', 'activity_log.php'];
+$settingPages = ['data_petugas.php', 'users.php', 'categories.php', 'wilker.php', 'media_sosial.php', 'kontak_media.php', 'jenis_kegiatan.php', 'activity_log.php'];
 $settingActive = in_array($currentPage, $settingPages);
 $settingItems = [
+    ['href' => BASE_URL . '/pages/data_petugas.php', 'icon' => 'bi-person-lines-fill', 'label' => 'Data Petugas',      'page' => 'data_petugas.php'],
+    ['href' => BASE_URL . '/admin/users.php',        'icon' => 'bi-people',            'label' => 'Kelola Pengguna',   'page' => 'users.php'],
     ['href' => BASE_URL . '/admin/categories.php',   'icon' => 'bi-tags',              'label' => 'Kategori Berita',   'page' => 'categories.php'],
     ['href' => BASE_URL . '/admin/wilker.php',       'icon' => 'bi-geo-alt',           'label' => 'Wilayah Kerja',     'page' => 'wilker.php'],
     ['href' => BASE_URL . '/admin/media_sosial.php', 'icon' => 'bi-share',             'label' => 'Akun Media Sosial', 'page' => 'media_sosial.php'],
-    ['href' => BASE_URL . '/pages/data_petugas.php', 'icon' => 'bi-person-lines-fill', 'label' => 'Data Petugas',      'page' => 'data_petugas.php'],
     ['href' => BASE_URL . '/admin/kontak_media.php', 'icon' => 'bi-person-rolodex',    'label' => 'Kontak Media',      'page' => 'kontak_media.php'],
-    ['href' => BASE_URL . '/admin/users.php',        'icon' => 'bi-people',            'label' => 'Kelola Pengguna',   'page' => 'users.php'],
+    ['href' => BASE_URL . '/admin/jenis_kegiatan.php', 'icon' => 'bi-calendar2-check', 'label' => 'Jenis Kegiatan',   'page' => 'jenis_kegiatan.php'],
     ['href' => BASE_URL . '/admin/activity_log.php', 'icon' => 'bi-clock-history',     'label' => 'Riwayat Aktivitas', 'page' => 'activity_log.php'],
 ];
 

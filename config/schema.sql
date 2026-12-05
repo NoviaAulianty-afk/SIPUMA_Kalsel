@@ -63,6 +63,19 @@ CREATE TABLE IF NOT EXISTS `media_sosial_accounts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
+-- JENIS KEGIATAN
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `jenis_kegiatan` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `nama` VARCHAR(100) NOT NULL UNIQUE,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO `jenis_kegiatan` (`nama`) VALUES ('Kegiatan Eksternal'),('Kegiatan Internal');
+
+-- ============================================================
 -- REKAP PEMBERITAAN (Berita)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `rekap_pemberitaan` (
