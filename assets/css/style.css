@@ -1357,7 +1357,7 @@ a:hover { text-decoration: none; }
 }
 
 .sidebar-group.open .sidebar-group-body {
-    max-height: 300px;
+    max-height: 500px;
 }
 
 /* Child links: indented, slightly smaller */
