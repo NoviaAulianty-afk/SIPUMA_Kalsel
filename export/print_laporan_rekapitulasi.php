@@ -82,60 +82,60 @@ $printer = currentUser()['nama'] ?? '';
     .kop {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         border-bottom: 3px double #111;
-        padding-bottom: 8px;
-        margin-bottom: 14px;
+        padding-bottom: 6px;
+        margin-bottom: 8px;
     }
     .kop-logo {
-        width: 68px;
-        height: 68px;
+        width: 58px;
+        height: 58px;
         object-fit: contain;
         flex-shrink: 0;
     }
     .kop-text {
         flex: 1;
         text-align: center;
-        line-height: 1.3;
+        line-height: 1.25;
     }
-    .kop-ministry { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; }
-    .kop-unit { font-size: 11pt; font-weight: 700; text-transform: uppercase; }
-    .kop-addr { font-size: 8.5pt; margin-top: 2px; }
+    .kop-ministry { font-size: 11pt; font-weight: 700; text-transform: uppercase; }
+    .kop-unit { font-size: 10.5pt; font-weight: 700; text-transform: uppercase; }
+    .kop-addr { font-size: 8pt; margin-top: 1px; }
     .doc-title {
         text-align: center;
-        margin-bottom: 14px;
+        margin-bottom: 8px;
     }
     .doc-title h1 {
-        font-size: 12.5pt;
+        font-size: 11.5pt;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         color: #1e3a5f;
     }
     .doc-title .doc-sub {
-        font-size: 10pt;
-        margin-top: 3px;
+        font-size: 9.5pt;
+        margin-top: 2px;
         color: #2563eb;
         font-weight: 600;
     }
     .sec-heading {
-        font-size: 10.5pt;
+        font-size: 9.5pt;
         font-weight: 700;
-        margin: 14px 0 6px;
+        margin: 8px 0 4px;
         color: #1e3a5f;
         border-left: 4px solid #2563eb;
-        padding-left: 8px;
+        padding-left: 7px;
     }
     table.rep-table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 10px;
-        font-size: 9pt;
+        margin-bottom: 6px;
+        font-size: 8.5pt;
     }
     table.rep-table th,
     table.rep-table td {
         border: 1px solid #222;
-        padding: 5px 6px;
+        padding: 3px 5px;
         vertical-align: middle;
     }
     table.rep-table th {
@@ -156,12 +156,15 @@ $printer = currentUser()['nama'] ?? '';
     }
     .signature-wrap {
         width: 86mm;
-        margin: 18mm 0 0 auto;
+        margin: 0 0 0 auto;
+        padding-top: 8mm;
         text-align: center;
-        font-size: 10pt;
-        line-height: 1.5;
+        font-size: 9.5pt;
+        line-height: 1.4;
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
-    .sig-space { height: 34mm; }
+    .sig-space { height: 22mm; }
     .sig-line { border-bottom: 1px solid #111; margin-bottom: 3px; }
     .sig-input {
         border: 0;
@@ -182,7 +185,7 @@ $printer = currentUser()['nama'] ?? '';
     .sig-role { width: 100%; }
     .sig-name { width: 100%; font-weight: 700; border-bottom: 0; }
     @media print {
-        @page { size: A4 portrait; margin: 10mm; }
+        @page { size: A4 portrait; margin: 8mm 10mm; }
         body { background: #fff; padding: 0; }
         .print-toolbar { display: none !important; }
         .sheet {
