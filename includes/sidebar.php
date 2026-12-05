@@ -128,7 +128,7 @@ $adminItems = [
         <?php endif; ?>
 
         <!-- ── Laporan (accordion) ── -->
-        <div class="sidebar-label">Pelaporan</div>
+        <div class="sidebar-label">Laporan &amp; Publikasi</div>
         <div class="sidebar-group <?= $laporanActive ? 'open' : '' ?>">
             <button type="button" class="sidebar-link sidebar-group-toggle w-100"
                     onclick="this.closest('.sidebar-group').classList.toggle('open')">
