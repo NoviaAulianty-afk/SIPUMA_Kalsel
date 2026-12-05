@@ -60,7 +60,7 @@ switch ($action) {
             );
             $stmt->execute([$platform, $jumlah, $link, $id]);
         }
-        logActivity('edit', 'insight_akun_media_sosial', $id);
+        logActivity('edit', 'insight_akun_media_sosial', $id, "Platform: $platform; tanggal: " . ($tanggal ?: 'tidak diubah') . "; jumlah: $jumlah; data insight diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);
         if ($retM && $retY) {
@@ -75,8 +75,17 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'insight_akun_media_sosial', $id);
+        $targetStmt = $pdo->prepare("SELECT platform, tanggal_kegiatan, jumlah FROM insight_akun_media_sosial WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $target = $targetStmt->fetch();
+        if (!$target) jsonResponse(['error' => 'Data insight tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM insight_akun_media_sosial WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'insight_akun_media_sosial', $id);
+        logActivity(
+            'hapus',
+            'insight_akun_media_sosial',
+            $id,
+            "Data insight dihapus: {$target['platform']}, {$target['tanggal_kegiatan']}, jumlah {$target['jumlah']}."
+        );
         jsonResponse(['success' => true, 'message' => 'Data insight akun media sosial berhasil dihapus.']);
 
     default:

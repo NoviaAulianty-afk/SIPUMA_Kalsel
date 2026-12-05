@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $_SESSION['user_nama']     = $nama;
                     $_SESSION['user_username'] = $username;
-                    logActivity('edit', 'users', $sessionUser['id'], 'Perbarui profil sendiri');
+                    logActivity('edit', 'users', $sessionUser['id'], 'Perbarui profil sendiri: nama, username, jabatan, instansi, email, telepon, alamat' . ($hasNewPhoto ? ', foto profil' : ''));
                     $successProf = 'Informasi profil berhasil diperbarui.';
                 }
             }

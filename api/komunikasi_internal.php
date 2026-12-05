@@ -47,7 +47,7 @@ switch ($action) {
         } else {
             $pdo->prepare("UPDATE komunikasi_internal SET judul_kegiatan=?, jumlah=?, link_hasil_kegiatan=? WHERE id=?")->execute([$judul, $jumlah, $link, $id]);
         }
-        logActivity('edit', 'komunikasi_internal', $id);
+        logActivity('edit', 'komunikasi_internal', $id, "Judul: $judul; tanggal: " . ($tanggal ?: 'tidak diubah') . "; jumlah: $jumlah; data diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);
         if ($retM && $retY) {
@@ -62,8 +62,17 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'komunikasi_internal', $id);
+        $targetStmt = $pdo->prepare("SELECT tanggal_kegiatan, judul_kegiatan, jumlah FROM komunikasi_internal WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $target = $targetStmt->fetch();
+        if (!$target) jsonResponse(['error' => 'Data komunikasi internal tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM komunikasi_internal WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'komunikasi_internal', $id);
+        logActivity(
+            'hapus',
+            'komunikasi_internal',
+            $id,
+            "Data komunikasi internal dihapus: {$target['judul_kegiatan']}, tanggal {$target['tanggal_kegiatan']}, jumlah {$target['jumlah']}."
+        );
         jsonResponse(['success' => true, 'message' => 'Data berhasil dihapus.']);
 
     default:

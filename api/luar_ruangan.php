@@ -34,7 +34,7 @@ switch ($action) {
         $tahun  = (int)($_POST['tahun'] ?? date('Y'));
         if (!$id || !in_array($jenis, $validJenis) || !$tema) { header('Location: ' . BASE_URL . '/pages/input_data.php?tab=luar_ruangan&error=' . urlencode('Input tidak lengkap.')); exit; }
         $pdo->prepare("UPDATE luar_ruangan SET jenis=?, tema=?, jumlah=?, bulan=?, tahun=? WHERE id=?")->execute([$jenis, $tema, $jumlah, $bulan, $tahun, $id]);
-        logActivity('edit', 'luar_ruangan', $id);
+        logActivity('edit', 'luar_ruangan', $id, "Jenis: $jenis; tema: $tema; jumlah: $jumlah; periode: $bulan/$tahun; data diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);
         $retQ = ($retM && $retY) ? "?month=$retM&year=$retY&edited_type=luar_ruangan&edited_id=$id&success=" : "?edited_type=luar_ruangan&edited_id=$id&success=";
@@ -44,8 +44,17 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'luar_ruangan', $id);
+        $targetStmt = $pdo->prepare("SELECT jenis, tema, jumlah, bulan, tahun FROM luar_ruangan WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $target = $targetStmt->fetch();
+        if (!$target) jsonResponse(['error' => 'Data publikasi luar ruangan tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM luar_ruangan WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'luar_ruangan', $id);
+        logActivity(
+            'hapus',
+            'luar_ruangan',
+            $id,
+            "Data luar ruangan dihapus: {$target['jenis']}, tema {$target['tema']}, jumlah {$target['jumlah']}, periode {$target['bulan']}/{$target['tahun']}."
+        );
         jsonResponse(['success' => true, 'message' => 'Data berhasil dihapus.']);
 
     default:

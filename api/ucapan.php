@@ -52,7 +52,7 @@ switch ($action) {
         }
         if (!$gambar) $gambar = $_POST['existing_bukti_gambar'] ?? null;
         $pdo->prepare("UPDATE ucapan SET judul_konten=?, waktu_unggah=?, link_ig=?, link_fb=?, link_tiktok=?, bukti_gambar=COALESCE(?, bukti_gambar) WHERE id=?")->execute([$judul, $waktu, $ig, $fb, $tiktok, $gambar, $id]);
-        logActivity('edit', 'ucapan', $id);
+        logActivity('edit', 'ucapan', $id, "Judul konten: $judul; waktu: $waktu; data ucapan diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);
         if ($retM && $retY) {
@@ -67,8 +67,12 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'ucapan', $id);
+        $targetStmt = $pdo->prepare("SELECT judul_konten, waktu_unggah FROM ucapan WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $target = $targetStmt->fetch();
+        if (!$target) jsonResponse(['error' => 'Data ucapan tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM ucapan WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'ucapan', $id);
+        logActivity('hapus', 'ucapan', $id, "Ucapan dihapus: {$target['judul_konten']}; waktu {$target['waktu_unggah']}.");
         jsonResponse(['success' => true, 'message' => 'Ucapan berhasil dihapus.']);
 
     default:

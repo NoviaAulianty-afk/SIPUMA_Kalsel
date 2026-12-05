@@ -24,7 +24,7 @@ switch ($action) {
             jsonResponse(['error' => 'Input tidak lengkap.'], 400);
         }
         $pdo->prepare("UPDATE categories SET nama=?, is_active=? WHERE id=?")->execute([$nama, $active, $id]);
-        logActivity('edit', 'categories', $id);
+        logActivity('edit', 'categories', $id, "Kategori: $nama; status " . ($active ? 'aktif' : 'nonaktif') . '.');
         if (empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
             header('Location: ' . BASE_URL . '/admin/categories.php?success=' . urlencode('Kategori diperbarui.')); exit;
         }
@@ -51,8 +51,12 @@ switch ($action) {
         $used = $pdo->prepare("SELECT COUNT(*) FROM rekap_pemberitaan WHERE category_id=?");
         $used->execute([$id]);
         if ($used->fetchColumn() > 0) jsonResponse(['error' => 'Kategori sedang digunakan oleh data berita.'], 409);
+        $categoryStmt = $pdo->prepare("SELECT nama FROM categories WHERE id = ?");
+        $categoryStmt->execute([$id]);
+        $nama = $categoryStmt->fetchColumn();
+        if ($nama === false) jsonResponse(['error' => 'Kategori tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM categories WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'categories', $id);
+        logActivity('hapus', 'categories', $id, "Kategori dihapus: $nama");
         jsonResponse(['success' => true, 'message' => 'Kategori berhasil dihapus.']);
     default:
         jsonResponse(['error' => 'Action tidak dikenal.'], 400);

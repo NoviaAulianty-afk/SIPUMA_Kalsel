@@ -123,8 +123,12 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'rekap_pemberitaan', $id);
+        $targetStmt = $pdo->prepare("SELECT judul_berita FROM rekap_pemberitaan WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $judul = $targetStmt->fetchColumn();
+        if ($judul === false) jsonResponse(['error' => 'Berita tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM rekap_pemberitaan WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'rekap_pemberitaan', $id);
+        logActivity('hapus', 'rekap_pemberitaan', $id, "Berita dihapus: $judul");
         jsonResponse(['success' => true, 'message' => 'Berita berhasil dihapus.']);
         break;
 

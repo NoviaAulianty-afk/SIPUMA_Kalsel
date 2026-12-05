@@ -153,6 +153,30 @@ function isPimpinan(): bool {
     return ($_SESSION['user_role'] ?? '') === 'pimpinan';
 }
 
+function ensureActivityLogRoleColumn(PDO $pdo): void {
+    static $checked = false;
+    if ($checked) return;
+
+    $columnExists = $pdo->prepare(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME = 'activity_log'
+           AND COLUMN_NAME = 'role_snapshot'"
+    );
+    $columnExists->execute();
+    if (!(int)$columnExists->fetchColumn()) {
+        $pdo->exec("ALTER TABLE activity_log ADD COLUMN role_snapshot VARCHAR(20) DEFAULT NULL AFTER username");
+        $pdo->exec(
+            "UPDATE activity_log al
+             INNER JOIN users u ON u.id = al.user_id
+             SET al.role_snapshot = u.role
+             WHERE al.role_snapshot IS NULL"
+        );
+    }
+
+    $checked = true;
+}
+
 function requireNonPimpinan(): void {
     requireLogin();
     if (isPimpinan()) {
@@ -165,10 +189,12 @@ function logActivity(string $action, string $tabel = '', ?int $recordId = null, 
     if (!isLoggedIn()) return;
     try {
         $pdo = getDB();
-        $stmt = $pdo->prepare("INSERT INTO activity_log (user_id, username, action, tabel, record_id, keterangan) VALUES (?,?,?,?,?,?)");
+        ensureActivityLogRoleColumn($pdo);
+        $stmt = $pdo->prepare("INSERT INTO activity_log (user_id, username, role_snapshot, action, tabel, record_id, keterangan) VALUES (?,?,?,?,?,?,?)");
         $stmt->execute([
             $_SESSION['user_id'],
             $_SESSION['user_username'],
+            $_SESSION['user_role'] ?? 'user',
             $action,
             $tabel ?: null,
             $recordId ?: null,

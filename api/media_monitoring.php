@@ -61,7 +61,7 @@ switch ($action) {
         $bGambar = uploadImage('bukti_gambar', 'monitoring') ?: ($_POST['existing_gambar'] ?? null);
         $bType   = $bGambar && !$bLink ? 'gambar' : 'link';
         $pdo->prepare("UPDATE media_monitoring SET judul_berita=?, waktu_unggah=?, jenis_media=?, jenis_publikasi=?, bukti_type=?, bukti_link=?, bukti_gambar=? WHERE id=?")->execute([$judul, $waktu, $jMed, $jPub, $bType, $bLink, $bGambar, $id]);
-        logActivity('edit', 'media_monitoring', $id);
+        logActivity('edit', 'media_monitoring', $id, "Judul: $judul; media: $jMed; publikasi: $jPub; waktu: $waktu; data monitoring diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);
         $retQ = ($retM && $retY) ? "?month=$retM&year=$retY&edited_type=monitoring&edited_id=$id&success=" : "?edited_type=monitoring&edited_id=$id&success=";
@@ -71,8 +71,17 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'media_monitoring', $id);
+        $targetStmt = $pdo->prepare("SELECT judul_berita, jenis_media, jenis_publikasi, waktu_unggah FROM media_monitoring WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $target = $targetStmt->fetch();
+        if (!$target) jsonResponse(['error' => 'Data monitoring media tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM media_monitoring WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'media_monitoring', $id);
+        logActivity(
+            'hapus',
+            'media_monitoring',
+            $id,
+            "Data monitoring dihapus: {$target['judul_berita']}; media {$target['jenis_media']}; publikasi {$target['jenis_publikasi']}; waktu {$target['waktu_unggah']}."
+        );
         jsonResponse(['success' => true, 'message' => 'Data berhasil dihapus.']);
 
     default:

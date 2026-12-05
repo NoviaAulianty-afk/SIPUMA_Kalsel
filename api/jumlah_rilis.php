@@ -28,7 +28,7 @@ switch ($action) {
         $tgl    = $_POST['tanggal_rilis'] ?? '';
         if (!$id || !$nomor || !$judul || !$tgl) { header('Location: ' . BASE_URL . '/pages/input_data.php?tab=rilis&error=' . urlencode('Input tidak lengkap.')); exit; }
         $pdo->prepare("UPDATE jumlah_rilis SET nomor_rilis=?, judul=?, tanggal_rilis=? WHERE id=?")->execute([$nomor, $judul, $tgl, $id]);
-        logActivity('edit', 'jumlah_rilis', $id);
+        logActivity('edit', 'jumlah_rilis', $id, "Rilis nomor $nomor, judul: $judul; data diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);
         $retQ = ($retM && $retY) ? "?month=$retM&year=$retY&edited_type=rilis&edited_id=$id&success=" : "?edited_type=rilis&edited_id=$id&success=";
@@ -38,8 +38,12 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'jumlah_rilis', $id);
+        $targetStmt = $pdo->prepare("SELECT nomor_rilis, judul FROM jumlah_rilis WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $target = $targetStmt->fetch();
+        if (!$target) jsonResponse(['error' => 'Data rilis tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM jumlah_rilis WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'jumlah_rilis', $id);
+        logActivity('hapus', 'jumlah_rilis', $id, "Rilis dihapus: nomor {$target['nomor_rilis']}, judul: {$target['judul']}");
         jsonResponse(['success' => true, 'message' => 'Data berhasil dihapus.']);
 
     default:

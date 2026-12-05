@@ -192,7 +192,7 @@ switch ($action) {
              WHERE id = ?"
         );
         $stmt->execute([$nama, $tanggal, $tglSelesai, $waktu, $lokasi, $kategoriKegiatanId, $jenis, $peserta, $dokumentasi, $keterangan, $id]);
-        logActivity('edit', 'agenda_kegiatan', $id, "Agenda: $nama");
+        logActivity('edit', 'agenda_kegiatan', $id, "Agenda diperbarui: $nama; jenis kegiatan: $jenis; tanggal: $tanggal; lokasi: $lokasi");
 
         $returnParams = [];
         if (($_POST['return_periode_mode'] ?? '') === 'on') {
@@ -330,7 +330,7 @@ switch ($action) {
             }
         }
 
-        logActivity('edit', 'agenda_kegiatan', $id, "Agenda: $nama");
+        logActivity('edit', 'agenda_kegiatan', $id, "Agenda diperbarui: $nama; jenis kegiatan: $jenis; tanggal: $tanggal; lokasi: $lokasi");
         header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?success=' . urlencode('Agenda kegiatan berhasil diperbarui.'));
         exit;
 
@@ -352,7 +352,7 @@ switch ($action) {
              WHERE id = ?"
         );
         $stmt->execute([$status, $catatan, currentUser()['id'], $id]);
-        logActivity('edit', 'agenda_kegiatan', $id, "Verifikasi: $status");
+        logActivity('edit', 'agenda_kegiatan', $id, 'Verifikasi kegiatan: ' . $status . '; catatan: ' . ($catatan ?: 'tidak ada'));
 
         $msg = $status === 'disetujui'
             ? 'Kegiatan berhasil diverifikasi (Terverifikasi / Ada).'
@@ -367,7 +367,7 @@ switch ($action) {
             assertAdminCanModifyRecord($pdo, 'agenda_kegiatan', $id);
         }
 
-        $stmt = $pdo->prepare("SELECT created_by, status_verifikasi, deleted_by_admin FROM agenda_kegiatan WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT nama_kegiatan, created_by, status_verifikasi, deleted_by_admin FROM agenda_kegiatan WHERE id = ?");
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         if (!$row) jsonResponse(['error' => 'Data tidak ditemukan.'], 404);
@@ -382,22 +382,22 @@ switch ($action) {
             if ($source === 'verifikasi') {
                 if ($row['status_verifikasi'] === 'menunggu') {
                     $pdo->prepare("UPDATE agenda_kegiatan SET hidden_from_verifikasi = 1, hidden_from_laporan = 1, deleted_by_admin = 1, deleted_at = NOW() WHERE id = ?")->execute([$id]);
-                    logActivity('hapus', 'agenda_kegiatan', $id, 'Dihapus admin sebelum verifikasi');
+                    logActivity('hapus', 'agenda_kegiatan', $id, "Agenda dihapus admin sebelum verifikasi: {$row['nama_kegiatan']}");
                     jsonResponse(['success' => true, 'message' => 'Agenda kegiatan dihapus dari daftar verifikasi dan laporan.']);
                 } else {
                     $pdo->prepare("UPDATE agenda_kegiatan SET hidden_from_verifikasi = 1 WHERE id = ?")->execute([$id]);
-                    logActivity('hapus', 'agenda_kegiatan', $id, 'Dihapus dari daftar verifikasi (tetap di laporan)');
+                    logActivity('hapus', 'agenda_kegiatan', $id, "Agenda dihapus dari daftar verifikasi (tetap di laporan): {$row['nama_kegiatan']}");
                     jsonResponse(['success' => true, 'message' => 'Agenda kegiatan dihapus dari daftar verifikasi (tetap ada di laporan).']);
                 }
             } else {
                 $pdo->prepare("UPDATE agenda_kegiatan SET hidden_from_verifikasi = 1, hidden_from_laporan = 1, deleted_by_admin = 1, deleted_at = NOW() WHERE id = ?")->execute([$id]);
-                logActivity('hapus', 'agenda_kegiatan', $id, 'Dihapus admin dari laporan');
+                logActivity('hapus', 'agenda_kegiatan', $id, "Agenda dihapus admin dari laporan: {$row['nama_kegiatan']}");
                 jsonResponse(['success' => true, 'message' => 'Agenda kegiatan berhasil dihapus dari laporan.']);
             }
         }
 
         $pdo->prepare("DELETE FROM agenda_kegiatan WHERE id = ?")->execute([$id]);
-        logActivity('hapus', 'agenda_kegiatan', $id);
+        logActivity('hapus', 'agenda_kegiatan', $id, "Agenda dihapus oleh pemilik: {$row['nama_kegiatan']}");
         jsonResponse(['success' => true, 'message' => 'Agenda kegiatan berhasil dihapus.']);
 
     default:

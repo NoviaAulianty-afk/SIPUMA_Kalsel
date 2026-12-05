@@ -34,7 +34,7 @@ switch ($action) {
         $bLink   = $bType === 'link' ? (trim($_POST['bukti_link'] ?? '') ?: null) : null;
         $bGambar = $bType === 'gambar' ? (uploadImage('bukti_gambar', 'analisis') ?: ($_POST['existing_gambar'] ?? null)) : null;
         $pdo->prepare("UPDATE analisis_isu SET topik=?, waktu_unggah=?, bukti_type=?, bukti_link=?, bukti_gambar=?, keterangan=? WHERE id=?")->execute([$topik, $waktu, $bType, $bLink, $bGambar, $ket, $id]);
-        logActivity('edit', 'analisis_isu', $id);
+        logActivity('edit', 'analisis_isu', $id, "Topik: $topik; data analisis diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);
         $retQ = ($retM && $retY) ? "?month=$retM&year=$retY&edited_type=analisis&edited_id=$id&success=" : "?edited_type=analisis&edited_id=$id&success=";
@@ -44,8 +44,12 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'analisis_isu', $id);
+        $targetStmt = $pdo->prepare("SELECT topik FROM analisis_isu WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $topik = $targetStmt->fetchColumn();
+        if ($topik === false) jsonResponse(['error' => 'Data analisis tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM analisis_isu WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'analisis_isu', $id);
+        logActivity('hapus', 'analisis_isu', $id, "Topik dihapus: $topik");
         jsonResponse(['success' => true, 'message' => 'Data berhasil dihapus.']);
 
     default:

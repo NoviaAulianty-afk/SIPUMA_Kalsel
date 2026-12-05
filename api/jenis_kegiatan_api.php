@@ -39,7 +39,7 @@ switch ($action) {
             redirectJenisKegiatan('?error=' . urlencode('Jenis kegiatan tersebut sudah ada.'));
         }
         $pdo->prepare("INSERT INTO jenis_kegiatan (nama, parent_id) VALUES (?, ?)")->execute([$nama, $kategoriId]);
-        logActivity('tambah', 'jenis_kegiatan', (int)$pdo->lastInsertId(), "Jenis kegiatan: $nama");
+        logActivity('tambah', 'jenis_kegiatan', (int)$pdo->lastInsertId(), "Jenis kegiatan ditambahkan: $nama");
         redirectJenisKegiatan('?success=' . urlencode('Jenis kegiatan berhasil ditambahkan.'));
 
     case 'update':
@@ -65,7 +65,7 @@ switch ($action) {
         }
         $stmt = $pdo->prepare("UPDATE jenis_kegiatan SET nama = ?, parent_id = ?, is_active = ? WHERE id = ?");
         $stmt->execute([$nama, $kategoriId, $active, $id]);
-        logActivity('edit', 'jenis_kegiatan', $id, "Jenis kegiatan: $nama");
+        logActivity('edit', 'jenis_kegiatan', $id, "Jenis kegiatan diperbarui: $nama; status: " . ($active ? 'aktif' : 'nonaktif'));
         redirectJenisKegiatan('?success=' . urlencode('Jenis kegiatan berhasil diperbarui.'));
 
     case 'toggle_status':
@@ -106,7 +106,7 @@ switch ($action) {
             jsonResponse(['error' => 'Kelompok Internal/Eksternal tidak dapat dihapus.'], 400);
         }
         $pdo->prepare("DELETE FROM jenis_kegiatan WHERE id = ?")->execute([$id]);
-        logActivity('hapus', 'jenis_kegiatan', $id, 'Jenis kegiatan: ' . $jenis['nama']);
+        logActivity('hapus', 'jenis_kegiatan', $id, 'Jenis kegiatan dihapus: ' . $jenis['nama']);
         jsonResponse(['success' => true, 'message' => 'Jenis kegiatan berhasil dihapus.']);
 
     default:

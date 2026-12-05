@@ -38,7 +38,7 @@ switch ($action) {
         $foto = uploadImage('hasil_kegiatan_foto', 'kehumasan');
         if (!$foto) $foto = $_POST['existing_foto'] ?? null;
         $pdo->prepare("UPDATE produk_kehumasan SET judul_kegiatan=?, waktu=?, hasil_kegiatan_foto=?, link_ig=?, link_fb=?, link_tiktok=?, link_youtube=? WHERE id=?")->execute([$judul, $waktu, $foto, $ig, $fb, $tiktok, $youtube, $id]);
-        logActivity('edit', 'produk_kehumasan', $id);
+        logActivity('edit', 'produk_kehumasan', $id, "Judul produk kehumasan: $judul; waktu: $waktu; data diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);
         $retQ = ($retM && $retY) ? "?month=$retM&year=$retY&edited_type=kehumasan&edited_id=$id&success=" : "?edited_type=kehumasan&edited_id=$id&success=";
@@ -48,8 +48,12 @@ switch ($action) {
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
         assertAdminCanModifyRecord($pdo, 'produk_kehumasan', $id);
+        $targetStmt = $pdo->prepare("SELECT judul_kegiatan, waktu FROM produk_kehumasan WHERE id = ?");
+        $targetStmt->execute([$id]);
+        $target = $targetStmt->fetch();
+        if (!$target) jsonResponse(['error' => 'Produk kehumasan tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM produk_kehumasan WHERE id=?")->execute([$id]);
-        logActivity('hapus', 'produk_kehumasan', $id);
+        logActivity('hapus', 'produk_kehumasan', $id, "Produk kehumasan dihapus: {$target['judul_kegiatan']}; waktu {$target['waktu']}.");
         jsonResponse(['success' => true, 'message' => 'Data berhasil dihapus.']);
 
     default:

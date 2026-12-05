@@ -12,7 +12,9 @@ switch ($action) {
         $username = trim($_POST['username_akun'] ?? '');
         $url = trim($_POST['url'] ?? '');
         if (!$platform || !$username || !$url) { header('Location: ' . BASE_URL . '/admin/media_sosial.php?error=' . urlencode('Semua field wajib diisi.')); exit; }
-        $pdo->prepare("INSERT INTO media_sosial_accounts (platform, username_akun, url) VALUES (?,?,?)")->execute([$platform, $username, $url]);
+        $stmt = $pdo->prepare("INSERT INTO media_sosial_accounts (platform, username_akun, url) VALUES (?,?,?)");
+        $stmt->execute([$platform, $username, $url]);
+        logActivity('tambah', 'media_sosial_accounts', (int)$pdo->lastInsertId(), "Akun media sosial: $platform - $username");
         header('Location: ' . BASE_URL . '/admin/media_sosial.php?success=' . urlencode('Akun berhasil ditambahkan.')); exit;
     case 'update':
         $id = (int)($_POST['id'] ?? 0); $platform = trim($_POST['platform'] ?? ''); $username = trim($_POST['username_akun'] ?? ''); $url = trim($_POST['url'] ?? ''); $active = isset($_POST['is_active']) ? 1 : 0;
@@ -23,7 +25,7 @@ switch ($action) {
             jsonResponse(['error' => 'ID atau input tidak valid.'], 400);
         }
         $pdo->prepare("UPDATE media_sosial_accounts SET platform=?, username_akun=?, url=?, is_active=? WHERE id=?")->execute([$platform, $username, $url, $active, $id]);
-        logActivity('edit', 'media_sosial_accounts', $id, "$platform - $username");
+        logActivity('edit', 'media_sosial_accounts', $id, "Akun media sosial diperbarui: $platform - $username; status: " . ($active ? 'aktif' : 'nonaktif'));
         if (empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
             header('Location: ' . BASE_URL . '/admin/media_sosial.php?success=' . urlencode('Akun diperbarui.')); exit;
         }
@@ -46,7 +48,12 @@ switch ($action) {
     case 'delete':
         $id = (int)($_GET['id'] ?? 0);
         if (!$id) jsonResponse(['error' => 'ID tidak valid.'], 400);
+        $targetStmt = $pdo->prepare("SELECT platform, username_akun FROM media_sosial_accounts WHERE id=? LIMIT 1");
+        $targetStmt->execute([$id]);
+        $target = $targetStmt->fetch();
+        if (!$target) jsonResponse(['error' => 'Akun tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM media_sosial_accounts WHERE id=?")->execute([$id]);
+        logActivity('hapus', 'media_sosial_accounts', $id, "Akun media sosial dihapus: {$target['platform']} - {$target['username_akun']}");
         jsonResponse(['success' => true, 'message' => 'Akun berhasil dihapus.']);
     default:
         jsonResponse(['error' => 'Action tidak dikenal.'], 400);

@@ -10,7 +10,9 @@ switch ($action) {
     case 'create':
         $nama = trim($_POST['nama'] ?? '');
         if (!$nama) { header('Location: ' . BASE_URL . '/admin/wilker.php?error=' . urlencode('Nama harus diisi.')); exit; }
-        $pdo->prepare("INSERT INTO wilker (nama) VALUES (?)")->execute([$nama]);
+        $stmt = $pdo->prepare("INSERT INTO wilker (nama) VALUES (?)");
+        $stmt->execute([$nama]);
+        logActivity('tambah', 'wilker', (int)$pdo->lastInsertId(), "Wilayah kerja: $nama");
         header('Location: ' . BASE_URL . '/admin/wilker.php?success=' . urlencode('Wilker berhasil ditambahkan.')); exit;
     case 'update':
         $id = (int)($_POST['id'] ?? 0); $nama = trim($_POST['nama'] ?? ''); $active = isset($_POST['is_active']) ? 1 : 0;
@@ -47,7 +49,12 @@ switch ($action) {
         $used = $pdo->prepare("SELECT COUNT(*) FROM rekap_pemberitaan WHERE wilker_id=?");
         $used->execute([$id]);
         if ($used->fetchColumn() > 0) jsonResponse(['error' => 'Wilker sedang digunakan oleh data berita.'], 409);
+        $targetStmt = $pdo->prepare("SELECT nama FROM wilker WHERE id=? LIMIT 1");
+        $targetStmt->execute([$id]);
+        $nama = $targetStmt->fetchColumn();
+        if ($nama === false) jsonResponse(['error' => 'Wilker tidak ditemukan.'], 404);
         $pdo->prepare("DELETE FROM wilker WHERE id=?")->execute([$id]);
+        logActivity('hapus', 'wilker', $id, "Wilayah kerja dihapus: $nama");
         jsonResponse(['success' => true, 'message' => 'Wilker berhasil dihapus.']);
     default:
         jsonResponse(['error' => 'Action tidak dikenal.'], 400);

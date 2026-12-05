@@ -46,7 +46,7 @@ switch ($action) {
         $pwdEnc = encryptPasswordForAdmin($password);
         $pdo->prepare("INSERT INTO users (nama, username, password, password_enc, role, is_super_admin, jabatan, foto_profil, email, instansi, alamat_rumah, no_telp) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
             ->execute([$nama, $username, $hash, $pwdEnc, $role, $isSuperAdmin, $jabatan, $foto, $email, $instansi, $alamat, $noTelp]);
-        logActivity('tambah', 'users', $pdo->lastInsertId(), "Username: $username");
+        logActivity('tambah', 'users', (int)$pdo->lastInsertId(), "Nama: $nama; username: $username; role: $role");
         header('Location: ' . BASE_URL . '/admin/users.php?success=' . urlencode('Pengguna berhasil ditambahkan.')); exit;
 
     case 'update':
@@ -65,7 +65,7 @@ switch ($action) {
         $alamat   = trim($_POST['alamat_rumah'] ?? '') ?: null;
         $isActive = isset($_POST['is_active']) ? 1 : 0;
         if (!$id || !$nama) jsonResponse(['error' => 'Input tidak lengkap.'], 400);
-        $stTarget = $pdo->prepare("SELECT id, role, is_super_admin FROM users WHERE id=? LIMIT 1");
+        $stTarget = $pdo->prepare("SELECT id, username, role, is_super_admin FROM users WHERE id=? LIMIT 1");
         $stTarget->execute([$id]);
         $targetUser = $stTarget->fetch();
         if (!$targetUser) jsonResponse(['error' => 'Pengguna tidak ditemukan.'], 404);
@@ -92,7 +92,12 @@ switch ($action) {
         }
         $pdo->prepare("UPDATE users SET nama=?, role=?, is_super_admin=?, jabatan=?, foto_profil=COALESCE(?, foto_profil), email=?, instansi=?, alamat_rumah=?, no_telp=?, is_active=? WHERE id=?")
             ->execute([$nama, $role, $isSuperAdmin, $jabatan, $foto, $email, $instansi, $alamat, $noTelp, $isActive, $id]);
-        logActivity('edit', 'users', $id, "Nama: $nama");
+        logActivity(
+            'edit',
+            'users',
+            $id,
+            "Nama: $nama; username: {$targetUser['username']}; role: $role; status: " . ($isActive ? 'aktif' : 'nonaktif')
+        );
         if (empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
             header('Location: ' . BASE_URL . '/admin/users.php?success=' . urlencode('Pengguna berhasil diperbarui.')); exit;
         }
@@ -101,7 +106,7 @@ switch ($action) {
     case 'reset_password':
         $id      = (int)($_POST['id'] ?? 0);
         $newPwd  = $_POST['new_password'] ?? '';
-        $stTarget = $pdo->prepare("SELECT role, is_super_admin FROM users WHERE id=? LIMIT 1");
+        $stTarget = $pdo->prepare("SELECT nama, username, role, is_super_admin FROM users WHERE id=? LIMIT 1");
         $stTarget->execute([$id]);
         $targetUser = $stTarget->fetch();
         if ($targetUser && $targetUser['role'] === 'admin' && !empty($targetUser['is_super_admin']) && !isSuperAdmin()) {
@@ -116,10 +121,11 @@ switch ($action) {
             }
             jsonResponse(['error' => 'Password minimal 6 karakter.'], 400);
         }
+        if (!$targetUser) jsonResponse(['error' => 'Pengguna tidak ditemukan.'], 404);
         $hash = password_hash($newPwd, PASSWORD_BCRYPT, ['cost' => 12]);
         $pwdEnc = encryptPasswordForAdmin($newPwd);
         $pdo->prepare("UPDATE users SET password=?, password_enc=? WHERE id=?")->execute([$hash, $pwdEnc, $id]);
-        logActivity('edit', 'users', $id, "Reset password user #$id");
+        logActivity('edit', 'users', $id, 'Reset password akun: ' . $targetUser['nama'] . ' (' . $targetUser['username'] . ')');
         if (empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
             header('Location: ' . BASE_URL . '/admin/users.php?success=' . urlencode('Password berhasil diatur ulang.')); exit;
         }
@@ -131,7 +137,7 @@ switch ($action) {
         if ($id == currentUser()['id']) {
             jsonResponse(['error' => 'Anda tidak dapat menonaktifkan akun sendiri.'], 403);
         }
-        $st = $pdo->prepare("SELECT is_active, nama, role, is_super_admin FROM users WHERE id=? LIMIT 1");
+        $st = $pdo->prepare("SELECT is_active, nama, username, role, is_super_admin FROM users WHERE id=? LIMIT 1");
         $st->execute([$id]);
         $target = $st->fetch();
         if (!$target) jsonResponse(['error' => 'Pengguna tidak ditemukan.'], 404);
@@ -140,7 +146,12 @@ switch ($action) {
         }
         $newStatus = $target['is_active'] ? 0 : 1;
         $pdo->prepare("UPDATE users SET is_active=? WHERE id=?")->execute([$newStatus, $id]);
-        logActivity('edit', 'users', $id, ($newStatus ? 'Aktifkan' : 'Nonaktifkan') . ' akun: ' . $target['nama']);
+        logActivity(
+            'edit',
+            'users',
+            $id,
+            ($newStatus ? 'Aktifkan' : 'Nonaktifkan') . ' akun: ' . $target['nama'] . ' (' . $target['username'] . '), role: ' . $target['role']
+        );
         jsonResponse([
             'success' => true,
             'is_active' => $newStatus,
@@ -191,7 +202,7 @@ switch ($action) {
             'hapus',
             'users',
             $id,
-            'Akun ' . $targetDel['nama'] . ' (' . $targetDel['username'] . ') dihapus secara permanen.'
+            'Akun ' . $targetDel['nama'] . ' (' . $targetDel['username'] . '), role: ' . $targetDel['role'] . ', dihapus secara permanen.'
         );
         jsonResponse(['success' => true, 'message' => 'Pengguna berhasil dihapus. Data dan riwayat tetap dipertahankan.']);
 
