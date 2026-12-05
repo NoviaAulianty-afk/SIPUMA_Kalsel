@@ -51,12 +51,14 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
 <title>Berita Acara - <?= $escape($kegiatan['nama_kegiatan']) ?></title>
 <style>
     * { box-sizing: border-box; }
+    body, input, textarea, button {
+        font-family: Arial, sans-serif;
+    }
     body {
         margin: 0;
         background: #e5e7eb;
         color: #111;
-        font-family: Arial, sans-serif;
-        font-size: 11pt;
+        font-size: 10.5pt;
     }
     .toolbar {
         position: sticky;
@@ -258,10 +260,8 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
         Banjarmasin, <input type="text" class="sig-input sig-date" placeholder="tanggal / bulan / tahun"><br>
         Yang membuat berita acara,
         <div class="signature-space"></div>
-        <div class="signature-line">
-            <input type="text" class="sig-input sig-name" placeholder="(Ketik nama terang)">
-        </div>
-        Nama terang
+        <div class="signature-line"></div>
+        <input type="text" class="sig-input sig-name" placeholder="(Ketik nama)">
     </div>
 </main>
 </body>
