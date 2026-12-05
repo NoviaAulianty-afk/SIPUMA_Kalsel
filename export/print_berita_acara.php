@@ -121,19 +121,60 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
     .details td:nth-child(2) { width: 5mm; }
     .section { margin-top: 7mm; }
     .section-title { margin-bottom: 2mm; font-weight: 700; }
-    .writing-lines { height: 25mm; }
-    .writing-lines div {
-        height: 8mm;
-        border-bottom: 1px solid #777;
+    .writing-lines-input {
+        width: 100%;
+        min-height: 24mm;
+        border: 0;
+        outline: none;
+        resize: vertical;
+        font-family: inherit;
+        font-size: 11pt;
+        line-height: 8mm;
+        color: #111;
+        padding: 0 2px;
+        background-color: transparent;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent calc(8mm - 1px),
+            #777 calc(8mm - 1px),
+            #777 8mm
+        );
+        background-size: 100% 8mm;
+    }
+    .writing-lines-input:focus {
+        background-color: rgba(59, 130, 246, 0.04);
     }
     .signature {
-        width: 65mm;
+        width: 72mm;
         margin: 10mm 0 0 auto;
         text-align: center;
         line-height: 1.5;
     }
-    .signature-space { height: 25mm; }
-    .signature-line { border-bottom: 1px solid #111; }
+    .signature-space { height: 22mm; }
+    .signature-line { border-bottom: 1px solid #111; margin-bottom: 1.5mm; }
+    .sig-input {
+        border: 0;
+        border-bottom: 1px dashed #94a3b8;
+        background: transparent;
+        font-family: inherit;
+        font-size: 11pt;
+        color: #111;
+        text-align: center;
+        outline: none;
+        padding: 0 2px;
+    }
+    .sig-input:focus {
+        background: rgba(59, 130, 246, 0.05);
+        border-bottom-color: #2563eb;
+    }
+    .sig-date { width: 40mm; }
+    .sig-name { width: 100%; font-weight: 600; }
+    .toolbar-hint {
+        font-size: 9pt;
+        color: #cbd5e1;
+        font-weight: 400;
+    }
     @media print {
         @page { size: A4 portrait; margin: 0; }
         body { background: #fff; }
@@ -145,13 +186,20 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
             padding: 16mm 20mm;
             box-shadow: none;
         }
+        .writing-lines-input { resize: none; overflow: hidden; }
+        .sig-input { border-bottom-color: transparent; }
+        .sig-input::placeholder { color: transparent; }
+        .writing-lines-input::placeholder { color: transparent; }
         .signature, .letterhead, .details, .section { break-inside: avoid; page-break-inside: avoid; }
     }
 </style>
 </head>
 <body>
 <div class="toolbar">
-    <strong>Pratinjau Cetak Berita Acara Kegiatan</strong>
+    <div>
+        <strong>Pratinjau Cetak Berita Acara Kegiatan</strong>
+        <div class="toolbar-hint">Klik langsung pada kolom Uraian Hasil, Kendala, Tanggal, atau Nama Terang jika ingin mengetik sebelum mencetak.</div>
+    </div>
     <div class="toolbar-actions">
         <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
         <a href="<?= BASE_URL ?>/pages/laporan_kegiatan.php">Kembali</a>
@@ -199,18 +247,20 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
 
     <section class="section">
         <div class="section-title">Uraian Hasil</div>
-        <div class="writing-lines"><div></div><div></div><div></div></div>
+        <textarea class="writing-lines-input" rows="3" placeholder="Ketik uraian hasil kegiatan di sini (opsional)..."></textarea>
     </section>
     <section class="section">
         <div class="section-title">Kendala</div>
-        <div class="writing-lines"><div></div><div></div><div></div></div>
+        <textarea class="writing-lines-input" rows="3" placeholder="Ketik kendala kegiatan di sini (opsional)..."></textarea>
     </section>
 
     <div class="signature">
-        Banjarmasin, ____________________<br>
+        Banjarmasin, <input type="text" class="sig-input sig-date" placeholder="tanggal / bulan / tahun"><br>
         Yang membuat berita acara,
         <div class="signature-space"></div>
-        <div class="signature-line">&nbsp;</div>
+        <div class="signature-line">
+            <input type="text" class="sig-input sig-name" placeholder="(Ketik nama terang)">
+        </div>
         Nama terang
     </div>
 </main>
