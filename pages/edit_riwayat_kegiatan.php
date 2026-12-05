@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 requireLogin();
 if (isAdmin() || isPimpinan()) {
     header('Location: ' . BASE_URL . '/pages/dashboard.php');
@@ -11,6 +12,7 @@ if (isAdmin() || isPimpinan()) {
 $pageTitle = 'Edit Riwayat Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
 
 $id = (int)($_GET['id'] ?? 0);
 $stmt = $pdo->prepare(
@@ -25,6 +27,9 @@ if (!$row) {
     header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?error=' . urlencode('Agenda tidak ditemukan atau sudah tidak dapat diedit.'));
     exit;
 }
+$kategoriStmt = $pdo->prepare("SELECT id, nama FROM jenis_kegiatan WHERE is_active = 1 OR id = ? ORDER BY id");
+$kategoriStmt->execute([(int)($row['kategori_kegiatan_id'] ?? 0)]);
+$kategoriKegiatanOptions = $kategoriStmt->fetchAll();
 
 $wMulai = '';
 $wSelesai = '';
@@ -115,6 +120,16 @@ include __DIR__ . '/../includes/header.php';
                 <div class="col-md-6">
                     <label class="form-label">Lokasi <span class="text-danger">*</span></label>
                     <input type="text" name="lokasi" class="form-control" required value="<?= htmlspecialchars($row['lokasi']) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Kategori Kegiatan <span class="text-danger">*</span></label>
+                    <select name="kategori_kegiatan_id" class="form-select" required>
+                        <option value="">-- Pilih Internal atau Eksternal --</option>
+                        <?php foreach ($kategoriKegiatanOptions as $kategori): ?>
+                        <option value="<?= (int)$kategori['id'] ?>" <?= (int)$row['kategori_kegiatan_id'] === (int)$kategori['id'] ? 'selected' : '' ?>><?= htmlspecialchars($kategori['nama']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-text">Internal: kegiatan pegawai/unit BKHIT. Eksternal: kegiatan bersama masyarakat, pelaku usaha, atau instansi lain.</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Jenis Kegiatan</label>

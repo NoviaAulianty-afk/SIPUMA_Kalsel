@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 requireLogin();
 if (isPimpinan()) {
     header('Location: ' . BASE_URL . '/pages/dashboard.php');
@@ -11,6 +12,8 @@ if (isPimpinan()) {
 $pageTitle = 'Agenda Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
+$kategoriKegiatanOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan WHERE is_active = 1 ORDER BY id")->fetchAll();
 
 $backUrl = getReturnUrl(BASE_URL . '/pages/dashboard.php');
 
@@ -73,6 +76,16 @@ include __DIR__ . '/../includes/header.php';
                 <div class="col-md-6">
                     <label class="form-label">Lokasi <span class="text-danger">*</span></label>
                     <input type="text" name="lokasi" class="form-control" placeholder="Contoh: Aula BKHIT Kalsel" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Kategori Kegiatan <span class="text-danger">*</span></label>
+                    <select name="kategori_kegiatan_id" class="form-select" required>
+                        <option value="">-- Pilih Internal atau Eksternal --</option>
+                        <?php foreach ($kategoriKegiatanOptions as $kategori): ?>
+                        <option value="<?= (int)$kategori['id'] ?>"><?= htmlspecialchars($kategori['nama']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-text">Internal: kegiatan pegawai/unit BKHIT. Eksternal: kegiatan bersama masyarakat, pelaku usaha, atau instansi lain.</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Jenis Kegiatan</label>

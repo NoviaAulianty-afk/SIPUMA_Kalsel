@@ -3,10 +3,12 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 requireLogin();
 
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
 
 $action = $_GET['action'] ?? '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') verifyCsrf();
@@ -32,6 +34,7 @@ switch ($action) {
         }
 
         $lokasi     = trim($_POST['lokasi'] ?? '');
+        $kategoriKegiatanId = (int)($_POST['kategori_kegiatan_id'] ?? 0);
         $jenisSel   = trim($_POST['jenis_kegiatan_select'] ?? '');
         $jenisCust  = trim($_POST['jenis_kegiatan_custom'] ?? '');
         $jenis      = ($jenisSel === '__custom__') ? ($jenisCust ?: null) : ($jenisSel ?: null);
@@ -58,6 +61,10 @@ switch ($action) {
             header('Location: ' . $errUrl . '?error=' . urlencode('Nama kegiatan, tanggal kegiatan, dan lokasi wajib diisi.'));
             exit;
         }
+        if (!isValidJenisKegiatan($pdo, $kategoriKegiatanId)) {
+            header('Location: ' . $errUrl . '?error=' . urlencode('Kategori kegiatan wajib dipilih.'));
+            exit;
+        }
 
         if (empty($_FILES['dokumentasi']) || $_FILES['dokumentasi']['error'] === UPLOAD_ERR_NO_FILE) {
             header('Location: ' . $errUrl . '?error=' . urlencode('Dokumentasi kegiatan wajib diunggah.'));
@@ -73,12 +80,12 @@ switch ($action) {
         if ($isAdminInput) {
             $stmt = $pdo->prepare(
                 "INSERT INTO agenda_kegiatan
-                 (nama_kegiatan, tanggal_kegiatan, tanggal_selesai, waktu, lokasi, jenis_kegiatan, peserta, dokumentasi, keterangan, status_verifikasi, verified_by, verified_at, created_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'disetujui', ?, NOW(), ?)"
+                 (nama_kegiatan, tanggal_kegiatan, tanggal_selesai, waktu, lokasi, kategori_kegiatan_id, jenis_kegiatan, peserta, dokumentasi, keterangan, status_verifikasi, verified_by, verified_at, created_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'disetujui', ?, NOW(), ?)"
             );
             $uid = currentUser()['id'];
             $stmt->execute([
-                $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $jenis, $peserta, $dokumentasi, $keterangan, $uid, $uid
+                $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $kategoriKegiatanId, $jenis, $peserta, $dokumentasi, $keterangan, $uid, $uid
             ]);
             $newId = (int)$pdo->lastInsertId();
             logActivity('tambah', 'agenda_kegiatan', $newId, "Agenda (Admin): $nama");
@@ -88,11 +95,11 @@ switch ($action) {
 
         $stmt = $pdo->prepare(
             "INSERT INTO agenda_kegiatan
-             (nama_kegiatan, tanggal_kegiatan, tanggal_selesai, waktu, lokasi, jenis_kegiatan, peserta, dokumentasi, keterangan, status_verifikasi, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', ?)"
+             (nama_kegiatan, tanggal_kegiatan, tanggal_selesai, waktu, lokasi, kategori_kegiatan_id, jenis_kegiatan, peserta, dokumentasi, keterangan, status_verifikasi, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu', ?)"
         );
         $stmt->execute([
-            $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $jenis, $peserta, $dokumentasi, $keterangan, currentUser()['id']
+            $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $kategoriKegiatanId, $jenis, $peserta, $dokumentasi, $keterangan, currentUser()['id']
         ]);
         logActivity('tambah', 'agenda_kegiatan', (int)$pdo->lastInsertId(), "Agenda: $nama");
 
@@ -107,6 +114,10 @@ switch ($action) {
             header('Location: ' . BASE_URL . '/pages/laporan_kegiatan.php?error=' . urlencode('ID kegiatan tidak valid.'));
             exit;
         }
+        $existingCategoryStmt = $pdo->prepare("SELECT kategori_kegiatan_id FROM agenda_kegiatan WHERE id = ?");
+        $existingCategoryStmt->execute([$id]);
+        $existingCategoryId = $existingCategoryStmt->fetchColumn();
+        $existingCategoryId = $existingCategoryId === false || $existingCategoryId === null ? null : (int)$existingCategoryId;
 
         $nama       = trim($_POST['nama_kegiatan'] ?? '');
         $tanggal    = trim($_POST['tanggal_kegiatan'] ?? '');
@@ -127,6 +138,7 @@ switch ($action) {
         }
 
         $lokasi    = trim($_POST['lokasi'] ?? '');
+        $kategoriKegiatanId = (int)($_POST['kategori_kegiatan_id'] ?? 0);
         $jenisSel  = trim($_POST['jenis_kegiatan_select'] ?? '');
         $jenisCust = trim($_POST['jenis_kegiatan_custom'] ?? '');
         $jenis     = ($jenisSel === '__custom__') ? ($jenisCust ?: null) : ($jenisSel ?: null);
@@ -149,6 +161,10 @@ switch ($action) {
             header('Location: ' . BASE_URL . "/pages/edit_agenda_kegiatan.php?id=$id&error=" . urlencode('Nama kegiatan, tanggal kegiatan, dan lokasi wajib diisi.'));
             exit;
         }
+        if (!isValidJenisKegiatan($pdo, $kategoriKegiatanId, $existingCategoryId)) {
+            header('Location: ' . BASE_URL . "/pages/edit_agenda_kegiatan.php?id=$id&error=" . urlencode('Kategori kegiatan wajib dipilih.'));
+            exit;
+        }
 
         $dokumentasi = $_POST['existing_dokumentasi'] ?? null;
         if (!empty($_FILES['dokumentasi']) && $_FILES['dokumentasi']['error'] !== UPLOAD_ERR_NO_FILE) {
@@ -163,16 +179,40 @@ switch ($action) {
         $stmt = $pdo->prepare(
             "UPDATE agenda_kegiatan
              SET nama_kegiatan = ?, tanggal_kegiatan = ?, tanggal_selesai = ?, waktu = ?,
-                 lokasi = ?, jenis_kegiatan = ?, peserta = ?, dokumentasi = ?, keterangan = ?
+                 lokasi = ?, kategori_kegiatan_id = ?, jenis_kegiatan = ?, peserta = ?, dokumentasi = ?, keterangan = ?
              WHERE id = ?"
         );
-        $stmt->execute([$nama, $tanggal, $tglSelesai, $waktu, $lokasi, $jenis, $peserta, $dokumentasi, $keterangan, $id]);
+        $stmt->execute([$nama, $tanggal, $tglSelesai, $waktu, $lokasi, $kategoriKegiatanId, $jenis, $peserta, $dokumentasi, $keterangan, $id]);
         logActivity('edit', 'agenda_kegiatan', $id, "Agenda: $nama");
 
-        $retM = (int)($_POST['return_month'] ?? 0);
-        $retY = (int)($_POST['return_year']  ?? 0);
-        $retQ = ($retM && $retY) ? "?month=$retM&year=$retY&edited_type=agenda&edited_id=$id&success=" : "?edited_type=agenda&edited_id=$id&success=";
-        header('Location: ' . BASE_URL . '/pages/laporan_kegiatan.php' . $retQ . urlencode('Laporan kegiatan berhasil diperbarui.'));
+        $returnParams = [];
+        if (($_POST['return_periode_mode'] ?? '') === 'on') {
+            $returnParams = [
+                'periode_mode' => 'on',
+                'periode_a' => max(1, min(12, (int)($_POST['return_periode_a'] ?? 1))),
+                'periode_b' => max(1, min(12, (int)($_POST['return_periode_b'] ?? 12))),
+                'periode_year' => max(2020, (int)($_POST['return_year'] ?? date('Y'))),
+            ];
+        } else {
+            $retMonth = (int)($_POST['return_month'] ?? 0);
+            $retMonthEnd = (int)($_POST['return_month_end'] ?? $retMonth);
+            $retYear = (int)($_POST['return_year'] ?? 0);
+            if ($retMonth >= 1 && $retMonth <= 12 && $retYear >= 2020) {
+                $returnParams = [
+                    'month' => $retMonth,
+                    'month_end' => $retMonthEnd >= $retMonth && $retMonthEnd <= 12 ? $retMonthEnd : $retMonth,
+                    'year' => $retYear,
+                ];
+            }
+        }
+        $returnCategory = (string)($_POST['return_category'] ?? '');
+        if ($returnCategory !== '' && ($returnCategory === 'unclassified' || ctype_digit($returnCategory))) {
+            $returnParams['kategori_kegiatan_id'] = (string)$kategoriKegiatanId;
+        }
+        $returnParams['edited_type'] = 'agenda';
+        $returnParams['edited_id'] = $id;
+        $returnParams['success'] = 'Laporan kegiatan berhasil diperbarui.';
+        header('Location: ' . BASE_URL . '/pages/laporan_kegiatan.php?' . http_build_query($returnParams));
         exit;
 
     case 'update_owner':
@@ -184,7 +224,7 @@ switch ($action) {
         $id = (int)($_POST['id'] ?? 0);
         $editUrl = BASE_URL . '/pages/edit_riwayat_kegiatan.php?id=' . $id;
         $stmt = $pdo->prepare(
-            "SELECT dokumentasi FROM agenda_kegiatan
+            "SELECT dokumentasi, kategori_kegiatan_id FROM agenda_kegiatan
              WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
                AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0
              LIMIT 1"
@@ -205,6 +245,12 @@ switch ($action) {
         $lokasi = trim($_POST['lokasi'] ?? '');
         if (!$nama || !$tanggal || !$lokasi) {
             header('Location: ' . $editUrl . '&error=' . urlencode('Nama kegiatan, tanggal kegiatan, dan lokasi wajib diisi.'));
+            exit;
+        }
+        $kategoriKegiatanId = (int)($_POST['kategori_kegiatan_id'] ?? 0);
+        $existingCategoryId = $row['kategori_kegiatan_id'] === null ? null : (int)$row['kategori_kegiatan_id'];
+        if (!isValidJenisKegiatan($pdo, $kategoriKegiatanId, $existingCategoryId)) {
+            header('Location: ' . $editUrl . '&error=' . urlencode('Kategori kegiatan wajib dipilih.'));
             exit;
         }
 
@@ -249,12 +295,12 @@ switch ($action) {
         $stmt = $pdo->prepare(
             "UPDATE agenda_kegiatan
              SET nama_kegiatan = ?, tanggal_kegiatan = ?, tanggal_selesai = ?, waktu = ?,
-                 lokasi = ?, jenis_kegiatan = ?, peserta = ?, dokumentasi = ?, keterangan = ?
+                 lokasi = ?, kategori_kegiatan_id = ?, jenis_kegiatan = ?, peserta = ?, dokumentasi = ?, keterangan = ?
              WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
                AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0"
         );
         $stmt->execute([
-            $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $jenis, $peserta,
+            $nama, $tanggal, $tglSelesai, $waktu, $lokasi, $kategoriKegiatanId, $jenis, $peserta,
             $dokumentasi, $keterangan, $id, currentUser()['id']
         ]);
         if ($stmt->rowCount() === 0) {

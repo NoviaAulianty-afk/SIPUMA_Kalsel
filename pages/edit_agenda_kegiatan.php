@@ -2,11 +2,13 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 requireAdmin();
 
 $pageTitle = 'Edit Laporan Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
 
 $id = (int)($_GET['id'] ?? 0);
 if (!$id) {
@@ -21,11 +23,37 @@ if (!$row) {
     header('Location: ' . BASE_URL . '/pages/laporan_kegiatan.php');
     exit;
 }
+$kategoriStmt = $pdo->prepare("SELECT id, nama FROM jenis_kegiatan WHERE is_active = 1 OR id = ? ORDER BY id");
+$kategoriStmt->execute([(int)($row['kategori_kegiatan_id'] ?? 0)]);
+$kategoriKegiatanOptions = $kategoriStmt->fetchAll();
 requireAdminCanModifyCreator($pdo, $row['created_by'] ?? null, BASE_URL . '/pages/laporan_kegiatan.php');
 
 $retMonth  = (int)($_GET['month'] ?? 0);
-$retYear   = (int)($_GET['year']  ?? 0);
-$retFilter = ($retMonth && $retYear) ? "?month=$retMonth&year=$retYear" : '';
+$retMonthEnd = (int)($_GET['month_end'] ?? $retMonth);
+$retYear   = (int)($_GET['year']  ?? $_GET['periode_year'] ?? 0);
+$retPeriodeMode = ($_GET['periode_mode'] ?? '') === 'on';
+$retPeriodeA = (int)($_GET['periode_a'] ?? 1);
+$retPeriodeB = (int)($_GET['periode_b'] ?? 12);
+$retCategory = (string)($_GET['kategori_kegiatan_id'] ?? '');
+$returnParams = [];
+if ($retPeriodeMode) {
+    $returnParams = [
+        'periode_mode' => 'on',
+        'periode_a' => max(1, min(12, $retPeriodeA)),
+        'periode_b' => max(1, min(12, $retPeriodeB)),
+        'periode_year' => $retYear ?: (int)date('Y'),
+    ];
+} elseif ($retMonth >= 1 && $retMonth <= 12 && $retYear) {
+    $returnParams = [
+        'month' => $retMonth,
+        'month_end' => $retMonthEnd >= $retMonth && $retMonthEnd <= 12 ? $retMonthEnd : $retMonth,
+        'year' => $retYear,
+    ];
+}
+if ($retCategory === 'unclassified' || ctype_digit($retCategory)) {
+    $returnParams['kategori_kegiatan_id'] = $retCategory;
+}
+$retFilter = $returnParams ? '?' . http_build_query($returnParams) : '';
 $backUrl   = getReturnUrl(BASE_URL . '/pages/laporan_kegiatan.php' . $retFilter);
 
 // Parse waktu "HH:MM - HH:MM WITA" atau "HH:MM WITA"
@@ -82,7 +110,12 @@ include __DIR__ . '/../includes/header.php';
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <input type="hidden" name="id" value="<?= $row['id'] ?>">
             <input type="hidden" name="return_month" value="<?= $retMonth ?>">
+            <input type="hidden" name="return_month_end" value="<?= $retMonthEnd ?>">
             <input type="hidden" name="return_year" value="<?= $retYear ?>">
+            <input type="hidden" name="return_periode_mode" value="<?= $retPeriodeMode ? 'on' : '' ?>">
+            <input type="hidden" name="return_periode_a" value="<?= $retPeriodeA ?>">
+            <input type="hidden" name="return_periode_b" value="<?= $retPeriodeB ?>">
+            <input type="hidden" name="return_category" value="<?= htmlspecialchars($retCategory, ENT_QUOTES) ?>">
             <input type="hidden" name="existing_dokumentasi" value="<?= htmlspecialchars($row['dokumentasi'] ?? '') ?>">
 
             <div class="row g-3">
@@ -117,6 +150,16 @@ include __DIR__ . '/../includes/header.php';
                 <div class="col-md-6">
                     <label class="form-label">Lokasi <span class="text-danger">*</span></label>
                     <input type="text" name="lokasi" class="form-control" required value="<?= htmlspecialchars($row['lokasi']) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Kategori Kegiatan <span class="text-danger">*</span></label>
+                    <select name="kategori_kegiatan_id" class="form-select" required>
+                        <option value="">-- Pilih Internal atau Eksternal --</option>
+                        <?php foreach ($kategoriKegiatanOptions as $kategori): ?>
+                        <option value="<?= (int)$kategori['id'] ?>" <?= (int)$row['kategori_kegiatan_id'] === (int)$kategori['id'] ? 'selected' : '' ?>><?= htmlspecialchars($kategori['nama']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-text">Internal: kegiatan pegawai/unit BKHIT. Eksternal: kegiatan bersama masyarakat, pelaku usaha, atau instansi lain.</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Jenis Kegiatan</label>

@@ -2,11 +2,13 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 requireAdmin();
 
 $pageTitle = 'Verifikasi Agenda Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
 
 $statusFilter = $_GET['status'] ?? 'all';
 $where = 'WHERE ak.hidden_from_verifikasi = 0';
@@ -17,10 +19,12 @@ if (in_array($statusFilter, ['menunggu', 'disetujui', 'ditolak'], true)) {
 }
 
 $stmt = $pdo->prepare(
-    "SELECT ak.*, COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
+    "SELECT ak.*, jk.nama AS kategori_kegiatan_nama,
+            COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
      FROM agenda_kegiatan ak
      LEFT JOIN users u ON u.id = ak.created_by
      LEFT JOIN users v ON v.id = ak.verified_by
+     LEFT JOIN jenis_kegiatan jk ON jk.id = ak.kategori_kegiatan_id
      $where
      ORDER BY FIELD(ak.status_verifikasi, 'menunggu', 'disetujui', 'ditolak'), ak.tanggal_kegiatan DESC, ak.id DESC"
 );
@@ -88,6 +92,7 @@ include __DIR__ . '/../includes/header.php';
                         <td><?= $i + 1 ?></td>
                         <td>
                             <div class="fw-semibold"><?= htmlspecialchars($row['nama_kegiatan']) ?></div>
+                            <span class="badge <?= $row['kategori_kegiatan_nama'] ? 'bg-primary' : 'bg-secondary' ?> mt-1"><?= htmlspecialchars($row['kategori_kegiatan_nama'] ?? 'Belum diklasifikasikan') ?></span>
                             <?php if ($row['jenis_kegiatan']): ?>
                             <span class="badge bg-info text-dark mt-1"><?= htmlspecialchars($row['jenis_kegiatan']) ?></span>
                             <?php endif; ?>

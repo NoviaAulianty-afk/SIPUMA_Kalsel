@@ -2,12 +2,15 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 require_once __DIR__ . '/../includes/periode_helper.php';
 requireLogin();
 
 $pageTitle = 'Laporan Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
+$kategoriKegiatanOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan ORDER BY id")->fetchAll();
 
 // Filter & Periode A/B
 $periodeData = getPeriodeFilter();
@@ -24,17 +27,80 @@ if ($periodeData['is_periode']) {
 }
 $years = range(date('Y'), 2020);
 
+$kategoriFilter = (string)($_GET['kategori_kegiatan_id'] ?? '');
+if ($kategoriFilter !== '' && $kategoriFilter !== 'unclassified') {
+    $kategoriIds = array_map('strval', array_column($kategoriKegiatanOptions, 'id'));
+    if (!ctype_digit($kategoriFilter) || !in_array($kategoriFilter, $kategoriIds, true)) {
+        $kategoriFilter = '';
+    }
+}
+$kategoriWhere = '';
+$kategoriParams = [];
+if ($kategoriFilter === 'unclassified') {
+    $kategoriWhere = ' AND ak.kategori_kegiatan_id IS NULL';
+} elseif ($kategoriFilter !== '') {
+    $kategoriWhere = ' AND ak.kategori_kegiatan_id = ?';
+    $kategoriParams[] = (int)$kategoriFilter;
+}
+
 $extraWhere = isPimpinan() ? " AND ak.status_verifikasi = 'disetujui'" : '';
+$countStmt = $pdo->prepare(
+    "SELECT ak.kategori_kegiatan_id, COUNT(*) AS total
+     FROM agenda_kegiatan ak
+     WHERE ak.hidden_from_laporan = 0
+       AND MONTH(ak.tanggal_kegiatan) BETWEEN ? AND ?
+       AND YEAR(ak.tanggal_kegiatan) = ? $extraWhere
+     GROUP BY ak.kategori_kegiatan_id"
+);
+$countStmt->execute([$filterMonthStart, $filterMonthEnd, $filterYear]);
+$kategoriCounts = [];
+foreach ($countStmt->fetchAll() as $countRow) {
+    $kategoriCounts[$countRow['kategori_kegiatan_id'] === null ? 'unclassified' : (string)$countRow['kategori_kegiatan_id']] = (int)$countRow['total'];
+}
+
 $stmt = $pdo->prepare(
-    "SELECT ak.*, COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
+    "SELECT ak.*, jk.nama AS kategori_kegiatan_nama,
+            COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
      FROM agenda_kegiatan ak
      LEFT JOIN users u ON u.id = ak.created_by
      LEFT JOIN users v ON v.id = ak.verified_by
-     WHERE ak.hidden_from_laporan = 0 AND MONTH(ak.tanggal_kegiatan) BETWEEN ? AND ? AND YEAR(ak.tanggal_kegiatan) = ? $extraWhere
+     LEFT JOIN jenis_kegiatan jk ON jk.id = ak.kategori_kegiatan_id
+     WHERE ak.hidden_from_laporan = 0
+       AND MONTH(ak.tanggal_kegiatan) BETWEEN ? AND ?
+       AND YEAR(ak.tanggal_kegiatan) = ? $extraWhere $kategoriWhere
      ORDER BY ak.tanggal_kegiatan ASC, COALESCE(NULLIF(TRIM(ak.waktu), ''), 'zzz') ASC, ak.id ASC"
 );
-$stmt->execute([$filterMonthStart, $filterMonthEnd, $filterYear]);
+$stmt->execute(array_merge([$filterMonthStart, $filterMonthEnd, $filterYear], $kategoriParams));
 $dataKegiatan = $stmt->fetchAll();
+$periodQuery = $periodeData['is_periode']
+    ? http_build_query([
+        'periode_mode' => 'on',
+        'periode_a' => $periodeData['periode_a'],
+        'periode_b' => $periodeData['periode_b'],
+        'periode_year' => $filterYear,
+    ])
+    : http_build_query([
+        'month' => $filterMonthStart,
+        'month_end' => $filterMonthEnd,
+        'year' => $filterYear,
+    ]);
+$printQuery = http_build_query([
+    'month' => $filterMonthStart,
+    'month_end' => $filterMonthEnd,
+    'year' => $filterYear,
+    'kategori_kegiatan_id' => $kategoriFilter,
+]);
+$selectedKategoriLabel = 'Semua Kategori';
+if ($kategoriFilter === 'unclassified') {
+    $selectedKategoriLabel = 'Belum Diklasifikasikan';
+} elseif ($kategoriFilter !== '') {
+    foreach ($kategoriKegiatanOptions as $kategoriOption) {
+        if ((string)$kategoriOption['id'] === $kategoriFilter) {
+            $selectedKategoriLabel = $kategoriOption['nama'];
+            break;
+        }
+    }
+}
 
 include __DIR__ . '/../includes/header.php';
 ?>
@@ -42,10 +108,13 @@ include __DIR__ . '/../includes/header.php';
 <div class="d-flex justify-content-between align-items-center mb-4 report-page-header">
     <div>
         <h4 class="page-title mb-0">Laporan Kegiatan</h4>
-        <div class="page-subtitle"><?= isPimpinan() ? 'Rekap agenda kegiatan yang telah diverifikasi Admin' : 'Rekap seluruh laporan agenda kegiatan harian dan status verifikasi Admin' ?></div>
+        <div class="page-subtitle">
+            <?= isPimpinan() ? 'Rekap agenda kegiatan yang telah diverifikasi Admin' : 'Rekap laporan agenda berdasarkan kategori Internal dan Eksternal' ?>
+            <span class="badge bg-primary-subtle text-primary ms-1"><?= htmlspecialchars($selectedKategoriLabel) ?></span>
+        </div>
     </div>
     <div class="d-flex gap-2 flex-wrap report-toolbar-actions">
-        <a href="<?= BASE_URL ?>/export/print_laporan_kegiatan.php?month=<?= $filterMonthStart ?>&month_end=<?= $filterMonthEnd ?>&year=<?= $filterYear ?>" target="_blank" class="btn btn-sm btn-secondary">
+        <a href="<?= BASE_URL ?>/export/print_laporan_kegiatan.php?<?= htmlspecialchars($printQuery) ?>" target="_blank" class="btn btn-sm btn-secondary">
             <i class="bi bi-printer me-1"></i> Cetak
         </a>
         <?php if (isAdmin()): ?>
@@ -80,8 +149,39 @@ include __DIR__ . '/../includes/header.php';
             <span class="filter-period"><?= MONTHS_ID[$filterMonth] ?> <?= $filterYear ?></span>
         </div>
         <?php endif; ?>
+        <div class="col-auto">
+            <label class="form-label mb-1">Kategori Kegiatan</label>
+            <select name="kategori_kegiatan_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Semua Kategori</option>
+                <?php foreach ($kategoriKegiatanOptions as $kategori): ?>
+                <option value="<?= (int)$kategori['id'] ?>" <?= (string)$kategori['id'] === $kategoriFilter ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($kategori['nama']) ?>
+                </option>
+                <?php endforeach; ?>
+                <option value="unclassified" <?= $kategoriFilter === 'unclassified' ? 'selected' : '' ?>>Belum Diklasifikasikan</option>
+            </select>
+        </div>
         <?= renderPeriodeWidget() ?>
     </form>
+</div>
+
+<div class="d-flex gap-2 flex-wrap mb-4" aria-label="Laporan berdasarkan kategori kegiatan">
+    <a href="<?= BASE_URL ?>/pages/laporan_kegiatan.php?<?= htmlspecialchars($periodQuery) ?>"
+       class="btn btn-sm <?= $kategoriFilter === '' ? 'btn-primary' : 'btn-outline-primary' ?>">
+        Semua <span class="badge bg-white text-primary ms-1"><?= array_sum($kategoriCounts) ?></span>
+    </a>
+    <?php foreach ($kategoriKegiatanOptions as $kategori): ?>
+    <a href="<?= BASE_URL ?>/pages/laporan_kegiatan.php?<?= htmlspecialchars($periodQuery) ?>&amp;kategori_kegiatan_id=<?= (int)$kategori['id'] ?>"
+       class="btn btn-sm <?= (string)$kategori['id'] === $kategoriFilter ? 'btn-primary' : 'btn-outline-primary' ?>">
+        <?= htmlspecialchars($kategori['nama']) ?>
+        <span class="badge bg-white text-primary ms-1"><?= $kategoriCounts[(string)$kategori['id']] ?? 0 ?></span>
+    </a>
+    <?php endforeach; ?>
+    <a href="<?= BASE_URL ?>/pages/laporan_kegiatan.php?<?= htmlspecialchars($periodQuery) ?>&amp;kategori_kegiatan_id=unclassified"
+       class="btn btn-sm <?= $kategoriFilter === 'unclassified' ? 'btn-secondary' : 'btn-outline-secondary' ?>">
+        Belum Diklasifikasikan
+        <span class="badge bg-white text-secondary ms-1"><?= $kategoriCounts['unclassified'] ?? 0 ?></span>
+    </a>
 </div>
 
 <div class="card mb-4">
@@ -106,6 +206,7 @@ include __DIR__ . '/../includes/header.php';
                         <th>Nama Kegiatan</th>
                         <th>Tanggal &amp; Waktu</th>
                         <th>Lokasi</th>
+                        <th>Kategori Kegiatan</th>
                         <th>Jenis Kegiatan</th>
                         <th>Peserta</th>
                         <th class="text-center">Dokumentasi</th>
@@ -119,7 +220,7 @@ include __DIR__ . '/../includes/header.php';
                 </thead>
                 <tbody>
                 <?php if (empty($dataKegiatan)): ?>
-                    <tr><td colspan="<?= isAdmin() ? 11 : 10 ?>" class="text-center text-muted py-4">Belum ada laporan kegiatan untuk periode ini.</td></tr>
+                    <tr><td colspan="<?= isAdmin() ? 12 : 11 ?>" class="text-center text-muted py-4">Belum ada laporan kegiatan untuk periode ini.</td></tr>
                 <?php else: ?>
                     <?php foreach ($dataKegiatan as $i => $row): $isEdited = (($_GET['edited_type'] ?? '') === 'agenda' && (int)($_GET['edited_id'] ?? 0) === (int)$row['id']); ?>
                     <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>>
@@ -137,6 +238,7 @@ include __DIR__ . '/../includes/header.php';
                             <?php endif; ?>
                         </td>
                         <td><?= htmlspecialchars($row['lokasi']) ?></td>
+                        <td><span class="badge <?= $row['kategori_kegiatan_nama'] ? 'bg-primary' : 'bg-secondary' ?>"><?= htmlspecialchars($row['kategori_kegiatan_nama'] ?? 'Belum diklasifikasikan') ?></span></td>
                         <td><?= $row['jenis_kegiatan'] ? '<span class="badge bg-info text-dark">' . htmlspecialchars($row['jenis_kegiatan']) . '</span>' : '-' ?></td>
                         <td><?= $row['peserta'] ? htmlspecialchars($row['peserta']) : '-' ?></td>
                         <td class="text-center">
@@ -166,7 +268,7 @@ include __DIR__ . '/../includes/header.php';
                         <?php if (isAdmin()): ?>
                         <td>
                             <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                            <a href="<?= BASE_URL ?>/pages/edit_agenda_kegiatan.php?id=<?= $row['id'] ?>&month=<?= $filterMonth ?>&year=<?= $filterYear ?>" class="btn btn-sm btn-warning btn-action me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a href="<?= BASE_URL ?>/pages/edit_agenda_kegiatan.php?id=<?= $row['id'] ?>&amp;<?= htmlspecialchars($periodQuery) ?><?= $kategoriFilter !== '' ? '&amp;kategori_kegiatan_id=' . rawurlencode($kategoriFilter) : '' ?>" class="btn btn-sm btn-warning btn-action me-1" title="Edit"><i class="bi bi-pencil"></i></a>
                             <button class="btn btn-sm btn-danger btn-action btn-delete"
                                 data-url="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=delete&id=<?= $row['id'] ?>"
                                 data-label="<?= htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES) ?>"

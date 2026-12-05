@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 requireLogin();
 if (isPimpinan()) {
     header('Location: ' . BASE_URL . '/pages/dashboard.php');
@@ -11,13 +12,15 @@ if (isPimpinan()) {
 $pageTitle = 'Riwayat Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
 
 $user = currentUser();
 $stmt = $pdo->prepare(
-    "SELECT ak.*, u.nama AS creator_nama, v.nama AS verifier_nama
+    "SELECT ak.*, jk.nama AS kategori_kegiatan_nama, u.nama AS creator_nama, v.nama AS verifier_nama
      FROM agenda_kegiatan ak
      JOIN users u ON u.id = ak.created_by
      LEFT JOIN users v ON v.id = ak.verified_by
+     LEFT JOIN jenis_kegiatan jk ON jk.id = ak.kategori_kegiatan_id
      WHERE ak.created_by = ?
      ORDER BY ak.tanggal_kegiatan DESC, ak.id DESC
      LIMIT 200"
@@ -75,6 +78,7 @@ include __DIR__ . '/../includes/header.php';
                         <td><?= $i + 1 ?></td>
                         <td>
                             <div class="fw-semibold"><?= htmlspecialchars($row['nama_kegiatan']) ?></div>
+                            <span class="badge <?= $row['kategori_kegiatan_nama'] ? 'bg-primary' : 'bg-secondary' ?> mt-1"><?= htmlspecialchars($row['kategori_kegiatan_nama'] ?? 'Belum diklasifikasikan') ?></span>
                             <?php if ($row['jenis_kegiatan']): ?>
                             <span class="badge bg-info text-dark mt-1"><?= htmlspecialchars($row['jenis_kegiatan']) ?></span>
                             <?php endif; ?>

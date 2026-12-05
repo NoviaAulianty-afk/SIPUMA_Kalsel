@@ -2,19 +2,23 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 requireAdmin();
 
 $pageTitle = 'Verifikasi Agenda Kegiatan';
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
 
 $id = (int)($_GET['id'] ?? 0);
 if (!$id) { header('Location: ' . BASE_URL . '/admin/verifikasi_kegiatan.php'); exit; }
 
 $stmt = $pdo->prepare(
-    "SELECT ak.*, COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama
+    "SELECT ak.*, jk.nama AS kategori_kegiatan_nama,
+            COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama
      FROM agenda_kegiatan ak
      LEFT JOIN users u ON u.id = ak.created_by
+     LEFT JOIN jenis_kegiatan jk ON jk.id = ak.kategori_kegiatan_id
      WHERE ak.id = ? LIMIT 1"
 );
 $stmt->execute([$id]);
@@ -49,6 +53,10 @@ include __DIR__ . '/../includes/header.php';
             <div class="col-md-6">
                 <div class="text-muted">Penginput</div>
                 <div class="fw-semibold"><?= htmlspecialchars($row['creator_nama']) ?></div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted">Kategori Kegiatan</div>
+                <div class="fw-semibold"><?= htmlspecialchars($row['kategori_kegiatan_nama'] ?? 'Belum diklasifikasikan') ?></div>
             </div>
             <div class="col-md-4">
                 <div class="text-muted">Tanggal</div>

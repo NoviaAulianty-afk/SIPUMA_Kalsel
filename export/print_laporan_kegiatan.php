@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 requireLogin();
 
 $month    = (int)($_GET['month'] ?? date('n'));
@@ -15,17 +16,48 @@ $monthName = ($month === $monthEnd) ? MONTHS_ID[$month] : (MONTHS_ID[$month] . '
 
 $pdo = getDB();
 ensureAgendaKegiatanTable($pdo);
+ensureAgendaKegiatanCategoryColumn($pdo);
+$kategoriOptions = $pdo->query("SELECT id, nama FROM jenis_kegiatan ORDER BY id")->fetchAll();
+$kategoriFilter = (string)($_GET['kategori_kegiatan_id'] ?? '');
+$kategoriIds = array_map('strval', array_column($kategoriOptions, 'id'));
+if ($kategoriFilter !== '' && $kategoriFilter !== 'unclassified'
+    && (!ctype_digit($kategoriFilter) || !in_array($kategoriFilter, $kategoriIds, true))) {
+    $kategoriFilter = '';
+}
+$kategoriWhere = '';
+$kategoriParams = [];
+if ($kategoriFilter === 'unclassified') {
+    $kategoriWhere = ' AND ak.kategori_kegiatan_id IS NULL';
+} elseif ($kategoriFilter !== '') {
+    $kategoriWhere = ' AND ak.kategori_kegiatan_id = ?';
+    $kategoriParams[] = (int)$kategoriFilter;
+}
+$kategoriLabel = 'Semua Kategori';
+if ($kategoriFilter === 'unclassified') {
+    $kategoriLabel = 'Belum Diklasifikasikan';
+} elseif ($kategoriFilter !== '') {
+    foreach ($kategoriOptions as $kategoriOption) {
+        if ((string)$kategoriOption['id'] === $kategoriFilter) {
+            $kategoriLabel = $kategoriOption['nama'];
+            break;
+        }
+    }
+}
 
 $extraWhere = isPimpinan() ? " AND ak.status_verifikasi = 'disetujui'" : '';
 $stmt = $pdo->prepare(
-    "SELECT ak.*, COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
+    "SELECT ak.*, jk.nama AS kategori_kegiatan_nama,
+            COALESCE(u.nama, 'Pengguna dihapus') AS creator_nama, v.nama AS verifier_nama
      FROM agenda_kegiatan ak
      LEFT JOIN users u ON u.id = ak.created_by
      LEFT JOIN users v ON v.id = ak.verified_by
-     WHERE ak.hidden_from_laporan = 0 AND MONTH(ak.tanggal_kegiatan) BETWEEN ? AND ? AND YEAR(ak.tanggal_kegiatan) = ? $extraWhere
+     LEFT JOIN jenis_kegiatan jk ON jk.id = ak.kategori_kegiatan_id
+     WHERE ak.hidden_from_laporan = 0
+       AND MONTH(ak.tanggal_kegiatan) BETWEEN ? AND ?
+       AND YEAR(ak.tanggal_kegiatan) = ? $extraWhere $kategoriWhere
      ORDER BY ak.tanggal_kegiatan ASC, COALESCE(NULLIF(TRIM(ak.waktu), ''), 'zzz') ASC, ak.id ASC"
 );
-$stmt->execute([$month, $monthEnd, $year]);
+$stmt->execute(array_merge([$month, $monthEnd, $year], $kategoriParams));
 $dataKegiatan = $stmt->fetchAll();
 
 $printer = currentUser()['nama'];
@@ -34,7 +66,7 @@ $printer = currentUser()['nama'];
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Laporan Kegiatan <?= htmlspecialchars($monthName, ENT_QUOTES, 'UTF-8') ?> <?= $year ?></title>
+<title>Laporan Kegiatan <?= htmlspecialchars($kategoriLabel, ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($monthName, ENT_QUOTES, 'UTF-8') ?> <?= $year ?></title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -122,7 +154,7 @@ $printer = currentUser()['nama'];
 <body>
 
 <div class="print-toolbar">
-    <div class="toolbar-title">Preview Cetak — Laporan Kegiatan <?= $monthName ?> <?= $year ?></div>
+    <div class="toolbar-title">Preview Cetak — Laporan Kegiatan <?= htmlspecialchars($kategoriLabel) ?> <?= $monthName ?> <?= $year ?></div>
     <div class="toolbar-actions">
         <button class="btn-print" onclick="window.print()">Cetak Sekarang</button>
         <a class="btn-close-print" href="javascript:window.close()">Tutup</a>
@@ -131,7 +163,7 @@ $printer = currentUser()['nama'];
 
 <div class="print-content">
     <div class="laporan-header">
-        <h1>LAPORAN AGENDA KEGIATAN</h1>
+        <h1>LAPORAN AGENDA KEGIATAN <?= htmlspecialchars(strtoupper($kategoriLabel)) ?></h1>
         <h2><?= strtoupper(APP_INSTANSI) ?></h2>
         <p>Periode: <?= $monthName ?> <?= $year ?><?= isPimpinan() ? ' (Terverifikasi Admin)' : '' ?></p>
     </div>
@@ -140,20 +172,21 @@ $printer = currentUser()['nama'];
         <thead>
             <tr>
                 <th style="width:3%">No</th>
-                <th style="width:16%">Nama Kegiatan</th>
-                <th style="width:12%">Tanggal &amp; Waktu</th>
-                <th style="width:11%">Lokasi</th>
-                <th style="width:10%">Jenis</th>
-                <th style="width:11%">Peserta</th>
+                <th style="width:14%">Nama Kegiatan</th>
+                <th style="width:11%">Tanggal &amp; Waktu</th>
+                <th style="width:9%">Lokasi</th>
+                <th style="width:10%">Kategori Kegiatan</th>
+                <th style="width:8%">Jenis</th>
+                <th style="width:9%">Peserta</th>
                 <th style="width:10%">Dokumentasi</th>
-                <th style="width:11%">Keterangan</th>
-                <th style="width:8%">Penginput</th>
-                <th style="width:8%">Status</th>
+                <th style="width:8%">Keterangan</th>
+                <th style="width:9%">Penginput</th>
+                <th style="width:9%">Status</th>
             </tr>
         </thead>
         <tbody>
         <?php if (empty($dataKegiatan)): ?>
-            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
+            <tr><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td><td class="text-center">-</td></tr>
         <?php else: foreach ($dataKegiatan as $i => $row): ?>
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
@@ -168,6 +201,7 @@ $printer = currentUser()['nama'];
                     <?php endif; ?>
                 </td>
                 <td<?= empty($row['lokasi']) ? ' class="text-center"' : '' ?>><?= !empty($row['lokasi']) ? htmlspecialchars($row['lokasi']) : '-' ?></td>
+                <td class="text-center"><?= htmlspecialchars($row['kategori_kegiatan_nama'] ?? 'Belum diklasifikasikan') ?></td>
                 <td class="text-center"><?= $row['jenis_kegiatan'] ? htmlspecialchars($row['jenis_kegiatan']) : '-' ?></td>
                 <td<?= empty($row['peserta']) ? ' class="text-center"' : '' ?>><?= !empty($row['peserta']) ? htmlspecialchars($row['peserta']) : '-' ?></td>
                 <td class="text-center">
