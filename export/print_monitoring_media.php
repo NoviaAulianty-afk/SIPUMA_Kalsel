@@ -176,7 +176,7 @@ $printer = currentUser()['nama'];
     <div class="toolbar-title">📄 Preview Cetak — Media Eksternal <?= $monthName ?> <?= $year ?></div>
     <div class="toolbar-actions">
         <button class="btn-print" onclick="window.print()">🖨️ Cetak Sekarang</button>
-        <a class="btn-close-print" href="javascript:window.close()">✕ Tutup</a>
+        <a class="btn-close-print" href="<?= BASE_URL ?>/pages/monitoring_media.php" onclick="if (window.history.length > 1) { window.history.back(); return false; }">&larr; Kembali</a>
     </div>
 </div>
 

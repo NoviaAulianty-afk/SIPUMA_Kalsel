@@ -124,7 +124,7 @@ $roleLabel = $roleFilter === 'all' ? 'Semua Role' : ucfirst($roleFilter);
     <div class="toolbar-title">Preview Cetak — Data Petugas (<?= htmlspecialchars($roleLabel) ?>)</div>
     <div class="toolbar-actions">
         <button class="btn-print" onclick="window.print()">Cetak Sekarang</button>
-        <a class="btn-close-print" href="javascript:window.close()">Tutup</a>
+        <a class="btn-close-print" href="<?= BASE_URL ?>/pages/data_petugas.php" onclick="if (window.history.length > 1) { window.history.back(); return false; }">&larr; Kembali</a>
     </div>
 </div>
 

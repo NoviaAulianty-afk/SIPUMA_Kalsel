@@ -57,7 +57,7 @@ include __DIR__ . '/../includes/header.php';
         <a href="<?= BASE_URL ?>/export/excel_tahunan.php?year=<?= $filterYear ?>" class="btn btn-sm btn-outline-success btn-download-excel">
             <i class="bi bi-calendar-range me-1"></i> Excel Tahunan
         </a>
-        <a href="<?= BASE_URL ?>/export/print_monitoring_media.php?month=<?= $filterMonthStart ?>&month_end=<?= $filterMonthEnd ?>&year=<?= $filterYear ?>" target="_blank" class="btn btn-sm btn-secondary">
+        <a href="<?= BASE_URL ?>/export/print_monitoring_media.php?month=<?= $filterMonthStart ?>&month_end=<?= $filterMonthEnd ?>&year=<?= $filterYear ?>" class="btn btn-sm btn-secondary">
             <i class="bi bi-printer me-1"></i> Cetak
         </a>
     </div>

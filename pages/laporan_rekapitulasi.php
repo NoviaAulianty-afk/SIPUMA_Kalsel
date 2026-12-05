@@ -67,7 +67,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="page-subtitle">Matriks wilayah kerja &times; kategori, rekap lintas modul, serta sebaran kanal &bull; <?= htmlspecialchars($periodeLabel) ?></div>
     </div>
     <div class="d-flex gap-2 flex-wrap report-toolbar-actions">
-        <a href="<?= BASE_URL ?>/export/print_laporan_rekapitulasi.php?<?= $printQuery ?>" target="_blank" class="btn btn-sm btn-secondary">
+        <a href="<?= BASE_URL ?>/export/print_laporan_rekapitulasi.php?<?= $printQuery ?>" class="btn btn-sm btn-secondary">
             <i class="bi bi-printer me-1"></i> Cetak Resmi
         </a>
     </div>

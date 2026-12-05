@@ -34,7 +34,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="page-subtitle">Daftar lengkap profil petugas dan pengelola <?= APP_SHORT ?></div>
     </div>
     <div class="d-flex gap-2 flex-wrap report-toolbar-actions">
-        <a href="<?= BASE_URL ?>/export/print_data_petugas.php?role=<?= urlencode($roleFilter) ?>" target="_blank" class="btn btn-sm btn-secondary">
+        <a href="<?= BASE_URL ?>/export/print_data_petugas.php?role=<?= urlencode($roleFilter) ?>" class="btn btn-sm btn-secondary">
             <i class="bi bi-printer me-1"></i> Cetak
         </a>
         <?php if (isAdmin()): ?>

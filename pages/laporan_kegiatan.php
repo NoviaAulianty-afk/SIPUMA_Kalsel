@@ -114,7 +114,7 @@ include __DIR__ . '/../includes/header.php';
         </div>
     </div>
     <div class="d-flex gap-2 flex-wrap report-toolbar-actions">
-        <a href="<?= BASE_URL ?>/export/print_laporan_kegiatan.php?<?= htmlspecialchars($printQuery) ?>" target="_blank" class="btn btn-sm btn-secondary">
+        <a href="<?= BASE_URL ?>/export/print_laporan_kegiatan.php?<?= htmlspecialchars($printQuery) ?>" class="btn btn-sm btn-secondary">
             <i class="bi bi-printer me-1"></i> Cetak
         </a>
         <?php if (isAdmin()): ?>
@@ -253,7 +253,6 @@ include __DIR__ . '/../includes/header.php';
                         <td><?= htmlspecialchars($row['creator_nama']) ?></td>
                         <td class="text-center">
                             <a href="<?= BASE_URL ?>/export/print_berita_acara.php?id=<?= (int)$row['id'] ?>"
-                               target="_blank" rel="noopener"
                                class="btn btn-sm btn-outline-primary text-nowrap"
                                aria-label="Cetak berita acara kegiatan <?= htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES) ?>">
                                 <i class="bi bi-printer me-1"></i>Cetak Berita Acara

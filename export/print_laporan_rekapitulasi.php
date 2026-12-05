@@ -207,7 +207,7 @@ $printer = currentUser()['nama'] ?? '';
     <div class="toolbar-title">Pratinjau Cetak &mdash; Laporan Rekapitulasi &amp; Analisis Publikasi (<?= htmlspecialchars($periodeLabel) ?>)</div>
     <div class="toolbar-actions">
         <button type="button" class="btn-print" onclick="window.print()">Cetak</button>
-        <a href="javascript:window.close()" class="btn-close-print">Tutup</a>
+        <a href="<?= BASE_URL ?>/pages/laporan_rekapitulasi.php" onclick="if (window.history.length > 1) { window.history.back(); return false; }" class="btn-close-print">&larr; Kembali</a>
     </div>
 </div>
 
