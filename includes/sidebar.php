@@ -75,12 +75,6 @@ $adminItems = [
             <span>Dashboard Umum</span>
         </a>
 
-        <div class="sidebar-label">Publikasi &amp; Laporan</div>
-        <a href="<?= BASE_URL ?>/pages/input_data.php"
-           class="sidebar-link <?= $currentPage === 'input_data.php' ? 'active' : '' ?>">
-            <i class="bi bi-plus-circle"></i>
-            <span>Input Data Publikasi</span>
-        </a>
         <div class="sidebar-group <?= $settingActive ? 'open' : '' ?>">
             <button type="button" class="sidebar-link sidebar-group-toggle w-100 <?= $settingActive ? 'active' : '' ?>"
                     aria-expanded="<?= $settingActive ? 'true' : 'false' ?>"
@@ -102,6 +96,11 @@ $adminItems = [
         </div>
 
         <div class="sidebar-label">Administrasi</div>
+        <a href="<?= BASE_URL ?>/pages/input_data.php"
+           class="sidebar-link <?= $currentPage === 'input_data.php' ? 'active' : '' ?>">
+            <i class="bi bi-plus-circle"></i>
+            <span>Input Data Publikasi</span>
+        </a>
         <?php foreach ($adminItems as $item): ?>
         <a href="<?= $item['href'] ?>"
            class="sidebar-link <?= $currentPage === $item['page'] ? 'active' : '' ?>">
@@ -112,6 +111,11 @@ $adminItems = [
             <?php endif; ?>
         </a>
         <?php endforeach; ?>
+        <a href="<?= BASE_URL ?>/admin/monitoring.php"
+           class="sidebar-link <?= $currentPage === 'monitoring.php' ? 'active' : '' ?>">
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>Monitoring Pengguna</span>
+        </a>
         <?php else: ?>
         <?php foreach ($navItems as $item): ?>
         <a href="<?= $item['href'] ?>"
