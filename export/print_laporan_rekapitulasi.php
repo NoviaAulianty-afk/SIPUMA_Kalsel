@@ -34,8 +34,10 @@ $printer = currentUser()['nama'] ?? '';
 <title>Laporan Rekapitulasi &amp; Analisis Publikasi <?= htmlspecialchars($periodeLabel, ENT_QUOTES, 'UTF-8') ?></title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    body, input, button, table, th, td {
         font-family: Arial, sans-serif;
+    }
+    body {
         font-size: 10pt;
         color: #111;
         background: #e5e7eb;
@@ -104,19 +106,25 @@ $printer = currentUser()['nama'] ?? '';
         margin-bottom: 14px;
     }
     .doc-title h1 {
-        font-size: 12pt;
+        font-size: 12.5pt;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.4px;
+        color: #1e3a5f;
     }
     .doc-title .doc-sub {
         font-size: 10pt;
         margin-top: 3px;
+        color: #2563eb;
+        font-weight: 600;
     }
     .sec-heading {
         font-size: 10.5pt;
         font-weight: 700;
         margin: 14px 0 6px;
+        color: #1e3a5f;
+        border-left: 4px solid #2563eb;
+        padding-left: 8px;
     }
     table.rep-table {
         width: 100%;
@@ -131,14 +139,15 @@ $printer = currentUser()['nama'] ?? '';
         vertical-align: middle;
     }
     table.rep-table th {
-        background: #f1f5f9;
+        background: #1e3a5f;
+        color: #fff;
         font-weight: 700;
         text-align: center;
     }
     .text-center { text-align: center; }
     .text-end { text-align: right; }
     .fw-bold { font-weight: 700; }
-    .row-total { background: #f8fafc; font-weight: 700; }
+    .row-total { background: #eff6ff; color: #1e3a5f; font-weight: 700; }
     .two-col {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -146,14 +155,32 @@ $printer = currentUser()['nama'] ?? '';
         margin-top: 4px;
     }
     .signature-wrap {
-        width: 78mm;
+        width: 86mm;
         margin: 18px 0 0 auto;
         text-align: center;
         font-size: 10pt;
-        line-height: 1.45;
+        line-height: 1.5;
     }
-    .sig-space { height: 22mm; }
+    .sig-space { height: 24mm; }
     .sig-line { border-bottom: 1px solid #111; margin-bottom: 3px; }
+    .sig-input {
+        border: 0;
+        border-bottom: 1px dashed #94a3b8;
+        background: transparent;
+        font-family: Arial, sans-serif;
+        font-size: 10pt;
+        color: #111;
+        text-align: center;
+        outline: none;
+        padding: 1px 4px;
+    }
+    .sig-input:focus {
+        background: rgba(37, 99, 235, 0.06);
+        border-bottom-color: #2563eb;
+    }
+    .sig-date { width: 42mm; }
+    .sig-role { width: 100%; }
+    .sig-name { width: 100%; font-weight: 700; border-bottom: 0; }
     @media print {
         @page { size: A4 portrait; margin: 10mm; }
         body { background: #fff; padding: 0; }
@@ -165,7 +192,12 @@ $printer = currentUser()['nama'] ?? '';
             padding: 0;
             box-shadow: none;
         }
-        table.rep-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .sig-input { border-bottom-color: transparent; }
+        .sig-input::placeholder { color: transparent; }
+        .doc-title h1, .doc-title .doc-sub, .sec-heading, table.rep-table th, .row-total {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
     }
 </style>
 </head>
@@ -340,11 +372,11 @@ $printer = currentUser()['nama'] ?? '';
     </div>
 
     <div class="signature-wrap">
-        Banjarmasin, <?= date('d') . ' ' . (MONTHS_ID[(int)date('n')] ?? '') . ' ' . date('Y') ?><br>
-        Petugas Pengelola Data,
+        Banjarmasin, <input type="text" class="sig-input sig-date" value="<?= date('d') . ' ' . (MONTHS_ID[(int)date('n')] ?? '') . ' ' . date('Y') ?>"><br>
+        <input type="text" class="sig-input sig-role" value="Petugas Pengelola Data,">
         <div class="sig-space"></div>
         <div class="sig-line"></div>
-        <strong><?= htmlspecialchars($printer) ?></strong>
+        <input type="text" class="sig-input sig-name" placeholder="(Ketik nama penandatangan)">
     </div>
 </div>
 
