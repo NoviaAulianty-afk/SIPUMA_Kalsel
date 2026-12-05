@@ -149,11 +149,11 @@ $website = 'https://karantinaindonesia.go.id/kalimantan-selatan';
     }
     .signature {
         width: 86mm;
-        margin: 14mm 0 0 auto;
+        margin: 8mm 0 0 auto;
         text-align: center;
         line-height: 1.5;
     }
-    .signature-space { height: 25mm; }
+    .signature-space { height: 40mm; }
     .signature-line { border-bottom: 1px solid #111; margin-bottom: 1.5mm; }
     .sig-input {
         border: 0;
