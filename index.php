@@ -11,7 +11,7 @@ if (!headers_sent()) {
 
 if (isLoggedIn()) {
     header('Location: ' . BASE_URL . '/pages/dashboard.php');
-} else {
-    header('Location: ' . BASE_URL . '/login.php');
+    exit;
 }
-exit;
+
+require __DIR__ . '/login.php';
