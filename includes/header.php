@@ -33,11 +33,12 @@ if (
     <script>
     (function () {
         try {
-            <?php if (!empty($_SESSION['tab_auth_pending'])): ?>
-                <?php unset($_SESSION['tab_auth_pending']); ?>
-                sessionStorage.setItem('sipuma_tab_auth', <?= json_encode($_SESSION['tab_auth_token'] ?? '') ?>);
+            var expectedToken = <?= json_encode($_SESSION['tab_auth_token'] ?? '') ?>;
+            <?php if (!empty($_SESSION['tab_auth_window']) && time() <= (int)$_SESSION['tab_auth_window']): ?>
+                if (expectedToken) {
+                    sessionStorage.setItem('sipuma_tab_auth', expectedToken);
+                }
             <?php else: ?>
-                var expectedToken = <?= json_encode($_SESSION['tab_auth_token'] ?? '') ?>;
                 if (!expectedToken || sessionStorage.getItem('sipuma_tab_auth') !== expectedToken) {
                     window.location.replace(<?= json_encode(BASE_URL . '/logout.php') ?>);
                 }

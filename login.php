@@ -4,6 +4,12 @@ require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/auth.php';
 
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: Sat, 01 Jan 2000 00:00:00 GMT');
+}
+
 if (isLoggedIn()) {
     header('Location: ' . BASE_URL . '/pages/dashboard.php');
     exit;
@@ -33,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_role']           = $user['role'];
                 $_SESSION['user_is_super_admin'] = !empty($user['is_super_admin']) ? 1 : 0;
                 $_SESSION['tab_auth_token']      = bin2hex(random_bytes(16));
-                $_SESSION['tab_auth_pending']    = true;
+                $_SESSION['tab_auth_window']     = time() + 15;
                 csrfToken();
                 logActivity('login');
                 header('Location: ' . BASE_URL . '/pages/dashboard.php');
