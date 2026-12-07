@@ -77,7 +77,7 @@ $adminItems = [
         </a>
 
         <div class="sidebar-group <?= $settingActive ? 'open' : '' ?>">
-            <button type="button" class="sidebar-link sidebar-group-toggle w-100 <?= $settingActive ? 'active' : '' ?>"
+            <button type="button" class="sidebar-link sidebar-group-toggle w-100"
                     aria-expanded="<?= $settingActive ? 'true' : 'false' ?>"
                     aria-controls="settingGroupBody"
                     onclick="const group = this.closest('.sidebar-group'); group.classList.toggle('open'); this.setAttribute('aria-expanded', group.classList.contains('open'));">
