@@ -10,7 +10,11 @@ if (!headers_sent()) {
     header('Expires: Sat, 01 Jan 2000 00:00:00 GMT');
 }
 
-if (isLoggedIn()) {
+if (isset($_GET['success']) && isLoggedIn()) {
+    $_SESSION = [];
+    session_unset();
+    session_destroy();
+} elseif (isLoggedIn()) {
     header('Location: ' . BASE_URL . '/pages/dashboard.php');
     exit;
 }
