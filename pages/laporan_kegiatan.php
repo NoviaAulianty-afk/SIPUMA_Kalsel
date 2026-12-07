@@ -278,28 +278,10 @@ include __DIR__ . '/../includes/header.php';
                         <td>
                             <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
                             <?php
-                            $editAgendaUrl = BASE_URL . '/pages/edit_agenda_kegiatan.php?id=' . $row['id'] . '&' . $periodQuery
+                            $detailAgendaUrl = BASE_URL . '/pages/detail_laporan.php?type=agenda&id=' . $row['id'] . '&' . $periodQuery
                                 . ($kategoriFilter !== '' ? '&kategori_kegiatan_id=' . rawurlencode($kategoriFilter) : '');
-                            $tglKegiatanLabel = formatDate($row['tanggal_kegiatan'])
-                                . (!empty($row['tanggal_selesai']) && $row['tanggal_selesai'] !== $row['tanggal_kegiatan'] ? ' s/d ' . formatDate($row['tanggal_selesai']) : '')
-                                . (!empty($row['waktu']) ? ' (' . $row['waktu'] . ')' : '');
                             ?>
-                            <?= renderReportDetailButton(
-                                'Detail Laporan Kegiatan',
-                                $editAgendaUrl,
-                                [
-                                    ['label' => 'Nama Kegiatan', 'value' => $row['nama_kegiatan']],
-                                    ['label' => 'Tanggal & Waktu', 'value' => $tglKegiatanLabel],
-                                    ['label' => 'Lokasi', 'value' => $row['lokasi']],
-                                    ['label' => 'Kategori', 'value' => $row['kategori_kegiatan_nama'] ?? 'Belum diklasifikasikan'],
-                                    ['label' => 'Jenis Kegiatan', 'value' => $row['jenis_kegiatan'] ?? ''],
-                                    ['label' => 'Peserta', 'value' => $row['peserta'] ?? ''],
-                                    ['label' => 'Dokumentasi', 'value' => !empty($row['dokumentasi']) ? UPLOAD_URL . $row['dokumentasi'] : '', 'type' => 'image'],
-                                    ['label' => 'Keterangan', 'value' => $row['keterangan'] ?? ''],
-                                    ['label' => 'Penginput', 'value' => $row['creator_nama']],
-                                    ['label' => 'Status Verifikasi', 'value' => ucfirst($row['status_verifikasi'] ?? 'menunggu')],
-                                ]
-                            ) ?>
+                            <?= renderReportDetailLink($detailAgendaUrl) ?>
                             <button class="btn btn-sm btn-danger btn-action btn-delete"
                                 data-url="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=delete&id=<?= $row['id'] ?>"
                                 data-label="<?= htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES) ?>"

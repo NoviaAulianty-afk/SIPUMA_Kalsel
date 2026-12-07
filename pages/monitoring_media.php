@@ -165,18 +165,7 @@ include __DIR__ . '/../includes/header.php';
                     </td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailButton(
-                            'Detail Media Monitoring',
-                            BASE_URL . '/pages/edit_monitoring.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
-                            [
-                                ['label' => 'Judul Berita', 'value' => $row['judul_berita']],
-                                ['label' => 'Waktu Unggah', 'value' => formatDate($row['waktu_unggah'])],
-                                ['label' => 'Jenis Media', 'value' => ucfirst($row['jenis_media'])],
-                                ['label' => 'Jenis Publikasi', 'value' => ucfirst($row['jenis_publikasi'] ?? 'online')],
-                                ['label' => 'Bukti Link', 'value' => $row['bukti_link'] ?? '', 'type' => 'link'],
-                                ['label' => 'Bukti Gambar', 'value' => !empty($row['bukti_gambar']) ? UPLOAD_URL . $row['bukti_gambar'] : '', 'type' => 'image'],
-                            ]
-                        ) ?>
+                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=monitoring&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/media_monitoring.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_berita'], ENT_QUOTES) ?>">
@@ -239,17 +228,7 @@ include __DIR__ . '/../includes/header.php';
                     <td<?= empty($row['keterangan']) ? ' class="text-center"' : '' ?>><?= !empty($row['keterangan']) ? htmlspecialchars($row['keterangan']) : '-' ?></td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailButton(
-                            'Detail Analisis Isu Eksternal',
-                            BASE_URL . '/pages/edit_analisis.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
-                            [
-                                ['label' => 'Topik', 'value' => $row['topik']],
-                                ['label' => 'Waktu Unggah', 'value' => formatDate($row['waktu_unggah'])],
-                                ['label' => 'Bukti Link', 'value' => ($row['bukti_type'] === 'link' ? ($row['bukti_link'] ?? '') : ''), 'type' => 'link'],
-                                ['label' => 'Bukti Gambar', 'value' => ($row['bukti_type'] === 'gambar' && !empty($row['bukti_gambar'])) ? UPLOAD_URL . $row['bukti_gambar'] : '', 'type' => 'image'],
-                                ['label' => 'Keterangan', 'value' => $row['keterangan'] ?? ''],
-                            ]
-                        ) ?>
+                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=analisis&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/analisis_isu.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['topik'], ENT_QUOTES) ?>">

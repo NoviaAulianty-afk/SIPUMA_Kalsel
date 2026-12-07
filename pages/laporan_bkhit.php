@@ -167,15 +167,7 @@ include __DIR__ . '/../includes/header.php';
         <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['nomor_rilis'])?></td><td><?=htmlspecialchars($r['judul'])?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td><td class="text-center"><?=formatDate($r['tanggal_rilis'])?></td>
         <td class="text-center">
         <?php if (canAdminModifyCreator($pdo, (int)($r['created_by'] ?? 0))): ?>
-        <?= renderReportDetailButton(
-            'Detail Jumlah Rilis',
-            BASE_URL . '/pages/edit_rilis.php?id=' . $r['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
-            [
-                ['label' => 'Nomor Rilis', 'value' => $r['nomor_rilis']],
-                ['label' => 'Judul Rilis', 'value' => $r['judul']],
-                ['label' => 'Tanggal Rilis', 'value' => formatDate($r['tanggal_rilis'])],
-            ]
-        ) ?>
+        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=rilis&id=' . $r['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
         <button class="btn btn-sm btn-danger btn-action btn-delete" data-url="<?=BASE_URL?>/api/jumlah_rilis.php?action=delete&id=<?=$r['id']?>" data-label="<?=htmlspecialchars($r['nomor_rilis'],ENT_QUOTES)?>"><i class="bi bi-trash"></i></button>
         <?php else: ?>
         <span class="badge bg-light text-muted border" title="Data Admin Utama hanya dapat diubah oleh Admin Utama"><i class="bi bi-lock-fill me-1"></i>Admin Utama</span>
@@ -360,17 +352,7 @@ include __DIR__ . '/../includes/header.php';
                     <?php foreach ($items as $lr): ?>
                     <div class="d-flex justify-content-center align-items-center gap-1 mb-1">
                         <?php if (canAdminModifyCreator($pdo, (int)($lr['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailButton(
-                            'Detail Publikasi Luar Ruangan',
-                            BASE_URL . '/pages/edit_luar_ruangan.php?id=' . $lr['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
-                            [
-                                ['label' => 'Jenis Media', 'value' => ucwords(str_replace('_', ' ', $lr['jenis']))],
-                                ['label' => 'Tema', 'value' => $lr['tema']],
-                                ['label' => 'Jumlah', 'value' => (string)(int)$lr['jumlah']],
-                                ['label' => 'Bulan / Tahun', 'value' => (MONTHS_ID[(int)$lr['bulan']] ?? $lr['bulan']) . ' ' . $lr['tahun']],
-                            ],
-                            ''
-                        ) ?>
+                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=luar_ruangan&id=' . $lr['id'] . '&month=' . $filterMonth . '&year=' . $filterYear, '') ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete" data-url="<?=BASE_URL?>/api/luar_ruangan.php?action=delete&id=<?=$lr['id']?>" data-label="<?=htmlspecialchars($lr['tema'],ENT_QUOTES)?>"><i class="bi bi-trash"></i></button>
                         <?php else: ?>
                         <span class="badge bg-light text-muted border" title="Data Admin Utama hanya dapat diubah oleh Admin Utama"><i class="bi bi-lock-fill me-1"></i>Admin Utama</span>
