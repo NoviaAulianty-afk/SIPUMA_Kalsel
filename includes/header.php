@@ -29,6 +29,23 @@ if (
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle ?? APP_NAME) ?> — <?= APP_NAME ?></title>
+    <?php if (isLoggedIn()): ?>
+    <script>
+    (function () {
+        try {
+            <?php if (!empty($_SESSION['tab_auth_pending'])): ?>
+                <?php unset($_SESSION['tab_auth_pending']); ?>
+                sessionStorage.setItem('sipuma_tab_auth', <?= json_encode($_SESSION['tab_auth_token'] ?? '') ?>);
+            <?php else: ?>
+                var expectedToken = <?= json_encode($_SESSION['tab_auth_token'] ?? '') ?>;
+                if (!expectedToken || sessionStorage.getItem('sipuma_tab_auth') !== expectedToken) {
+                    window.location.replace(<?= json_encode(BASE_URL . '/logout.php') ?>);
+                }
+            <?php endif; ?>
+        } catch (e) {}
+    })();
+    </script>
+    <?php endif; ?>
     <!-- Bootstrap 5 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <!-- Bootstrap Icons -->
