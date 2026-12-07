@@ -4,6 +4,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/jenis_kegiatan.php';
 require_once __DIR__ . '/../includes/periode_helper.php';
+require_once __DIR__ . '/../includes/report_detail_modal.php';
 requireLogin();
 
 $pageTitle = 'Laporan Kegiatan';
@@ -276,7 +277,29 @@ include __DIR__ . '/../includes/header.php';
                         <?php if (isAdmin()): ?>
                         <td>
                             <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                            <a href="<?= BASE_URL ?>/pages/edit_agenda_kegiatan.php?id=<?= $row['id'] ?>&amp;<?= htmlspecialchars($periodQuery) ?><?= $kategoriFilter !== '' ? '&amp;kategori_kegiatan_id=' . rawurlencode($kategoriFilter) : '' ?>" class="btn btn-sm btn-warning btn-action me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <?php
+                            $editAgendaUrl = BASE_URL . '/pages/edit_agenda_kegiatan.php?id=' . $row['id'] . '&' . $periodQuery
+                                . ($kategoriFilter !== '' ? '&kategori_kegiatan_id=' . rawurlencode($kategoriFilter) : '');
+                            $tglKegiatanLabel = formatDate($row['tanggal_kegiatan'])
+                                . (!empty($row['tanggal_selesai']) && $row['tanggal_selesai'] !== $row['tanggal_kegiatan'] ? ' s/d ' . formatDate($row['tanggal_selesai']) : '')
+                                . (!empty($row['waktu']) ? ' (' . $row['waktu'] . ')' : '');
+                            ?>
+                            <?= renderReportDetailButton(
+                                'Detail Laporan Kegiatan',
+                                $editAgendaUrl,
+                                [
+                                    ['label' => 'Nama Kegiatan', 'value' => $row['nama_kegiatan']],
+                                    ['label' => 'Tanggal & Waktu', 'value' => $tglKegiatanLabel],
+                                    ['label' => 'Lokasi', 'value' => $row['lokasi']],
+                                    ['label' => 'Kategori', 'value' => $row['kategori_kegiatan_nama'] ?? 'Belum diklasifikasikan'],
+                                    ['label' => 'Jenis Kegiatan', 'value' => $row['jenis_kegiatan'] ?? ''],
+                                    ['label' => 'Peserta', 'value' => $row['peserta'] ?? ''],
+                                    ['label' => 'Dokumentasi', 'value' => !empty($row['dokumentasi']) ? UPLOAD_URL . $row['dokumentasi'] : '', 'type' => 'image'],
+                                    ['label' => 'Keterangan', 'value' => $row['keterangan'] ?? ''],
+                                    ['label' => 'Penginput', 'value' => $row['creator_nama']],
+                                    ['label' => 'Status Verifikasi', 'value' => ucfirst($row['status_verifikasi'] ?? 'menunggu')],
+                                ]
+                            ) ?>
                             <button class="btn btn-sm btn-danger btn-action btn-delete"
                                 data-url="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=delete&id=<?= $row['id'] ?>"
                                 data-label="<?= htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES) ?>"
@@ -297,4 +320,5 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
+<?php renderReportDetailModal(); ?>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

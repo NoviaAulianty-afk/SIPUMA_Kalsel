@@ -4,6 +4,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/report_link.php';
 require_once __DIR__ . '/../includes/periode_helper.php';
+require_once __DIR__ . '/../includes/report_detail_modal.php';
 requireLogin();
 $pageTitle = 'Laporan Publikasi Berita';
 $pdo = getDB();
@@ -172,7 +173,20 @@ include __DIR__ . '/../includes/header.php';
                     <td><span class="badge bg-info text-dark"><?= htmlspecialchars($row['category_nama']) ?></span></td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <a href="<?= BASE_URL ?>/pages/edit_berita.php?id=<?= $row['id'] ?>&month=<?= $filterMonth ?>&year=<?= $filterYear ?>" class="btn btn-sm btn-warning btn-action me-1"><i class="bi bi-pencil"></i></a>
+                        <?= renderReportDetailButton(
+                            'Detail Rekap Pemberitaan',
+                            BASE_URL . '/pages/edit_berita.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            [
+                                ['label' => 'Judul Berita', 'value' => $row['judul_berita']],
+                                ['label' => 'Waktu Unggah', 'value' => formatDate($row['waktu_unggah'])],
+                                ['label' => 'Wilayah Kerja', 'value' => $row['wilker_nama']],
+                                ['label' => 'Kategori', 'value' => $row['category_nama']],
+                                ['label' => 'Link Instagram', 'value' => $row['link_ig'] ?? '', 'type' => 'link'],
+                                ['label' => 'Link Facebook', 'value' => $row['link_fb'] ?? '', 'type' => 'link'],
+                                ['label' => 'Link Website', 'value' => $row['link_website'] ?? '', 'type' => 'link'],
+                                ['label' => 'Bukti Gambar', 'value' => !empty($row['bukti_gambar']) ? UPLOAD_URL . $row['bukti_gambar'] : '', 'type' => 'image'],
+                            ]
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/rekap_pemberitaan.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_berita'], ENT_QUOTES) ?>">
@@ -232,7 +246,18 @@ include __DIR__ . '/../includes/header.php';
                     <td class="text-center"><?= $row['link_tiktok'] ? '<a href="'.htmlspecialchars($row['link_tiktok']).'" target="_blank"><i class="bi bi-tiktok"></i></a>' : '-' ?></td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <a href="<?= BASE_URL ?>/pages/edit_ucapan.php?id=<?= $row['id'] ?>&month=<?= $filterMonth ?>&year=<?= $filterYear ?>" class="btn btn-sm btn-warning btn-action me-1"><i class="bi bi-pencil"></i></a>
+                        <?= renderReportDetailButton(
+                            'Detail Ucapan Selamat & Hari Besar',
+                            BASE_URL . '/pages/edit_ucapan.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            [
+                                ['label' => 'Judul Konten', 'value' => $row['judul_konten']],
+                                ['label' => 'Waktu Unggah', 'value' => formatDate($row['waktu_unggah'])],
+                                ['label' => 'Link Instagram', 'value' => $row['link_ig'] ?? '', 'type' => 'link'],
+                                ['label' => 'Link Facebook', 'value' => $row['link_fb'] ?? '', 'type' => 'link'],
+                                ['label' => 'Link TikTok', 'value' => $row['link_tiktok'] ?? '', 'type' => 'link'],
+                                ['label' => 'Bukti Gambar', 'value' => !empty($row['bukti_gambar']) ? UPLOAD_URL . $row['bukti_gambar'] : '', 'type' => 'image'],
+                            ]
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/ucapan.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_konten'], ENT_QUOTES) ?>">
@@ -302,7 +327,19 @@ include __DIR__ . '/../includes/header.php';
                     <td class="text-center"><?= $row['link_youtube'] ? '<a href="'.htmlspecialchars($row['link_youtube']).'" target="_blank"><i class="bi bi-youtube text-danger"></i></a>' : '-' ?></td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <a href="<?= BASE_URL ?>/pages/edit_kehumasan.php?id=<?= $row['id'] ?>&month=<?= $filterMonth ?>&year=<?= $filterYear ?>" class="btn btn-sm btn-warning btn-action me-1"><i class="bi bi-pencil"></i></a>
+                        <?= renderReportDetailButton(
+                            'Detail Produk Kehumasan',
+                            BASE_URL . '/pages/edit_kehumasan.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            [
+                                ['label' => 'Judul Kegiatan', 'value' => $row['judul_kegiatan']],
+                                ['label' => 'Waktu', 'value' => formatDate($row['waktu'])],
+                                ['label' => 'Foto Hasil Kegiatan', 'value' => !empty($row['hasil_kegiatan_foto']) ? UPLOAD_URL . $row['hasil_kegiatan_foto'] : '', 'type' => 'image'],
+                                ['label' => 'Link Instagram', 'value' => $row['link_ig'] ?? '', 'type' => 'link'],
+                                ['label' => 'Link Facebook', 'value' => $row['link_fb'] ?? '', 'type' => 'link'],
+                                ['label' => 'Link TikTok', 'value' => $row['link_tiktok'] ?? '', 'type' => 'link'],
+                                ['label' => 'Link YouTube', 'value' => $row['link_youtube'] ?? '', 'type' => 'link'],
+                            ]
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/produk_kehumasan.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_kegiatan'], ENT_QUOTES) ?>">
@@ -357,7 +394,16 @@ include __DIR__ . '/../includes/header.php';
                     </td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <a href="<?= BASE_URL ?>/pages/edit_internal.php?id=<?= $row['id'] ?>&month=<?= $filterMonth ?>&year=<?= $filterYear ?>" class="btn btn-sm btn-warning btn-action me-1"><i class="bi bi-pencil"></i></a>
+                        <?= renderReportDetailButton(
+                            'Detail Komunikasi Internal',
+                            BASE_URL . '/pages/edit_internal.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            [
+                                ['label' => 'Judul Kegiatan', 'value' => $row['judul_kegiatan']],
+                                ['label' => 'Tanggal Kegiatan', 'value' => !empty($row['tanggal_kegiatan']) ? formatDate($row['tanggal_kegiatan']) : '-'],
+                                ['label' => 'Jumlah', 'value' => (int)$row['jumlah'] === 0 ? '-' : (string)(int)$row['jumlah']],
+                                ['label' => 'Link Hasil Kegiatan', 'value' => $row['link_hasil_kegiatan'] ?? '', 'type' => 'link'],
+                            ]
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/komunikasi_internal.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_kegiatan'], ENT_QUOTES) ?>">
@@ -412,7 +458,16 @@ include __DIR__ . '/../includes/header.php';
                     </td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <a href="<?= BASE_URL ?>/pages/edit_insight_medsos.php?id=<?= $row['id'] ?>&month=<?= $filterMonth ?>&year=<?= $filterYear ?>" class="btn btn-sm btn-warning btn-action me-1"><i class="bi bi-pencil"></i></a>
+                        <?= renderReportDetailButton(
+                            'Detail Insight Akun Media Sosial',
+                            BASE_URL . '/pages/edit_insight_medsos.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            [
+                                ['label' => 'Platform', 'value' => $row['platform']],
+                                ['label' => 'Tanggal Kegiatan', 'value' => !empty($row['tanggal_kegiatan']) ? formatDate($row['tanggal_kegiatan']) : '-'],
+                                ['label' => 'Jumlah', 'value' => (int)$row['jumlah'] === 0 ? '-' : (string)(int)$row['jumlah']],
+                                ['label' => 'Link Hasil Kegiatan', 'value' => $row['link_hasil_kegiatan'] ?? '', 'type' => 'link'],
+                            ]
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/insight_akun_media_sosial.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['platform'], ENT_QUOTES, 'UTF-8') ?>">
@@ -698,4 +753,5 @@ window.addEventListener('load', function(){
 });
 </script>
 
+<?php renderReportDetailModal(); ?>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
