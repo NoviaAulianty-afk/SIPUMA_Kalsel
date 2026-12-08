@@ -40,7 +40,7 @@ if (
                 }
             <?php else: ?>
                 if (!expectedToken || sessionStorage.getItem('sipuma_tab_auth') !== expectedToken) {
-                    window.location.replace(<?= json_encode(BASE_URL . '/logout.php') ?>);
+                    window.location.replace(<?= json_encode(BASE_URL . '/logout.php?silent=1') ?>);
                 }
             <?php endif; ?>
         } catch (e) {}

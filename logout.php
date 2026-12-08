@@ -32,5 +32,9 @@ if (!headers_sent()) {
     header('Expires: Sat, 01 Jan 2000 00:00:00 GMT');
 }
 
-header('Location: ' . BASE_URL . '/login.php?success=' . urlencode('Anda berhasil keluar. Silakan login kembali untuk masuk.'));
+if (!empty($_GET['silent'])) {
+    header('Location: ' . BASE_URL . '/login.php');
+} else {
+    header('Location: ' . BASE_URL . '/login.php?success=' . urlencode('Anda berhasil keluar. Silakan login kembali untuk masuk.'));
+}
 exit;
