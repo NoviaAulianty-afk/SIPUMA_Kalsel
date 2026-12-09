@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <div class="login-app-subtitle">
                 <?= APP_FULL_NAME ?><br>
-                Masuk untuk mengakses sistem
+                Sistem Pelaporan Internal (PKL Uniska 2026) &bull; Khusus petugas terdaftar BKHIT Kalsel
             </div>
         </div>
 
