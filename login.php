@@ -62,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Login — <?= APP_NAME ?></title>
     <script>try { sessionStorage.removeItem('sipuma_tab_auth'); } catch (e) {}</script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
@@ -171,6 +172,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="login-version">
             <?= APP_NAME ?> v<?= APP_VERSION ?> &copy; <?= date('Y') ?> BKHIT Kalsel
+            <div class="mt-2">
+                <a href="<?= BASE_URL ?>/" class="text-decoration-none small" style="color:rgba(255,255,255,0.65);">
+                    <i class="bi bi-arrow-left me-1"></i>Kembali ke Beranda
+                </a>
+            </div>
         </div>
     </div>
 
