@@ -173,7 +173,10 @@ include __DIR__ . '/../includes/header.php';
                     <td><span class="badge bg-info text-dark"><?= htmlspecialchars($row['category_nama']) ?></span></td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=berita&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
+                        <?= renderReportDetailLink(
+                            BASE_URL . '/pages/detail_laporan.php?type=berita&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            BASE_URL . '/pages/edit_berita.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/rekap_pemberitaan.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_berita'], ENT_QUOTES) ?>">
@@ -233,7 +236,10 @@ include __DIR__ . '/../includes/header.php';
                     <td class="text-center"><?= $row['link_tiktok'] ? '<a href="'.htmlspecialchars($row['link_tiktok']).'" target="_blank"><i class="bi bi-tiktok"></i></a>' : '-' ?></td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=ucapan&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
+                        <?= renderReportDetailLink(
+                            BASE_URL . '/pages/detail_laporan.php?type=ucapan&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            BASE_URL . '/pages/edit_ucapan.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/ucapan.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_konten'], ENT_QUOTES) ?>">
@@ -303,7 +309,10 @@ include __DIR__ . '/../includes/header.php';
                     <td class="text-center"><?= $row['link_youtube'] ? '<a href="'.htmlspecialchars($row['link_youtube']).'" target="_blank"><i class="bi bi-youtube text-danger"></i></a>' : '-' ?></td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=kehumasan&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
+                        <?= renderReportDetailLink(
+                            BASE_URL . '/pages/detail_laporan.php?type=kehumasan&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            BASE_URL . '/pages/edit_kehumasan.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/produk_kehumasan.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_kegiatan'], ENT_QUOTES) ?>">
@@ -358,7 +367,10 @@ include __DIR__ . '/../includes/header.php';
                     </td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=internal&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
+                        <?= renderReportDetailLink(
+                            BASE_URL . '/pages/detail_laporan.php?type=internal&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            BASE_URL . '/pages/edit_internal.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/komunikasi_internal.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_kegiatan'], ENT_QUOTES) ?>">
@@ -413,7 +425,10 @@ include __DIR__ . '/../includes/header.php';
                     </td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=insight_medsos&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
+                        <?= renderReportDetailLink(
+                            BASE_URL . '/pages/detail_laporan.php?type=insight_medsos&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            BASE_URL . '/pages/edit_insight_medsos.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/insight_akun_media_sosial.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['platform'], ENT_QUOTES, 'UTF-8') ?>">

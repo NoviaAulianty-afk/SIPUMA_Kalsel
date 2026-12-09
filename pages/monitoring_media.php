@@ -165,7 +165,10 @@ include __DIR__ . '/../includes/header.php';
                     </td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=monitoring&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
+                        <?= renderReportDetailLink(
+                            BASE_URL . '/pages/detail_laporan.php?type=monitoring&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            BASE_URL . '/pages/edit_monitoring.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/media_monitoring.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['judul_berita'], ENT_QUOTES) ?>">
@@ -228,7 +231,10 @@ include __DIR__ . '/../includes/header.php';
                     <td<?= empty($row['keterangan']) ? ' class="text-center"' : '' ?>><?= !empty($row['keterangan']) ? htmlspecialchars($row['keterangan']) : '-' ?></td>
                     <td>
                         <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
-                        <?= renderReportDetailLink(BASE_URL . '/pages/detail_laporan.php?type=analisis&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear) ?>
+                        <?= renderReportDetailLink(
+                            BASE_URL . '/pages/detail_laporan.php?type=analisis&id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear,
+                            BASE_URL . '/pages/edit_analisis.php?id=' . $row['id'] . '&month=' . $filterMonth . '&year=' . $filterYear
+                        ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete"
                             data-url="<?= BASE_URL ?>/api/analisis_isu.php?action=delete&id=<?= $row['id'] ?>"
                             data-label="<?= htmlspecialchars($row['topik'], ENT_QUOTES) ?>">

@@ -1,8 +1,15 @@
 <?php
 // includes/report_detail_modal.php
 
-function renderReportDetailLink(string $detailUrl, string $extraClass = 'me-1'): string
+function renderReportDetailLink(string $detailUrl, string $editUrl = '', string $extraClass = 'me-1'): string
 {
+    if (!isAdmin() && $editUrl !== '') {
+        $safeEditUrl = htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8');
+        $cls         = trim('btn btn-sm btn-warning btn-action ' . $extraClass);
+
+        return '<a href="' . $safeEditUrl . '" class="' . $cls . '" title="Edit"><i class="bi bi-pencil"></i></a>';
+    }
+
     $safeUrl = htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8');
     $cls     = trim('btn btn-sm btn-info text-white btn-action ' . $extraClass);
 
