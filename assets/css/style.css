@@ -1275,7 +1275,13 @@ a:hover { text-decoration: none; }
     #sidebar {
         transform: translateX(-100%);
         z-index: 1050;
-        height: calc(100dvh - var(--topbar-height, 64px));
+        min-height: 0;
+        height: calc(100dvh - var(--topbar-height));
+        max-height: calc(100dvh - var(--topbar-height));
+    }
+
+    #sidebar .sidebar-footer {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     }
 
     #sidebar.mobile-open {
