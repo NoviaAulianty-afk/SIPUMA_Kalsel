@@ -202,6 +202,7 @@ function getLaporanRekapitulasiData(
         'TikTok'    => (int)($p2['tt_cnt'] ?? 0) + (int)($p3['tt_cnt'] ?? 0),
         'YouTube'   => (int)($p3['yt_cnt'] ?? 0),
     ];
+    arsort($platforms);
 
     // 4. Sebaran Jenis Media & Jenis Publikasi (Media Eksternal)
     $jenisMedia = ['nasional' => 0, 'lokal' => 0, 'internasional' => 0, 'radio' => 0];
@@ -215,6 +216,7 @@ function getLaporanRekapitulasiData(
         $k = (string)$r['jenis_media'];
         $jenisMedia[$k] = (int)$r['cnt'];
     }
+    arsort($jenisMedia);
 
     $jenisPublikasi = ['online' => 0, 'cetak' => 0, 'radio' => 0, 'televisi' => 0, 'youtube' => 0];
     $stJp = $pdo->prepare(
@@ -227,6 +229,7 @@ function getLaporanRekapitulasiData(
         $k = (string)$r['jenis_publikasi'];
         $jenisPublikasi[$k] = (int)$r['cnt'];
     }
+    arsort($jenisPublikasi);
 
     return [
         'categories'        => $categories,

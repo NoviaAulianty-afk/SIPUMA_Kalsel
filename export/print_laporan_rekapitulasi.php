@@ -356,17 +356,17 @@ $printer = currentUser()['nama'] ?? '';
                 <?php
                 $jmKeys = ['nasional' => 'Nasional', 'lokal' => 'Lokal', 'internasional' => 'Internasional', 'radio' => 'Radio'];
                 $jpKeys = ['online' => 'Online', 'cetak' => 'Cetak', 'radio' => 'Radio', 'televisi' => 'Televisi', 'youtube' => 'YouTube'];
-                $jmList = array_keys($jmKeys);
-                $jpList = array_keys($jpKeys);
+                $jmList = array_keys($rekapData['jenis_media']);
+                $jpList = array_keys($rekapData['jenis_publikasi']);
                 $maxRows = max(count($jmList), count($jpList));
                 for ($r = 0; $r < $maxRows; $r++):
                     $jmK = $jmList[$r] ?? null;
                     $jpK = $jpList[$r] ?? null;
                 ?>
                 <tr>
-                    <td><?= $jmK ? htmlspecialchars($jmKeys[$jmK]) : '-' ?></td>
+                    <td><?= $jmK ? htmlspecialchars($jmKeys[$jmK] ?? ucfirst($jmK)) : '-' ?></td>
                     <td class="text-center"><?= $jmK ? number_format($rekapData['jenis_media'][$jmK] ?? 0) : '-' ?></td>
-                    <td><?= $jpK ? htmlspecialchars($jpKeys[$jpK]) : '-' ?></td>
+                    <td><?= $jpK ? htmlspecialchars($jpKeys[$jpK] ?? ucfirst($jpK)) : '-' ?></td>
                     <td class="text-center"><?= $jpK ? number_format($rekapData['jenis_publikasi'][$jpK] ?? 0) : '-' ?></td>
                 </tr>
                 <?php endfor; ?>
