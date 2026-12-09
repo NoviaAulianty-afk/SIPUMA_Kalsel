@@ -61,7 +61,14 @@ foreach ($rekapData['categories'] as $idx => $cat) {
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="d-flex justify-content-between align-items-center mb-4 report-page-header">
+<style>
+.rekap-chart-box { position: relative; width: 100%; height: 260px; }
+@media (max-width: 576px) {
+    .rekap-chart-box { height: 220px; }
+}
+</style>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 report-page-header">
     <div>
         <h4 class="page-title mb-0">Laporan Rekapitulasi &amp; Analisis Publikasi</h4>
         <div class="page-subtitle">Matriks wilayah kerja &times; kategori, rekap lintas modul, serta sebaran kanal &bull; <?= htmlspecialchars($periodeLabel) ?></div>
@@ -108,7 +115,7 @@ include __DIR__ . '/../includes/header.php';
                 <strong>Grafik Tren Output Lintas Modul</strong>
             </div>
             <div class="card-body">
-                <div style="height:260px;">
+                <div class="rekap-chart-box">
                     <canvas id="chartMonthlyTrend"></canvas>
                 </div>
             </div>
@@ -121,7 +128,7 @@ include __DIR__ . '/../includes/header.php';
                 <strong>Grafik Matriks Wilker &times; Kategori</strong>
             </div>
             <div class="card-body">
-                <div style="height:260px;">
+                <div class="rekap-chart-box">
                     <canvas id="chartWilkerMatrix"></canvas>
                 </div>
             </div>
@@ -245,6 +252,7 @@ include __DIR__ . '/../includes/header.php';
                 <i class="bi bi-share icon-amber me-2"></i><strong>C.1. Sebaran Kanal Publikasi Internal</strong>
             </div>
             <div class="card-body p-0">
+                <div class="table-responsive">
                 <table class="table table-hover table-bordered mb-0 align-middle">
                     <thead class="table-light">
                         <tr>
@@ -267,6 +275,7 @@ include __DIR__ . '/../includes/header.php';
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>
@@ -276,6 +285,7 @@ include __DIR__ . '/../includes/header.php';
                 <i class="bi bi-broadcast-pin icon-success me-2"></i><strong>C.2. Komposisi Media Eksternal (Monitoring)</strong>
             </div>
             <div class="card-body p-0">
+                <div class="table-responsive">
                 <table class="table table-hover table-bordered mb-0 align-middle">
                     <thead class="table-light">
                         <tr>
@@ -305,6 +315,7 @@ include __DIR__ . '/../includes/header.php';
                         <?php endfor; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>
