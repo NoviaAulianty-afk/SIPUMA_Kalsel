@@ -31,19 +31,22 @@ if (isLoggedIn()) {
             --blue-600: #2563eb;
             --amber-400: #fbbf24;
         }
+        html, body {
+            overflow-x: clip;
+        }
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
             color: #1e293b;
             background: #f8fafc;
         }
         .landing-nav {
-            background: rgba(15, 23, 42, 0.96);
+            background: rgba(15, 23, 42, 0.98);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
         .brand-logo {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             object-fit: contain;
         }
         .brand-title {
@@ -58,9 +61,7 @@ if (isLoggedIn()) {
         .hero-section {
             background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
             color: #fff;
-            padding: 5.5rem 0 4.5rem;
-            position: relative;
-            overflow: hidden;
+            padding: 3.5rem 0;
         }
         .hero-badge {
             display: inline-flex;
@@ -71,20 +72,20 @@ if (isLoggedIn()) {
             border: 1px solid rgba(251, 191, 36, 0.35);
             padding: 6px 14px;
             border-radius: 999px;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 600;
         }
         .hero-card {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 16px;
-            padding: 1.75rem;
+            padding: 1.5rem;
         }
         .feature-card {
             border: 1px solid #e2e8f0;
             border-radius: 14px;
             background: #fff;
-            padding: 1.5rem;
+            padding: 1.35rem;
             height: 100%;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
@@ -93,31 +94,63 @@ if (isLoggedIn()) {
             box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
         }
         .feature-icon {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 10px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
-            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            margin-bottom: 0.85rem;
         }
         .info-box {
             background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
-            padding: 1.75rem;
+            padding: 1.5rem;
+        }
+        .contact-icon-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--navy-800);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .contact-icon-btn:hover,
+        .contact-icon-btn.active {
+            background: var(--blue-600);
+            border-color: var(--blue-600);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .contact-detail-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            font-size: 0.9rem;
         }
         footer.landing-footer {
             background: var(--navy-900);
             color: rgba(255, 255, 255, 0.72);
-            font-size: 0.875rem;
+            font-size: 0.85rem;
+        }
+        @media (max-width: 575.98px) {
+            .hero-section { padding: 2.5rem 0; }
+            .hero-card, .info-box { padding: 1.2rem; }
         }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark fixed-top landing-nav">
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top landing-nav">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="<?= BASE_URL ?>/">
             <img src="<?= BASE_URL ?>/assets/img/logo-karantina.png" alt="Logo BKHIT Kalsel" class="brand-logo">
@@ -127,32 +160,27 @@ if (isLoggedIn()) {
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="landingNavbar">
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 my-2 my-lg-0">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 py-2 py-lg-0">
                 <li class="nav-item"><a class="nav-link" href="#tentang">Tentang</a></li>
                 <li class="nav-item"><a class="nav-link" href="#fitur">Fitur Utama</a></li>
                 <li class="nav-item"><a class="nav-link" href="#kontak">Informasi &amp; Kontak</a></li>
-                <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-                    <a href="<?= BASE_URL ?>/login.php" class="btn btn-warning btn-sm fw-semibold px-3">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>Masuk ke Sistem
-                    </a>
-                </li>
             </ul>
         </div>
     </div>
 </nav>
 
 <header class="hero-section">
-    <div class="container pt-4">
+    <div class="container">
         <div class="row align-items-center g-4">
-            <div class="col-lg-7">
+            <div class="col-12 col-lg-7">
                 <div class="hero-badge mb-3">
                     <i class="bi bi-shield-check"></i>
                     <span>Sistem Informasi Internal &bull; BKHIT Kalimantan Selatan</span>
                 </div>
-                <h1 class="display-5 fw-bold mb-3">
+                <h1 class="display-6 fw-bold mb-2">
                     <span style="color:var(--amber-400)">SIPUMA</span> KALSEL
                 </h1>
-                <p class="lead text-light opacity-90 mb-3">
+                <p class="fs-5 text-light opacity-90 mb-3">
                     <?= APP_FULL_NAME ?>
                 </p>
                 <p class="text-light opacity-75 mb-4" style="max-width:600px;">
@@ -162,17 +190,17 @@ if (isLoggedIn()) {
                 </p>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="<?= BASE_URL ?>/login.php" class="btn btn-warning btn-lg fw-semibold px-4">
-                        <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Sistem
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
                     </a>
                     <a href="#fitur" class="btn btn-outline-light btn-lg px-4">
                         <i class="bi bi-grid me-2"></i>Lihat Fitur
                     </a>
                 </div>
             </div>
-            <div class="col-lg-5">
+            <div class="col-12 col-lg-5">
                 <div class="hero-card">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <img src="<?= BASE_URL ?>/assets/img/logo-karantina.png" alt="Logo Badan Karantina Indonesia" style="width:54px;height:54px;object-fit:contain;">
+                        <img src="<?= BASE_URL ?>/assets/img/logo-karantina.png" alt="Logo Badan Karantina Indonesia" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;">
                         <div>
                             <div class="fw-bold text-white">Badan Karantina Indonesia</div>
                             <div class="small text-light opacity-75"><?= APP_INSTANSI ?></div>
@@ -193,27 +221,23 @@ if (isLoggedIn()) {
 
 <section id="tentang" class="py-5">
     <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <div class="info-box">
-                    <div class="row align-items-center g-4">
-                        <div class="col-md-8">
-                            <span class="badge bg-primary-subtle text-primary mb-2">Tentang Aplikasi</span>
-                            <h2 class="h4 fw-bold mb-2">Digitalisasi Dokumentasi Publikasi &amp; Kehumasan</h2>
-                            <p class="text-secondary mb-0">
-                                <?= APP_NAME ?> dikembangkan untuk membantu petugas kehumasan, admin pengelola, dan pimpinan
-                                dalam mendokumentasikan seluruh aktivitas publikasi (berita website, media sosial resmi,
-                                siaran pers/rilis, publikasi luar ruangan, serta agenda kegiatan) secara terstruktur, akurat,
-                                dan mudah dievaluasi per periode.
-                            </p>
-                        </div>
-                        <div class="col-md-4 text-md-end">
-                            <div class="p-3 rounded-3 bg-light border text-start">
-                                <div class="small text-muted">Status Akses</div>
-                                <div class="fw-bold text-dark">Khusus Petugas / Internal</div>
-                                <div class="small text-secondary mt-1">Memerlukan akun terdaftar untuk masuk ke dashboard pengelolaan data.</div>
-                            </div>
-                        </div>
+        <div class="info-box">
+            <div class="row align-items-center g-4">
+                <div class="col-12 col-md-8">
+                    <span class="badge bg-primary-subtle text-primary mb-2">Tentang Aplikasi</span>
+                    <h2 class="h4 fw-bold mb-2">Digitalisasi Dokumentasi Publikasi &amp; Kehumasan</h2>
+                    <p class="text-secondary mb-0">
+                        <?= APP_NAME ?> dikembangkan untuk membantu petugas kehumasan, admin pengelola, dan pimpinan
+                        dalam mendokumentasikan seluruh aktivitas publikasi (berita website, media sosial resmi,
+                        siaran pers/rilis, publikasi luar ruangan, serta agenda kegiatan) secara terstruktur, akurat,
+                        dan mudah dievaluasi per periode.
+                    </p>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="p-3 rounded-3 bg-light border">
+                        <div class="small text-muted">Status Akses</div>
+                        <div class="fw-bold text-dark">Khusus Petugas / Internal</div>
+                        <div class="small text-secondary mt-1">Memerlukan akun terdaftar untuk masuk ke dashboard pengelolaan data.</div>
                     </div>
                 </div>
             </div>
@@ -228,43 +252,43 @@ if (isLoggedIn()) {
             <h2 class="h3 fw-bold">Fitur Utama <?= APP_NAME ?></h2>
             <p class="text-secondary mb-0">Dirancang sesuai kebutuhan pelaporan kehumasan <?= APP_SHORT ?></p>
         </div>
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-4">
+        <div class="row g-3 g-md-4">
+            <div class="col-12 col-md-6 col-lg-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-primary-subtle text-primary"><i class="bi bi-newspaper"></i></div>
                     <h3 class="h6 fw-bold">Laporan Kehumasan</h3>
                     <p class="small text-secondary mb-0">Pencatatan rekap pemberitaan, ucapan hari besar, produk kehumasan, komunikasi internal, dan insight media sosial.</p>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-success-subtle text-success"><i class="bi bi-broadcast-pin"></i></div>
                     <h3 class="h6 fw-bold">Monitoring &amp; Analisis Media</h3>
                     <p class="small text-secondary mb-0">Pemantauan pemberitaan media eksternal (nasional, lokal, internasional, radio) serta catatan analisis isu eksternal.</p>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-warning-subtle text-warning"><i class="bi bi-file-earmark-text"></i></div>
                     <h3 class="h6 fw-bold">Laporan Publikasi BKHIT</h3>
                     <p class="small text-secondary mb-0">Penyusunan Nota Dinas laporan publikasi bulanan beserta rekap jumlah rilis dan publikasi luar ruangan.</p>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-info-subtle text-info"><i class="bi bi-journal-check"></i></div>
                     <h3 class="h6 fw-bold">Agenda &amp; Berita Acara</h3>
                     <p class="small text-secondary mb-0">Pengajuan agenda kegiatan, verifikasi admin, dan cetak Berita Acara resmi berkop surat untuk setiap kegiatan.</p>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-secondary-subtle text-dark"><i class="bi bi-bar-chart-line"></i></div>
                     <h3 class="h6 fw-bold">Laporan Rekapitulasi</h3>
                     <p class="small text-secondary mb-0">Matriks Wilayah Kerja &times; Kategori Berita, tren bulanan lintas modul, serta sebaran kanal publikasi siap cetak.</p>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-4">
                 <div class="feature-card">
                     <div class="feature-icon bg-danger-subtle text-danger"><i class="bi bi-shield-lock"></i></div>
                     <h3 class="h6 fw-bold">Hak Akses Terpisah</h3>
@@ -278,19 +302,33 @@ if (isLoggedIn()) {
 <section id="kontak" class="py-5">
     <div class="container">
         <div class="row g-4 align-items-stretch">
-            <div class="col-lg-7">
-                <div class="info-box h-100">
-                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-building me-2 text-primary"></i>Informasi Instansi</h2>
-                    <p class="mb-2 fw-semibold"><?= APP_INSTANSI ?></p>
-                    <ul class="list-unstyled small text-secondary d-grid gap-2 mb-0">
-                        <li><i class="bi bi-geo-alt me-2 text-primary"></i>Jl. Mayjend Sutoyo S. No. 1134, Banjarmasin 70118, Kalimantan Selatan</li>
-                        <li><i class="bi bi-telephone me-2 text-primary"></i>(0511) 3361334, 3353980</li>
-                        <li><i class="bi bi-envelope me-2 text-primary"></i>karantinaselatan@karantinaindonesia.go.id</li>
-                        <li><i class="bi bi-globe me-2 text-primary"></i><a href="https://karantinaselatan.karantinaindonesia.go.id" target="_blank" rel="noopener noreferrer">https://karantinaselatan.karantinaindonesia.go.id</a></li>
-                    </ul>
+            <div class="col-12 col-lg-7">
+                <div class="info-box h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1"><i class="bi bi-building me-2 text-primary"></i>Informasi Instansi</h2>
+                        <p class="mb-3 text-secondary small"><?= APP_INSTANSI ?> &mdash; klik ikon untuk melihat detail kontak:</p>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button type="button" class="contact-icon-btn" data-contact-key="alamat" title="Alamat" aria-label="Alamat">
+                                <i class="bi bi-geo-alt"></i>
+                            </button>
+                            <button type="button" class="contact-icon-btn" data-contact-key="telepon" title="Telepon" aria-label="Telepon">
+                                <i class="bi bi-telephone"></i>
+                            </button>
+                            <button type="button" class="contact-icon-btn" data-contact-key="email" title="Email" aria-label="Email">
+                                <i class="bi bi-envelope"></i>
+                            </button>
+                            <button type="button" class="contact-icon-btn" data-contact-key="website" title="Website Resmi" aria-label="Website Resmi">
+                                <i class="bi bi-globe"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="contactDetailBox" class="contact-detail-panel d-none">
+                        <div class="small text-muted fw-semibold" id="contactDetailLabel"></div>
+                        <div class="mt-1 text-dark text-break" id="contactDetailValue"></div>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-5">
+            <div class="col-12 col-lg-5">
                 <div class="info-box h-100 d-flex flex-column justify-content-between">
                     <div>
                         <h2 class="h5 fw-bold mb-2"><i class="bi bi-info-circle me-2 text-primary"></i>Catatan Penggunaan</h2>
@@ -302,7 +340,7 @@ if (isLoggedIn()) {
                     </div>
                     <div>
                         <a href="<?= BASE_URL ?>/login.php" class="btn btn-primary w-100 fw-semibold">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Lanjut ke Halaman Login
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
                         </a>
                     </div>
                 </div>
@@ -312,12 +350,71 @@ if (isLoggedIn()) {
 </section>
 
 <footer class="landing-footer py-4">
-    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center text-center text-md-start gap-2">
         <div>&copy; <?= date('Y') ?> <?= APP_NAME ?> &mdash; <?= APP_INSTANSI ?></div>
         <div>Created by Novia Aulianty | PKL Uniska 2026</div>
     </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const contactInfo = {
+        alamat: {
+            label: 'Alamat Kantor',
+            html: 'Jl. Mayjend Sutoyo S. No. 1134, Banjarmasin 70118, Kalimantan Selatan'
+        },
+        telepon: {
+            label: 'Nomor Telepon',
+            html: '<a href="tel:05113361334" class="text-decoration-none">(0511) 3361334</a>, <a href="tel:05113353980" class="text-decoration-none">3353980</a>'
+        },
+        email: {
+            label: 'Email Resmi',
+            html: '<a href="mailto:karantinaselatan@karantinaindonesia.go.id" class="text-decoration-none">karantinaselatan@karantinaindonesia.go.id</a>'
+        },
+        website: {
+            label: 'Website Resmi',
+            html: '<a href="https://karantinaselatan.karantinaindonesia.go.id" target="_blank" rel="noopener noreferrer" class="text-decoration-none">https://karantinaselatan.karantinaindonesia.go.id</a>'
+        }
+    };
+
+    const buttons = document.querySelectorAll('.contact-icon-btn');
+    const box = document.getElementById('contactDetailBox');
+    const labelEl = document.getElementById('contactDetailLabel');
+    const valueEl = document.getElementById('contactDetailValue');
+
+    buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const key = btn.getAttribute('data-contact-key');
+            const isAlreadyActive = btn.classList.contains('active');
+
+            buttons.forEach(function (b) { b.classList.remove('active'); });
+
+            if (isAlreadyActive) {
+                box.classList.add('d-none');
+                return;
+            }
+
+            const item = contactInfo[key];
+            if (!item) return;
+
+            btn.classList.add('active');
+            labelEl.textContent = item.label;
+            valueEl.innerHTML = item.html;
+            box.classList.remove('d-none');
+        });
+    });
+
+    // Tutup menu navbar otomatis di layar kecil setelah klik link menu
+    document.querySelectorAll('#landingNavbar .nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+            const navCollapse = document.getElementById('landingNavbar');
+            if (navCollapse && navCollapse.classList.contains('show') && typeof bootstrap !== 'undefined') {
+                bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+            }
+        });
+    });
+});
+</script>
 </body>
 </html>
