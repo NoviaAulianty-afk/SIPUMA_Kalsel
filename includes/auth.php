@@ -479,6 +479,16 @@ function ensureRoleSplitTablesSynced(PDO $pdo, bool $force = false): void {
 
     try {
         foreach ($roleTables as $table => $role) {
+            $typeStmt = $pdo->prepare(
+                "SELECT TABLE_TYPE FROM information_schema.TABLES
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1"
+            );
+            $typeStmt->execute([$table]);
+            $tableType = $typeStmt->fetchColumn();
+            if ($tableType === 'VIEW') {
+                $pdo->exec("DROP VIEW IF EXISTS `{$table}`");
+            }
+
             $pdo->exec(
                 "CREATE TABLE IF NOT EXISTS `{$table}` (
                     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
