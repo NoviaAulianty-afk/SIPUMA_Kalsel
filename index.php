@@ -407,8 +407,10 @@ setTimeout(function () {
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('a[href*="login.php"]').forEach(function (loginLink) {
-        loginLink.addEventListener('click', function () {
-            try { sessionStorage.removeItem('sipuma_exit_on_back'); } catch (e) {}
+        loginLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            try { sessionStorage.removeItem('sipuma_exit_on_back'); } catch (err) {}
+            window.location.replace(loginLink.href);
         });
     });
 
