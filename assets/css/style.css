@@ -992,7 +992,56 @@ a:hover { text-decoration: none; }
     padding: 3rem;
     border-right: 1px solid rgba(255,255,255,0.06);
     position: relative;
+    overflow: hidden;
     z-index: 1;
+}
+
+.login-left-bg-slider {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.login-left-bg-track {
+    display: flex;
+    width: 300%;
+    height: 100%;
+    transition: transform 0.9s ease-in-out;
+}
+
+.login-left-bg-slide {
+    width: 33.333333%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.30;
+}
+
+.login-left-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(11,19,36,0.45) 0%, rgba(15,23,42,0.35) 100%);
+}
+
+.login-left > *:not(.login-left-bg-slider) {
+    position: relative;
+    z-index: 2;
+}
+
+.login-slide-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    transition: all 0.3s ease;
+}
+
+.login-slide-dot.active {
+    width: 14px;
+    border-radius: 999px;
+    background: rgba(251,191,36,0.85);
 }
 
 .login-left-logo {

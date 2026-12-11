@@ -84,6 +84,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <!-- ============ LEFT PANEL: Badan Karantina ============ -->
     <div class="login-left">
+        <div class="login-left-bg-slider" aria-hidden="true">
+            <div class="login-left-bg-track" id="loginBgTrack">
+                <div class="login-left-bg-slide" style="background-image:url('<?= BASE_URL ?>/assets/img/login-slide-1.jpg')"></div>
+                <div class="login-left-bg-slide" style="background-image:url('<?= BASE_URL ?>/assets/img/login-slide-2.jpg')"></div>
+                <div class="login-left-bg-slide" style="background-image:url('<?= BASE_URL ?>/assets/img/login-slide-3.jpg')"></div>
+            </div>
+            <div class="login-left-bg-overlay"></div>
+        </div>
         <img src="<?= BASE_URL ?>/assets/img/logo-karantina.png"
              alt="Logo Badan Karantina Indonesia"
              class="login-left-logo">
@@ -92,11 +100,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Balai Karantina Hewan, Ikan, dan Tumbuhan<br>Kalimantan Selatan
         </div>
 
-        <!-- Decorative dots -->
-        <div class="d-flex gap-2 mt-4">
-            <span style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.15)"></span>
-            <span style="width:6px;height:6px;border-radius:50%;background:rgba(251,191,36,0.5)"></span>
-            <span style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.15)"></span>
+        <!-- Decorative dots synced with slideshow -->
+        <div class="d-flex gap-2 mt-4" id="loginSlideDots">
+            <span class="login-slide-dot active"></span>
+            <span class="login-slide-dot"></span>
+            <span class="login-slide-dot"></span>
         </div>
     </div>
 
@@ -230,6 +238,19 @@ document.getElementById('togglePwd').addEventListener('click', function () {
         loginForm.addEventListener('submit', function () {
             try { sessionStorage.removeItem('sipuma_exit_on_back'); } catch (e) {}
         });
+    }
+
+    const bgTrack = document.getElementById('loginBgTrack');
+    const slideDots = document.querySelectorAll('#loginSlideDots .login-slide-dot');
+    if (bgTrack && slideDots.length === 3) {
+        let slideIdx = 0;
+        setInterval(function () {
+            slideIdx = (slideIdx + 1) % 3;
+            bgTrack.style.transform = 'translateX(-' + (slideIdx * 33.333333) + '%)';
+            slideDots.forEach(function (dot, i) {
+                dot.classList.toggle('active', i === slideIdx);
+            });
+        }, 4500);
     }
 })();
 </script>
