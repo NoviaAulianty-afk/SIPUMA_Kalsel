@@ -13,6 +13,7 @@ if (isLoggedIn()) {
     header('Location: ' . BASE_URL . '/pages/dashboard.php');
     exit;
 }
+$logoutNotice = isset($_GET['logout']);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -180,6 +181,18 @@ if (isLoggedIn()) {
         </div>
     </div>
 </nav>
+
+<?php if ($logoutNotice): ?>
+<div class="alert alert-success alert-dismissible fade show rounded-0 mb-0 text-center py-2 small" role="alert" id="logoutNoticeBanner">
+    <i class="bi bi-check-circle-fill me-1"></i>Anda berhasil keluar dari sistem.
+    <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Tutup"></button>
+</div>
+<script>
+if (window.history && window.history.replaceState) {
+    window.history.replaceState({}, document.title, <?= json_encode(BASE_URL . '/') ?>);
+}
+</script>
+<?php endif; ?>
 
 <header class="hero-section">
     <div class="container">

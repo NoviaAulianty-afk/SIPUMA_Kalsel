@@ -33,8 +33,8 @@ if (!headers_sent()) {
 }
 
 if (!empty($_GET['silent'])) {
-    header('Location: ' . BASE_URL . '/login.php');
+    header('Location: ' . BASE_URL . '/');
 } else {
-    header('Location: ' . BASE_URL . '/login.php?success=' . urlencode('Anda berhasil keluar. Silakan login kembali untuk masuk.'));
+    header('Location: ' . BASE_URL . '/?logout=1');
 }
 exit;

@@ -173,7 +173,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="login-version">
             <?= APP_NAME ?> v<?= APP_VERSION ?> &copy; <?= date('Y') ?> BKHIT Kalsel
             <div class="mt-2">
-                <a href="<?= BASE_URL ?>/" class="text-decoration-none small" style="color:rgba(255,255,255,0.65);">
+                <a href="<?= BASE_URL ?>/"
+                   onclick="try{sessionStorage.removeItem('sipuma_exit_on_back');}catch(e){} window.location.replace(this.href); return false;"
+                   class="text-decoration-none small" style="color:rgba(255,255,255,0.65);">
                     <i class="bi bi-arrow-left me-1"></i>Kembali ke Beranda
                 </a>
             </div>
