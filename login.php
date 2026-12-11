@@ -246,17 +246,36 @@ document.getElementById('togglePwd').addEventListener('click', function () {
     if (bgTrack && slideDots.length === 3) {
         let slideIdx = 0;
 
+        function resetToFirstSlide() {
+            bgTrack.style.transition = 'none';
+            slideIdx = 0;
+            bgTrack.style.transform = 'translateX(0%)';
+            void bgTrack.offsetWidth;
+            bgTrack.style.transition = 'transform 0.9s ease-in-out';
+            slideDots.forEach(function (dot, i) {
+                dot.classList.toggle('active', i === 0);
+            });
+        }
+
         bgTrack.addEventListener('transitionend', function () {
-            if (slideIdx === 3) {
-                bgTrack.style.transition = 'none';
-                slideIdx = 0;
-                bgTrack.style.transform = 'translateX(0%)';
-                void bgTrack.offsetWidth;
-                bgTrack.style.transition = 'transform 0.9s ease-in-out';
+            if (slideIdx >= 3) {
+                resetToFirstSlide();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (bgTrack.offsetParent !== null && slideIdx >= 3) {
+                resetToFirstSlide();
             }
         });
 
         setInterval(function () {
+            if (bgTrack.offsetParent === null || document.hidden) {
+                return;
+            }
+            if (slideIdx >= 3) {
+                resetToFirstSlide();
+            }
             slideIdx += 1;
             bgTrack.style.transform = 'translateX(-' + (slideIdx * 25) + '%)';
             const activeDot = slideIdx % 3;
