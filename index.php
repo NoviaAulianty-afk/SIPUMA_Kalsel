@@ -47,7 +47,15 @@ if (isLoggedIn()) {
         .brand-logo {
             width: 36px;
             height: 36px;
-            object-fit: contain;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .hero-logo {
+            width: 52px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 50%;
+            flex-shrink: 0;
         }
         .brand-title {
             font-weight: 700;
@@ -200,7 +208,7 @@ if (isLoggedIn()) {
             <div class="col-12 col-lg-5">
                 <div class="hero-card">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <img src="<?= BASE_URL ?>/assets/img/logo-karantina.png" alt="Logo Badan Karantina Indonesia" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;">
+                        <img src="<?= BASE_URL ?>/assets/img/logo-karantina.png" alt="Logo Badan Karantina Indonesia" class="hero-logo">
                         <div>
                             <div class="fw-bold text-white">Badan Karantina Indonesia</div>
                             <div class="small text-light opacity-75"><?= APP_INSTANSI ?></div>
