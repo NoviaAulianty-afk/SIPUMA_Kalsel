@@ -378,17 +378,17 @@ setTimeout(function () {
                             </a>
                             <button type="button" class="contact-icon-btn" id="btnToggleKontakTelp"
                                     title="Telepon &amp; WhatsApp UPT" aria-label="Telepon dan WhatsApp UPT">
-                                <i class="bi bi-whatsapp"></i>
+                                <i class="bi bi-telephone"></i>
                             </button>
                             <a href="mailto:karantinakalsel@karantinaindonesia.go.id"
                                class="contact-icon-btn text-decoration-none"
                                title="Email: karantinakalsel@karantinaindonesia.go.id" aria-label="Email Resmi">
                                 <i class="bi bi-envelope"></i>
                             </a>
-                            <a href="https://karantinaindonesia.go.id/"
+                            <a href="https://karantinaindonesia.go.id/kalimantan-selatan"
                                target="_blank" rel="noopener noreferrer"
                                class="contact-icon-btn text-decoration-none"
-                               title="Website Resmi Karantina Indonesia" aria-label="Website Resmi">
+                               title="Website Resmi BKHIT Kalimantan Selatan" aria-label="Website Resmi">
                                 <i class="bi bi-globe"></i>
                             </a>
                         </div>
