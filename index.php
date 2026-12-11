@@ -372,15 +372,24 @@ if (isLoggedIn()) {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const contactBtns = document.querySelectorAll('.contact-icon-btn');
     const btnTelp = document.getElementById('btnToggleKontakTelp');
     const box = document.getElementById('contactDetailBox');
-    if (btnTelp && box) {
-        btnTelp.addEventListener('click', function () {
-            const willOpen = box.classList.contains('d-none');
-            box.classList.toggle('d-none', !willOpen);
-            btnTelp.classList.toggle('active', willOpen);
+
+    contactBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (btn === btnTelp) {
+                const willOpen = box.classList.contains('d-none');
+                contactBtns.forEach(function (b) { b.classList.remove('active'); });
+                box.classList.toggle('d-none', !willOpen);
+                btnTelp.classList.toggle('active', willOpen);
+            } else {
+                contactBtns.forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                if (box) box.classList.add('d-none');
+            }
         });
-    }
+    });
 
     // Tutup menu navbar otomatis di layar kecil setelah klik link menu
     document.querySelectorAll('#landingNavbar .nav-link').forEach(function (link) {
