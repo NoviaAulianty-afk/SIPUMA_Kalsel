@@ -308,23 +308,36 @@ if (isLoggedIn()) {
                         <h2 class="h5 fw-bold mb-1"><i class="bi bi-building me-2 text-primary"></i>Informasi Instansi</h2>
                         <p class="mb-3 text-secondary small"><?= APP_INSTANSI ?> &mdash; klik ikon untuk melihat detail kontak:</p>
                         <div class="d-flex flex-wrap gap-2 mb-3">
-                            <button type="button" class="contact-icon-btn" data-contact-key="alamat" title="Alamat" aria-label="Alamat">
+                            <a href="https://www.google.com/maps/search/?api=1&amp;query=Balai+Karantina+Hewan+Ikan+dan+Tumbuhan+Kalimantan+Selatan+Jl.+Mayjend+Sutoyo+S.+No.+1134+Banjarmasin"
+                               target="_blank" rel="noopener noreferrer"
+                               class="contact-icon-btn text-decoration-none"
+                               title="Lokasi Kantor (Google Maps)" aria-label="Lokasi Kantor">
                                 <i class="bi bi-geo-alt"></i>
+                            </a>
+                            <button type="button" class="contact-icon-btn" id="btnToggleKontakTelp"
+                                    title="Telepon &amp; WhatsApp UPT" aria-label="Telepon dan WhatsApp UPT">
+                                <i class="bi bi-whatsapp"></i>
                             </button>
-                            <button type="button" class="contact-icon-btn" data-contact-key="telepon" title="Telepon" aria-label="Telepon">
-                                <i class="bi bi-telephone"></i>
-                            </button>
-                            <button type="button" class="contact-icon-btn" data-contact-key="email" title="Email" aria-label="Email">
+                            <a href="mailto:karantinakalsel@karantinaindonesia.go.id"
+                               class="contact-icon-btn text-decoration-none"
+                               title="Email: karantinakalsel@karantinaindonesia.go.id" aria-label="Email Resmi">
                                 <i class="bi bi-envelope"></i>
-                            </button>
-                            <button type="button" class="contact-icon-btn" data-contact-key="website" title="Website Resmi" aria-label="Website Resmi">
+                            </a>
+                            <a href="https://karantinaindonesia.go.id/"
+                               target="_blank" rel="noopener noreferrer"
+                               class="contact-icon-btn text-decoration-none"
+                               title="Website Resmi Karantina Indonesia" aria-label="Website Resmi">
                                 <i class="bi bi-globe"></i>
-                            </button>
+                            </a>
                         </div>
                     </div>
                     <div id="contactDetailBox" class="contact-detail-panel d-none">
-                        <div class="small text-muted fw-semibold" id="contactDetailLabel"></div>
-                        <div class="mt-1 text-dark text-break" id="contactDetailValue"></div>
+                        <div class="small text-muted fw-semibold mb-1">Kontak Telepon &amp; WhatsApp UPT</div>
+                        <ul class="list-unstyled mb-0 d-grid gap-1">
+                            <li>Telp Kantor: <a href="tel:05113361334" class="text-decoration-none fw-semibold">(0511) 3361334</a></li>
+                            <li>Telp Alternatif: <a href="tel:051133533980" class="text-decoration-none fw-semibold">(0511) 33533980</a></li>
+                            <li>WhatsApp / Kontak UPT: <a href="https://wa.me/628115100909" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">08115100909</a></li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -359,51 +372,15 @@ if (isLoggedIn()) {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const contactInfo = {
-        alamat: {
-            label: 'Alamat Kantor',
-            html: 'Jl. Mayjend Sutoyo S. No. 1134, Banjarmasin 70118, Kalimantan Selatan'
-        },
-        telepon: {
-            label: 'Nomor Telepon',
-            html: '<a href="tel:05113361334" class="text-decoration-none">(0511) 3361334</a>, <a href="tel:05113353980" class="text-decoration-none">3353980</a>'
-        },
-        email: {
-            label: 'Email Resmi',
-            html: '<a href="mailto:karantinaselatan@karantinaindonesia.go.id" class="text-decoration-none">karantinaselatan@karantinaindonesia.go.id</a>'
-        },
-        website: {
-            label: 'Website Resmi',
-            html: '<a href="https://karantinaselatan.karantinaindonesia.go.id" target="_blank" rel="noopener noreferrer" class="text-decoration-none">https://karantinaselatan.karantinaindonesia.go.id</a>'
-        }
-    };
-
-    const buttons = document.querySelectorAll('.contact-icon-btn');
+    const btnTelp = document.getElementById('btnToggleKontakTelp');
     const box = document.getElementById('contactDetailBox');
-    const labelEl = document.getElementById('contactDetailLabel');
-    const valueEl = document.getElementById('contactDetailValue');
-
-    buttons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            const key = btn.getAttribute('data-contact-key');
-            const isAlreadyActive = btn.classList.contains('active');
-
-            buttons.forEach(function (b) { b.classList.remove('active'); });
-
-            if (isAlreadyActive) {
-                box.classList.add('d-none');
-                return;
-            }
-
-            const item = contactInfo[key];
-            if (!item) return;
-
-            btn.classList.add('active');
-            labelEl.textContent = item.label;
-            valueEl.innerHTML = item.html;
-            box.classList.remove('d-none');
+    if (btnTelp && box) {
+        btnTelp.addEventListener('click', function () {
+            const willOpen = box.classList.contains('d-none');
+            box.classList.toggle('d-none', !willOpen);
+            btnTelp.classList.toggle('active', willOpen);
         });
-    });
+    }
 
     // Tutup menu navbar otomatis di layar kecil setelah klik link menu
     document.querySelectorAll('#landingNavbar .nav-link').forEach(function (link) {
