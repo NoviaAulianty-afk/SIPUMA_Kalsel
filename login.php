@@ -64,7 +64,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Login — <?= APP_NAME ?></title>
-    <script>try { sessionStorage.removeItem('sipuma_tab_auth'); } catch (e) {}</script>
+    <script>
+    try {
+        sessionStorage.removeItem('sipuma_tab_auth');
+        var loginParams = new URLSearchParams(window.location.search);
+        if (sessionStorage.getItem('sipuma_exit_on_back') === '1' && !loginParams.has('success')) {
+            document.documentElement.style.display = 'none';
+            window.history.back();
+        }
+    } catch (e) {}
+    </script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
@@ -205,23 +214,18 @@ document.getElementById('togglePwd').addEventListener('click', function () {
         try { sessionStorage.setItem('sipuma_exit_on_back', '1'); } catch (e) {}
     }
 
-    function skipStaleLoginOnBack() {
-        try {
-            if (sessionStorage.getItem('sipuma_exit_on_back') !== '1') return;
-            if (!params.has('success')) {
-                window.history.back();
-            }
-        } catch (e) {}
-    }
-
-    skipStaleLoginOnBack();
     window.addEventListener('pageshow', function (event) {
         if (event.persisted) {
-            skipStaleLoginOnBack();
+            try {
+                if (sessionStorage.getItem('sipuma_exit_on_back') === '1' && !params.has('success')) {
+                    document.documentElement.style.display = 'none';
+                    window.history.back();
+                }
+            } catch (e) {}
         }
     });
 
-    const loginForm = document.querySelector('form[action*="login.php"]');
+    const loginForm = document.querySelector('form[action*="login.php"]') || document.querySelector('form');
     if (loginForm) {
         loginForm.addEventListener('submit', function () {
             try { sessionStorage.removeItem('sipuma_exit_on_back'); } catch (e) {}
