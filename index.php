@@ -375,20 +375,42 @@ document.addEventListener('DOMContentLoaded', function () {
     const contactBtns = document.querySelectorAll('.contact-icon-btn');
     const btnTelp = document.getElementById('btnToggleKontakTelp');
     const box = document.getElementById('contactDetailBox');
+    let flashTimer = null;
+
+    function clearAllContactActive() {
+        if (flashTimer) {
+            clearTimeout(flashTimer);
+            flashTimer = null;
+        }
+        contactBtns.forEach(function (b) { b.classList.remove('active'); });
+    }
 
     contactBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
+            clearAllContactActive();
             if (btn === btnTelp) {
                 const willOpen = box.classList.contains('d-none');
-                contactBtns.forEach(function (b) { b.classList.remove('active'); });
                 box.classList.toggle('d-none', !willOpen);
                 btnTelp.classList.toggle('active', willOpen);
             } else {
-                contactBtns.forEach(function (b) { b.classList.remove('active'); });
-                btn.classList.add('active');
                 if (box) box.classList.add('d-none');
+                btn.classList.add('active');
+                flashTimer = setTimeout(function () {
+                    btn.classList.remove('active');
+                    flashTimer = null;
+                }, 700);
             }
         });
+    });
+
+    window.addEventListener('blur', function () {
+        clearAllContactActive();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            clearAllContactActive();
+        }
     });
 
     // Tutup menu navbar otomatis di layar kecil setelah klik link menu
