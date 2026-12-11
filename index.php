@@ -188,9 +188,18 @@ $logoutNotice = isset($_GET['logout']);
     <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Tutup"></button>
 </div>
 <script>
+try { sessionStorage.setItem('sipuma_exit_on_back', '1'); } catch (e) {}
 if (window.history && window.history.replaceState) {
     window.history.replaceState({}, document.title, <?= json_encode(BASE_URL . '/') ?>);
 }
+setTimeout(function () {
+    const banner = document.getElementById('logoutNoticeBanner');
+    if (banner && typeof bootstrap !== 'undefined') {
+        bootstrap.Alert.getOrCreateInstance(banner).close();
+    } else if (banner) {
+        banner.remove();
+    }
+}, 3000);
 </script>
 <?php endif; ?>
 
@@ -397,6 +406,12 @@ if (window.history && window.history.replaceState) {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('a[href*="login.php"]').forEach(function (loginLink) {
+        loginLink.addEventListener('click', function () {
+            try { sessionStorage.removeItem('sipuma_exit_on_back'); } catch (e) {}
+        });
+    });
+
     const contactBtns = document.querySelectorAll('.contact-icon-btn');
     const btnTelp = document.getElementById('btnToggleKontakTelp');
     const box = document.getElementById('contactDetailBox');
