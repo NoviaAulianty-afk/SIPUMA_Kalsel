@@ -8,6 +8,7 @@ $pdo = getDB();
 ensureUserPimpinanRole($pdo);
 ensureUserJabatanColumn($pdo);
 ensureUserProfileColumns($pdo);
+ensureRoleSplitTablesSynced($pdo);
 $users = $pdo->query("SELECT * FROM users ORDER BY (role = 'admin' AND is_super_admin = 1) DESC, FIELD(role, 'admin', 'pimpinan', 'user'), id ASC")->fetchAll();
 $viewerIsSuperAdmin = isSuperAdmin();
 $wilkerNames = $pdo->query("SELECT nama FROM wilker WHERE is_active=1 ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);

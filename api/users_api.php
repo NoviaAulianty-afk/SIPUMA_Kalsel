@@ -11,6 +11,10 @@ $pdo    = getDB();
 ensureUserPimpinanRole($pdo);
 ensureUserJabatanColumn($pdo);
 ensureUserProfileColumns($pdo);
+ensureRoleSplitTablesSynced($pdo);
+register_shutdown_function(function () use ($pdo) {
+    ensureRoleSplitTablesSynced($pdo, true);
+});
 if ($_SERVER['REQUEST_METHOD'] === 'POST') verifyCsrf();
 
 switch ($action) {

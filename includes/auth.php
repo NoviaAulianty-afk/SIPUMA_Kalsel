@@ -463,3 +463,57 @@ function decryptPasswordForAdmin(?string $encoded): string {
     }
     return '';
 }
+
+/**
+ * Buat & sinkronkan 3 tabel fisik terpisah (admin, user, pimpinan) dari tabel users.
+ */
+function ensureRoleSplitTablesSynced(PDO $pdo, bool $force = false): void {
+    static $synced = false;
+    if ($synced && !$force) return;
+
+    $roleTables = [
+        'admin'    => 'admin',
+        'user'     => 'user',
+        'pimpinan' => 'pimpinan',
+    ];
+
+    try {
+        foreach ($roleTables as $table => $role) {
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS `{$table}` (
+                    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    `user_id` INT UNSIGNED NOT NULL UNIQUE,
+                    `nama` VARCHAR(150) NOT NULL,
+                    `username` VARCHAR(50) NOT NULL,
+                    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+                    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    CONSTRAINT `fk_{$table}_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+            );
+
+            $delStmt = $pdo->prepare(
+                "DELETE t FROM `{$table}` t
+                 LEFT JOIN `users` u ON u.id = t.user_id AND u.role = ?
+                 WHERE u.id IS NULL"
+            );
+            $delStmt->execute([$role]);
+
+            $syncStmt = $pdo->prepare(
+                "INSERT INTO `{$table}` (`user_id`, `nama`, `username`, `is_active`, `created_at`, `updated_at`)
+                 SELECT `id`, `nama`, `username`, `is_active`, `created_at`, `updated_at`
+                 FROM `users`
+                 WHERE `role` = ?
+                 ON DUPLICATE KEY UPDATE
+                    `nama` = VALUES(`nama`),
+                    `username` = VALUES(`username`),
+                    `is_active` = VALUES(`is_active`),
+                    `updated_at` = VALUES(`updated_at`)"
+            );
+            $syncStmt->execute([$role]);
+        }
+        $synced = true;
+    } catch (Throwable $e) {
+        error_log('ensureRoleSplitTablesSynced error: ' . $e->getMessage());
+    }
+}

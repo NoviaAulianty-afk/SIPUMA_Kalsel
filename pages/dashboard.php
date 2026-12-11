@@ -7,6 +7,7 @@ requireLogin();
 $pageTitle = 'Dashboard Umum';
 
 $pdo = getDB();
+ensureRoleSplitTablesSynced($pdo);
 $dashboardDateWita = (new DateTimeImmutable('now', new DateTimeZone('Asia/Makassar')))->format('d F Y');
 
 // Filter & Periode A/B

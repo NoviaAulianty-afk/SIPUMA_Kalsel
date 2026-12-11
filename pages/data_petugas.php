@@ -12,6 +12,7 @@ $pageTitle = 'Data Petugas';
 $pdo = getDB();
 ensureUserPimpinanRole($pdo);
 ensureUserProfileColumns($pdo);
+ensureRoleSplitTablesSynced($pdo);
 
 $roleFilter = $_GET['role'] ?? 'all';
 $where = '';

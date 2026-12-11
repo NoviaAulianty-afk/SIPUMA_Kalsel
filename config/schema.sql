@@ -26,6 +26,51 @@ INSERT INTO `users` (`nama`, `username`, `password`, `role`) VALUES
 ('Petugas', 'petugas', '$2y$12$6ie5OZTA/PFlg1HiNqm6MO03MPPFzljZOkTVv6jbIzyumf1QsN05m', 'user');
 
 -- ============================================================
+-- ROLE TABLES (admin, user, pimpinan) synced from users
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `admin` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT UNSIGNED NOT NULL UNIQUE,
+    `nama` VARCHAR(150) NOT NULL,
+    `username` VARCHAR(50) NOT NULL,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `user` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT UNSIGNED NOT NULL UNIQUE,
+    `nama` VARCHAR(150) NOT NULL,
+    `username` VARCHAR(50) NOT NULL,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `pimpinan` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT UNSIGNED NOT NULL UNIQUE,
+    `nama` VARCHAR(150) NOT NULL,
+    `username` VARCHAR(50) NOT NULL,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO `admin` (`user_id`, `nama`, `username`, `is_active`, `created_at`, `updated_at`)
+SELECT `id`, `nama`, `username`, `is_active`, `created_at`, `updated_at` FROM `users` WHERE `role` = 'admin';
+
+INSERT IGNORE INTO `user` (`user_id`, `nama`, `username`, `is_active`, `created_at`, `updated_at`)
+SELECT `id`, `nama`, `username`, `is_active`, `created_at`, `updated_at` FROM `users` WHERE `role` = 'user';
+
+INSERT IGNORE INTO `pimpinan` (`user_id`, `nama`, `username`, `is_active`, `created_at`, `updated_at`)
+SELECT `id`, `nama`, `username`, `is_active`, `created_at`, `updated_at` FROM `users` WHERE `role` = 'pimpinan';
+
+-- ============================================================
 -- CATEGORIES (Kategori Berita)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `categories` (
@@ -58,6 +103,18 @@ CREATE TABLE IF NOT EXISTS `media_sosial_accounts` (
     `username_akun` VARCHAR(150) NOT NULL,
     `url` VARCHAR(500) NOT NULL,
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================================
+-- KONTAK MEDIA
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `kontak_media` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `nama` VARCHAR(150) NOT NULL,
+    `asal_media` VARCHAR(150) NOT NULL,
+    `no_telp` VARCHAR(30) NOT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
