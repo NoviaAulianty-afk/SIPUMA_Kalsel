@@ -1,6 +1,8 @@
 <?php
 // config/config.php
 
+date_default_timezone_set('Asia/Makassar');
+
 define('APP_NAME', 'SIPUMA KALSEL');
 define('APP_FULL_NAME', 'Sistem Informasi Publikasi dan Monitoring Media Kalimantan Selatan');
 define('APP_INSTANSI', 'Balai Karantina Hewan, Ikan, dan Tumbuhan Kalimantan Selatan');
