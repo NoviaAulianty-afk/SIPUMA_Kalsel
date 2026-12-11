@@ -33,6 +33,10 @@ if (isLoggedIn()) {
         }
         html, body {
             overflow-x: clip;
+            scroll-behavior: smooth;
+        }
+        section[id] {
+            scroll-margin-top: 76px;
         }
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
@@ -421,12 +425,32 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Tutup menu navbar otomatis di layar kecil setelah klik link menu
-    document.querySelectorAll('#landingNavbar .nav-link').forEach(function (link) {
-        link.addEventListener('click', function () {
+    // Smooth scroll tepat ke awal judul bagian & tutup navbar di layar kecil
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            const targetId = link.getAttribute('href');
+            if (!targetId || targetId === '#') return;
+            const targetEl = document.querySelector(targetId);
+            if (!targetEl) return;
+
+            e.preventDefault();
             const navCollapse = document.getElementById('landingNavbar');
-            if (navCollapse && navCollapse.classList.contains('show') && typeof bootstrap !== 'undefined') {
+            const isMobileOpen = navCollapse && navCollapse.classList.contains('show');
+            if (isMobileOpen && typeof bootstrap !== 'undefined') {
                 bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+            }
+
+            const performScroll = function () {
+                const navEl = document.querySelector('.landing-nav');
+                const navH = navEl ? navEl.offsetHeight : 64;
+                const top = targetEl.getBoundingClientRect().top + window.pageYOffset - navH - 8;
+                window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+            };
+
+            if (isMobileOpen) {
+                setTimeout(performScroll, 260);
+            } else {
+                performScroll();
             }
         });
     });
