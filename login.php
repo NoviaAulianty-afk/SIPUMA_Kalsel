@@ -89,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="login-left-bg-slide" style="background-image:url('<?= BASE_URL ?>/assets/img/login-slide-1.jpg')"></div>
                 <div class="login-left-bg-slide" style="background-image:url('<?= BASE_URL ?>/assets/img/login-slide-2.jpg')"></div>
                 <div class="login-left-bg-slide" style="background-image:url('<?= BASE_URL ?>/assets/img/login-slide-3.jpg')"></div>
+                <div class="login-left-bg-slide" style="background-image:url('<?= BASE_URL ?>/assets/img/login-slide-1.jpg')"></div>
             </div>
             <div class="login-left-bg-overlay"></div>
         </div>
@@ -244,11 +245,23 @@ document.getElementById('togglePwd').addEventListener('click', function () {
     const slideDots = document.querySelectorAll('#loginSlideDots .login-slide-dot');
     if (bgTrack && slideDots.length === 3) {
         let slideIdx = 0;
+
+        bgTrack.addEventListener('transitionend', function () {
+            if (slideIdx === 3) {
+                bgTrack.style.transition = 'none';
+                slideIdx = 0;
+                bgTrack.style.transform = 'translateX(0%)';
+                void bgTrack.offsetWidth;
+                bgTrack.style.transition = 'transform 0.9s ease-in-out';
+            }
+        });
+
         setInterval(function () {
-            slideIdx = (slideIdx + 1) % 3;
-            bgTrack.style.transform = 'translateX(-' + (slideIdx * 33.333333) + '%)';
+            slideIdx += 1;
+            bgTrack.style.transform = 'translateX(-' + (slideIdx * 25) + '%)';
+            const activeDot = slideIdx % 3;
             slideDots.forEach(function (dot, i) {
-                dot.classList.toggle('active', i === slideIdx);
+                dot.classList.toggle('active', i === activeDot);
             });
         }, 4500);
     }
