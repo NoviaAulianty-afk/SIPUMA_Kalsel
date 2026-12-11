@@ -22,6 +22,34 @@ $logoutNotice = isset($_GET['logout']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="SIPUMA KALSEL (Sistem Informasi Publikasi dan Monitoring Media Kalimantan Selatan) adalah aplikasi pengelolaan publikasi kehumasan, monitoring media, dan pelaporan kegiatan internal Balai Karantina Hewan, Ikan, dan Tumbuhan Kalimantan Selatan.">
     <title><?= APP_NAME ?> — <?= APP_FULL_NAME ?></title>
+    <?php if (!$logoutNotice): ?>
+    <script>
+    (function () {
+        try {
+            if (sessionStorage.getItem('sipuma_exit_on_back') === '1') {
+                var navEntries = window.performance && window.performance.getEntriesByType ? window.performance.getEntriesByType('navigation') : [];
+                var isBackNav = (navEntries.length && navEntries[0].type === 'back_forward') || (window.performance && window.performance.navigation && window.performance.navigation.type === 2);
+                if (isBackNav) {
+                    document.documentElement.style.display = 'none';
+                    window.history.back();
+                } else {
+                    sessionStorage.removeItem('sipuma_exit_on_back');
+                }
+            }
+        } catch (e) {}
+    })();
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            try {
+                if (sessionStorage.getItem('sipuma_exit_on_back') === '1') {
+                    document.documentElement.style.display = 'none';
+                    window.history.back();
+                }
+            } catch (e) {}
+        }
+    });
+    </script>
+    <?php endif; ?>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -407,10 +435,8 @@ setTimeout(function () {
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('a[href*="login.php"]').forEach(function (loginLink) {
-        loginLink.addEventListener('click', function (e) {
-            e.preventDefault();
+        loginLink.addEventListener('click', function () {
             try { sessionStorage.removeItem('sipuma_exit_on_back'); } catch (err) {}
-            window.location.replace(loginLink.href);
         });
     });
 
