@@ -118,7 +118,7 @@ include __DIR__ . '/../includes/header.php';
             <input type="hidden" name="return_periode_a" value="<?= $retPeriodeA ?>">
             <input type="hidden" name="return_periode_b" value="<?= $retPeriodeB ?>">
             <input type="hidden" name="return_category" value="<?= htmlspecialchars($retCategory, ENT_QUOTES) ?>">
-            <input type="hidden" name="existing_dokumentasi" value="<?= htmlspecialchars($row['dokumentasi'] ?? '') ?>">
+            <input type="hidden" name="existing_dokumentasi" id="existing_edit_agenda" value="<?= htmlspecialchars($row['dokumentasi'] ?? '') ?>">
 
             <div class="row g-3">
                 <div class="col-md-12">
@@ -193,14 +193,13 @@ include __DIR__ . '/../includes/header.php';
 
                 <div class="col-md-6">
                     <label class="form-label">Dokumentasi (Foto)</label>
-                    <?php if (!empty($row['dokumentasi'])): ?>
                     <div class="mb-2">
-                        <img id="prev_edit_agenda" src="<?= UPLOAD_URL . htmlspecialchars($row['dokumentasi']) ?>" class="img-preview" alt="Dokumentasi">
+                        <div class="img-preview-wrap <?= empty($row['dokumentasi']) ? 'd-none' : '' ?>">
+                            <button type="button" class="btn-remove-img" data-existing="#existing_edit_agenda" data-file="#file_edit_agenda" title="Hapus gambar" aria-label="Hapus gambar"><i class="bi bi-x-lg"></i></button>
+                            <img id="prev_edit_agenda" src="<?= !empty($row['dokumentasi']) ? UPLOAD_URL . htmlspecialchars($row['dokumentasi']) : '' ?>" class="img-preview <?= empty($row['dokumentasi']) ? 'd-none' : '' ?>" alt="Dokumentasi">
+                        </div>
                     </div>
-                    <?php else: ?>
-                    <img id="prev_edit_agenda" src="" class="img-preview d-none mb-2" alt="Dokumentasi">
-                    <?php endif; ?>
-                    <input type="file" name="dokumentasi" class="form-control img-input" accept="image/*" data-preview="#prev_edit_agenda">
+                    <input type="file" name="dokumentasi" id="file_edit_agenda" class="form-control img-input" accept="image/*" data-preview="#prev_edit_agenda">
                     <div class="form-text">Kosongkan jika tidak ingin mengganti foto dokumentasi.</div>
                 </div>
 

@@ -37,7 +37,7 @@ include __DIR__ . '/../includes/header.php';
         <form method="POST" action="<?= BASE_URL ?>/api/produk_kehumasan.php?action=update" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <input type="hidden" name="id" value="<?= $row['id'] ?>">
-            <input type="hidden" name="existing_foto" value="<?= htmlspecialchars($row['hasil_kegiatan_foto'] ?? '') ?>">
+            <input type="hidden" name="existing_foto" id="existing_edit_kehumasan" value="<?= htmlspecialchars($row['hasil_kegiatan_foto'] ?? '') ?>">
             <input type="hidden" name="return_month" value="<?= $retMonth ?>">
             <input type="hidden" name="return_year" value="<?= $retYear ?>">
             <div class="row g-3">
@@ -51,12 +51,11 @@ include __DIR__ . '/../includes/header.php';
                 </div>
                 <div class="col-md-8">
                     <label class="form-label">Foto Hasil Kegiatan (Dokumentasi)</label>
-                    <input type="file" name="hasil_kegiatan_foto" class="form-control img-input" data-preview="#preview_kehumasan" accept="image/*">
-                    <?php if (!empty($row['hasil_kegiatan_foto'])): ?>
-                    <img src="<?= UPLOAD_URL . htmlspecialchars($row['hasil_kegiatan_foto']) ?>" id="preview_kehumasan" class="img-preview mt-2" alt="Pratinjau foto kegiatan">
-                    <?php else: ?>
-                    <img id="preview_kehumasan" class="img-preview mt-2 d-none" src="" alt="Pratinjau foto kegiatan">
-                    <?php endif; ?>
+                    <input type="file" name="hasil_kegiatan_foto" id="file_edit_kehumasan" class="form-control img-input" data-preview="#preview_kehumasan" accept="image/*">
+                    <div class="img-preview-wrap mt-2 <?= empty($row['hasil_kegiatan_foto']) ? 'd-none' : '' ?>">
+                        <button type="button" class="btn-remove-img" data-existing="#existing_edit_kehumasan" data-file="#file_edit_kehumasan" title="Hapus gambar" aria-label="Hapus gambar"><i class="bi bi-x-lg"></i></button>
+                        <img src="<?= !empty($row['hasil_kegiatan_foto']) ? UPLOAD_URL . htmlspecialchars($row['hasil_kegiatan_foto']) : '' ?>" id="preview_kehumasan" class="img-preview <?= empty($row['hasil_kegiatan_foto']) ? 'd-none' : '' ?>" alt="Pratinjau foto kegiatan">
+                    </div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Link Instagram</label>

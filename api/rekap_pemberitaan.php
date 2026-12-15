@@ -100,10 +100,13 @@ switch ($action) {
             if (!empty($_SERVER['HTTP_X_REQUESTED_WITH'])) jsonResponse(['error' => $message], 400);
             redirectBack($message, 'error');
         }
-        if (!$gambar) $gambar = $_POST['existing_bukti_gambar'] ?? null;
+        if (!$gambar) {
+            $existingImg = trim($_POST['existing_bukti_gambar'] ?? '');
+            $gambar = $existingImg !== '' ? $existingImg : null;
+        }
 
         $stmt = $pdo->prepare(
-            "UPDATE rekap_pemberitaan SET judul_berita=?, waktu_unggah=?, link_ig=?, link_fb=?, link_website=?, bukti_gambar=COALESCE(?, bukti_gambar), wilker_id=?, category_id=? WHERE id=?"
+            "UPDATE rekap_pemberitaan SET judul_berita=?, waktu_unggah=?, link_ig=?, link_fb=?, link_website=?, bukti_gambar=?, wilker_id=?, category_id=? WHERE id=?"
         );
         $stmt->execute([$judul, $waktu, $linkIg, $linkFb, $linkWeb, $gambar, $wilkerId, $catId, $id]);
         logActivity('edit', 'rekap_pemberitaan', $id, "Judul: $judul");

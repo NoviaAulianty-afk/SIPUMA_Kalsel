@@ -36,7 +36,7 @@ switch ($action) {
         $youtube = trim($_POST['link_youtube'] ?? '') ?: null;
         if (!$id || !$judul || !$waktu) { header('Location: ' . BASE_URL . '/pages/input_data.php?tab=kehumasan&error=' . urlencode('Input tidak lengkap.')); exit; }
         $foto = uploadImage('hasil_kegiatan_foto', 'kehumasan');
-        if (!$foto) $foto = $_POST['existing_foto'] ?? null;
+        if (!$foto) $foto = trim($_POST['existing_foto'] ?? '') ?: null;
         $pdo->prepare("UPDATE produk_kehumasan SET judul_kegiatan=?, waktu=?, hasil_kegiatan_foto=?, link_ig=?, link_fb=?, link_tiktok=?, link_youtube=? WHERE id=?")->execute([$judul, $waktu, $foto, $ig, $fb, $tiktok, $youtube, $id]);
         logActivity('edit', 'produk_kehumasan', $id, "Judul produk kehumasan: $judul; waktu: $waktu; data diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);

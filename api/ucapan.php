@@ -50,8 +50,11 @@ switch ($action) {
             }
             jsonResponse(['error' => 'Gambar gagal diunggah. Periksa format dan ukuran file.'], 400);
         }
-        if (!$gambar) $gambar = $_POST['existing_bukti_gambar'] ?? null;
-        $pdo->prepare("UPDATE ucapan SET judul_konten=?, waktu_unggah=?, link_ig=?, link_fb=?, link_tiktok=?, bukti_gambar=COALESCE(?, bukti_gambar) WHERE id=?")->execute([$judul, $waktu, $ig, $fb, $tiktok, $gambar, $id]);
+        if (!$gambar) {
+            $existingImg = trim($_POST['existing_bukti_gambar'] ?? '');
+            $gambar = $existingImg !== '' ? $existingImg : null;
+        }
+        $pdo->prepare("UPDATE ucapan SET judul_konten=?, waktu_unggah=?, link_ig=?, link_fb=?, link_tiktok=?, bukti_gambar=? WHERE id=?")->execute([$judul, $waktu, $ig, $fb, $tiktok, $gambar, $id]);
         logActivity('edit', 'ucapan', $id, "Judul konten: $judul; waktu: $waktu; data ucapan diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
         $retY = (int)($_POST['return_year']  ?? 0);

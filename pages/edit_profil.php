@@ -61,10 +61,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
+            $removePhoto = !empty($_POST['remove_foto_profil']) && $_POST['remove_foto_profil'] === '1';
             if ($errorProf === '') {
                 if ($fotoPath !== null) {
                     $pdo->prepare("UPDATE users SET nama=?, username=?, jabatan=?, instansi=?, foto_profil=?, email=?, no_telp=?, alamat_rumah=? WHERE id=?")
                         ->execute([$nama, $username, $jabatan, $instansi, $fotoPath, $email, $noTelp, $alamat, $sessionUser['id']]);
+                } elseif ($removePhoto) {
+                    $pdo->prepare("UPDATE users SET nama=?, username=?, jabatan=?, instansi=?, foto_profil=NULL, email=?, no_telp=?, alamat_rumah=? WHERE id=?")
+                        ->execute([$nama, $username, $jabatan, $instansi, $email, $noTelp, $alamat, $sessionUser['id']]);
                 } else {
                     $pdo->prepare("UPDATE users SET nama=?, username=?, jabatan=?, instansi=?, email=?, no_telp=?, alamat_rumah=? WHERE id=?")
                         ->execute([$nama, $username, $jabatan, $instansi, $email, $noTelp, $alamat, $sessionUser['id']]);
@@ -109,16 +113,17 @@ include __DIR__ . '/../includes/header.php';
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <div class="row g-3">
                 <div class="col-12 text-center pb-3 border-bottom">
-                    <?php if (!empty($u['foto_profil'])): ?>
-                    <img id="prev_foto_profil" src="<?= UPLOAD_URL . htmlspecialchars($u['foto_profil']) ?>" alt="Foto Profil"
-                         class="mx-auto d-block mb-2" style="width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #cbd5e1;">
-                    <?php else: ?>
-                    <img id="prev_foto_profil" src="" alt="Foto Profil" class="mx-auto d-none mb-2"
-                         style="width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #cbd5e1;">
-                    <?php endif; ?>
+                    <input type="hidden" name="remove_foto_profil" id="remove_foto_profil_edit" value="0">
+                    <div class="mb-2">
+                        <div class="img-preview-wrap <?= empty($u['foto_profil']) ? 'd-none' : '' ?>">
+                            <button type="button" class="btn-remove-img" data-remove="#remove_foto_profil_edit" data-file="#file_foto_profil_edit" title="Hapus foto profil" aria-label="Hapus foto profil"><i class="bi bi-x-lg"></i></button>
+                            <img id="prev_foto_profil" src="<?= !empty($u['foto_profil']) ? UPLOAD_URL . htmlspecialchars($u['foto_profil']) : '' ?>" alt="Foto Profil"
+                                 class="mx-auto d-block <?= empty($u['foto_profil']) ? 'd-none' : '' ?>" style="width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #cbd5e1;">
+                        </div>
+                    </div>
                     <div class="mx-auto" style="max-width:340px;">
                         <label class="form-label small mb-1">Foto Profil <span class="text-muted">(Opsional)</span></label>
-                        <input type="file" name="foto_profil" class="form-control form-control-sm img-input" accept="image/*" data-preview="#prev_foto_profil">
+                        <input type="file" name="foto_profil" id="file_foto_profil_edit" class="form-control form-control-sm img-input" accept="image/*" data-preview="#prev_foto_profil" data-remove="#remove_foto_profil_edit">
                     </div>
                 </div>
 

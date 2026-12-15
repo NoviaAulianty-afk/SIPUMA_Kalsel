@@ -175,7 +175,7 @@ switch ($action) {
             exit;
         }
 
-        $dokumentasi = $_POST['existing_dokumentasi'] ?? null;
+        $dokumentasi = trim($_POST['existing_dokumentasi'] ?? '') ?: null;
         if (!empty($_FILES['dokumentasi']) && $_FILES['dokumentasi']['error'] !== UPLOAD_ERR_NO_FILE) {
             $newDoc = uploadImage('dokumentasi', 'agenda');
             if (!$newDoc) {
@@ -296,7 +296,7 @@ switch ($action) {
         $peserta = !empty($pesertaParts) ? implode(' — ', $pesertaParts) : null;
         $keterangan = trim($_POST['keterangan'] ?? '') ?: null;
 
-        $dokumentasi = $row['dokumentasi'];
+        $dokumentasi = isset($_POST['existing_dokumentasi']) ? (trim($_POST['existing_dokumentasi']) ?: null) : $row['dokumentasi'];
         if (!empty($_FILES['dokumentasi']) && $_FILES['dokumentasi']['error'] !== UPLOAD_ERR_NO_FILE) {
             $dokumentasi = uploadImage('dokumentasi', 'agenda');
             if (!$dokumentasi) {

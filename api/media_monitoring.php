@@ -58,7 +58,7 @@ switch ($action) {
             $judul = rtrim($judul) . ' (' . $tc . ')';
         }
         $bLink   = trim($_POST['bukti_link'] ?? '') ?: null;
-        $bGambar = uploadImage('bukti_gambar', 'monitoring') ?: ($_POST['existing_gambar'] ?? null);
+        $bGambar = uploadImage('bukti_gambar', 'monitoring') ?: (trim($_POST['existing_gambar'] ?? '') ?: null);
         $bType   = $bGambar && !$bLink ? 'gambar' : 'link';
         $pdo->prepare("UPDATE media_monitoring SET judul_berita=?, waktu_unggah=?, jenis_media=?, jenis_publikasi=?, bukti_type=?, bukti_link=?, bukti_gambar=? WHERE id=?")->execute([$judul, $waktu, $jMed, $jPub, $bType, $bLink, $bGambar, $id]);
         logActivity('edit', 'media_monitoring', $id, "Judul: $judul; media: $jMed; publikasi: $jPub; waktu: $waktu; data monitoring diperbarui.");

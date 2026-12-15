@@ -62,13 +62,12 @@ include __DIR__ . '/../includes/header.php';
                         <input type="url" name="bukti_link" class="form-control" value="<?= htmlspecialchars($row['bukti_link'] ?? '') ?>">
                     </div>
                     <div class="bukti-gambar-group d-none">
-                        <input type="file" name="bukti_gambar" class="form-control" data-preview="#preview_analisis_edit" accept="image/*">
-                        <?php if (!empty($row['bukti_gambar'])): ?>
-                        <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) ?>" id="preview_analisis_edit" class="img-preview mt-2">
-                        <input type="hidden" name="existing_gambar" value="<?= htmlspecialchars($row['bukti_gambar']) ?>">
-                        <?php else: ?>
-                        <img id="preview_analisis_edit" class="img-preview mt-2 d-none" src="">
-                        <?php endif; ?>
+                        <input type="file" name="bukti_gambar" id="file_edit_analisis" class="form-control img-input" data-preview="#preview_analisis_edit" accept="image/*">
+                        <input type="hidden" name="existing_gambar" id="existing_edit_analisis" value="<?= htmlspecialchars($row['bukti_gambar'] ?? '') ?>">
+                        <div class="img-preview-wrap mt-2 <?= empty($row['bukti_gambar']) ? 'd-none' : '' ?>">
+                            <button type="button" class="btn-remove-img" data-existing="#existing_edit_analisis" data-file="#file_edit_analisis" title="Hapus gambar" aria-label="Hapus gambar"><i class="bi bi-x-lg"></i></button>
+                            <img src="<?= !empty($row['bukti_gambar']) ? UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) : '' ?>" id="preview_analisis_edit" class="img-preview <?= empty($row['bukti_gambar']) ? 'd-none' : '' ?>">
+                        </div>
                     </div>
                 </div>
                 <div class="col-12">

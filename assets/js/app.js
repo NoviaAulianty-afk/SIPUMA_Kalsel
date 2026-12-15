@@ -114,16 +114,21 @@ $(document).ready(function () {
                     .done(function (res) {
                         Swal.close();
                         if (res && res.success) {
-                            try {
-                                sessionStorage.setItem('pendingToast', JSON.stringify({
-                                    type: 'delete',
-                                    message: res.message || 'Data berhasil dihapus.'
-                                }));
-                            } catch (e) {}
-                            const reloadUrl = new URL(window.location.href);
-                            reloadUrl.searchParams.delete('success');
-                            reloadUrl.searchParams.delete('error');
-                            window.location.replace(reloadUrl.toString());
+                            const row = btn.closest('tr');
+                            const itemBox = btn.closest('.d-flex');
+                            if (row.length && row.find('.btn-delete').length > 1 && itemBox.length) {
+                                itemBox.remove();
+                            } else if (row.length) {
+                                const tableEl = row.closest('table');
+                                if ($.fn.DataTable && $.fn.DataTable.isDataTable(tableEl)) {
+                                    tableEl.DataTable().row(row).remove().draw(false);
+                                } else {
+                                    row.remove();
+                                }
+                            } else {
+                                btn.closest('.card, .list-group-item').remove();
+                            }
+                            showToast('delete', res.message || 'Data berhasil dihapus.');
                         } else {
                             showToast('danger', (res && res.error) ? res.error : 'Gagal menghapus data.');
                         }
@@ -257,8 +262,29 @@ $(document).ready(function () {
         const target = $($(this).data('preview'));
         if (!target.length) return;
         const reader = new FileReader();
-        reader.onload = (e) => target.attr('src', e.target.result).removeClass('d-none');
+        reader.onload = (e) => {
+            target.attr('src', e.target.result).removeClass('d-none');
+            target.closest('.img-preview-wrap').removeClass('d-none');
+            const removeInput = $(this).data('remove');
+            if (removeInput) $(removeInput).val('0');
+        };
         reader.readAsDataURL(file);
+    });
+
+    // ---- Remove image preview (X button) ----
+    $(document).on('click', '.btn-remove-img', function () {
+        const btn = $(this);
+        const wrap = btn.closest('.img-preview-wrap');
+        const existingSel = btn.data('existing');
+        const fileSel = btn.data('file');
+        const removeSel = btn.data('remove');
+
+        if (existingSel) $(existingSel).val('');
+        if (fileSel) $(fileSel).val('');
+        if (removeSel) $(removeSel).val('1');
+
+        wrap.find('img').attr('src', '').addClass('d-none');
+        wrap.addClass('d-none');
     });
 
     // ---- Kategori Berita: "Lainnya" toggle ----

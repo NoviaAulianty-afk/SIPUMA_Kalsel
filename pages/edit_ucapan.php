@@ -62,13 +62,12 @@ include __DIR__ . '/../includes/header.php';
                 </div>
                 <div class="col-12">
                     <label class="form-label">Foto / Gambar Publikasi <small class="text-muted">(opsional — hanya tampil di Laporan BKHIT)</small></label>
-                    <input type="file" name="bukti_gambar" class="form-control img-input" data-preview="#preview_edit_ucapan" accept="image/*">
-                    <?php if (!empty($row['bukti_gambar'])): ?>
-                    <img src="<?= UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) ?>" id="preview_edit_ucapan" class="img-preview mt-2" alt="Foto publikasi">
-                    <input type="hidden" name="existing_bukti_gambar" value="<?= htmlspecialchars($row['bukti_gambar']) ?>">
-                    <?php else: ?>
-                    <img id="preview_edit_ucapan" class="img-preview mt-2 d-none" src="" alt="Pratinjau gambar publikasi">
-                    <?php endif; ?>
+                    <input type="file" name="bukti_gambar" id="file_edit_ucapan" class="form-control img-input" data-preview="#preview_edit_ucapan" accept="image/*">
+                    <input type="hidden" name="existing_bukti_gambar" id="existing_edit_ucapan" value="<?= htmlspecialchars($row['bukti_gambar'] ?? '') ?>">
+                    <div class="img-preview-wrap mt-2 <?= empty($row['bukti_gambar']) ? 'd-none' : '' ?>">
+                        <button type="button" class="btn-remove-img" data-existing="#existing_edit_ucapan" data-file="#file_edit_ucapan" title="Hapus gambar" aria-label="Hapus gambar"><i class="bi bi-x-lg"></i></button>
+                        <img src="<?= !empty($row['bukti_gambar']) ? UPLOAD_URL . htmlspecialchars($row['bukti_gambar']) : '' ?>" id="preview_edit_ucapan" class="img-preview <?= empty($row['bukti_gambar']) ? 'd-none' : '' ?>" alt="Foto publikasi">
+                    </div>
                     <div class="form-text"><i class="bi bi-info-circle me-1"></i>Gambar ini hanya muncul di Laporan Publikasi BKHIT.</div>
                 </div>
                 <div class="col-12 d-flex gap-2">

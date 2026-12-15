@@ -32,7 +32,7 @@ switch ($action) {
         $ket     = trim($_POST['keterangan'] ?? '') ?: null;
         if (!$id || !$topik || !$waktu) { header('Location: ' . BASE_URL . '/pages/input_data.php?tab=analisis&error=' . urlencode('Input tidak lengkap.')); exit; }
         $bLink   = $bType === 'link' ? (trim($_POST['bukti_link'] ?? '') ?: null) : null;
-        $bGambar = $bType === 'gambar' ? (uploadImage('bukti_gambar', 'analisis') ?: ($_POST['existing_gambar'] ?? null)) : null;
+        $bGambar = $bType === 'gambar' ? (uploadImage('bukti_gambar', 'analisis') ?: (trim($_POST['existing_gambar'] ?? '') ?: null)) : null;
         $pdo->prepare("UPDATE analisis_isu SET topik=?, waktu_unggah=?, bukti_type=?, bukti_link=?, bukti_gambar=?, keterangan=? WHERE id=?")->execute([$topik, $waktu, $bType, $bLink, $bGambar, $ket, $id]);
         logActivity('edit', 'analisis_isu', $id, "Topik: $topik; data analisis diperbarui.");
         $retM = (int)($_POST['return_month'] ?? 0);
