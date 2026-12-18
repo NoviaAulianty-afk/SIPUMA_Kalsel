@@ -31,6 +31,7 @@ $(document).ready(function () {
         if (isMobile()) {
             sidebar.toggleClass('mobile-open');
             overlay.toggleClass('active');
+            $('body').toggleClass('sidebar-mobile-open', sidebar.hasClass('mobile-open'));
         } else {
             sidebar.toggleClass('collapsed');
             pageContent.toggleClass('expanded');
@@ -42,6 +43,7 @@ $(document).ready(function () {
     overlay.on('click', function () {
         sidebar.removeClass('mobile-open');
         overlay.removeClass('active');
+        $('body').removeClass('sidebar-mobile-open');
         updateToggleIcon();
     });
 
