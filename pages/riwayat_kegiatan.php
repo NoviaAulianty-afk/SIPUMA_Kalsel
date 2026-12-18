@@ -28,6 +28,27 @@ $stmt = $pdo->prepare(
 $stmt->execute([$user['id']]);
 $agendas = $stmt->fetchAll();
 
+$seenCookieKey = 'sipuma_verified_seen_' . (int)$user['id'];
+$verifiedSeenAt = $_SESSION[$seenCookieKey] ?? ($_COOKIE[$seenCookieKey] ?? '');
+$verifiedNotifCount = 0;
+$rejectedNotifCount = 0;
+foreach ($agendas as $ag) {
+    if (!empty($ag['deleted_by_admin'])) continue;
+    if ($ag['status_verifikasi'] === 'disetujui') {
+        $vAt = $ag['verified_at'] ?? '';
+        if ($vAt !== '' && ($verifiedSeenAt === '' || $vAt > $verifiedSeenAt)) {
+            $verifiedNotifCount++;
+        }
+    } elseif ($ag['status_verifikasi'] === 'ditolak') {
+        $rejectedNotifCount++;
+    }
+}
+$nowWitaStr = date('Y-m-d H:i:s');
+$_SESSION[$seenCookieKey] = $nowWitaStr;
+if (!headers_sent()) {
+    setcookie($seenCookieKey, $nowWitaStr, time() + 86400 * 30, '/');
+}
+
 include __DIR__ . '/../includes/header.php';
 ?>
 
@@ -48,6 +69,19 @@ include __DIR__ . '/../includes/header.php';
 <div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
 <?php endif; ?>
 
+<?php if ($rejectedNotifCount > 0): ?>
+<div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+    <div><strong><?= $rejectedNotifCount ?> kegiatan ditolak</strong> oleh Admin. Silakan cek keterangan penolakan lalu klik <strong>Kirim Ulang</strong> untuk memperbaiki dan mengirim kembali data Anda.</div>
+</div>
+<?php endif; ?>
+<?php if ($verifiedNotifCount > 0): ?>
+<div class="alert alert-success d-flex align-items-center gap-2">
+    <i class="bi bi-patch-check-fill fs-5"></i>
+    <div><strong><?= $verifiedNotifCount ?> kegiatan Anda sudah terverifikasi</strong> oleh Admin dan tampil di Laporan Kegiatan.</div>
+</div>
+<?php endif; ?>
+
 <div class="card card-accent-indigo">
     <div class="card-header d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
@@ -66,12 +100,15 @@ include __DIR__ . '/../includes/header.php';
                         <th>Tanggal &amp; Lokasi</th>
                         <th class="text-center">Dokumentasi</th>
                         <th class="text-center">Status Verifikasi</th>
+                        <?php if ($rejectedNotifCount > 0): ?>
+                        <th>Keterangan Penolakan</th>
+                        <?php endif; ?>
                         <th style="width:110px">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php if (empty($agendas)): ?>
-                    <tr><td colspan="6" class="text-center text-muted py-4">Belum ada agenda kegiatan yang diinput.</td></tr>
+                    <tr><td colspan="<?= $rejectedNotifCount > 0 ? 7 : 6 ?>" class="text-center text-muted py-4">Belum ada agenda kegiatan yang diinput.</td></tr>
                 <?php else: ?>
                     <?php foreach ($agendas as $i => $row): ?>
                     <tr>
@@ -124,16 +161,22 @@ include __DIR__ . '/../includes/header.php';
                             <?php else: ?>
                                 <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Menunggu</span>
                             <?php endif; ?>
-                            <?php if (!empty($row['catatan_admin'])): ?>
-                                <div class="text-muted small mt-1" style="font-size:0.72rem"><?= htmlspecialchars($row['catatan_admin']) ?></div>
+                        </td>
+                        <?php if ($rejectedNotifCount > 0): ?>
+                        <td>
+                            <?php if ($row['status_verifikasi'] === 'ditolak' && !empty($row['catatan_admin'])): ?>
+                                <span class="text-danger small"><?= htmlspecialchars($row['catatan_admin']) ?></span>
+                            <?php else: ?>
+                                <span class="text-muted">-</span>
                             <?php endif; ?>
                         </td>
+                        <?php endif; ?>
                         <td class="text-center">
-                            <?php if (empty($row['deleted_by_admin']) && $row['status_verifikasi'] === 'menunggu'): ?>
+                            <?php if (empty($row['deleted_by_admin']) && in_array($row['status_verifikasi'], ['menunggu', 'ditolak'], true)): ?>
                             <a href="<?= BASE_URL ?>/pages/edit_riwayat_kegiatan.php?id=<?= (int)$row['id'] ?>"
-                               class="btn btn-sm btn-warning btn-action"
-                               title="Edit kegiatan">
-                                <i class="bi bi-pencil"></i>
+                               class="btn btn-sm btn-warning btn-action text-nowrap"
+                               title="<?= $row['status_verifikasi'] === 'ditolak' ? 'Perbaiki &amp; Kirim Ulang' : 'Edit kegiatan' ?>">
+                                <i class="bi <?= $row['status_verifikasi'] === 'ditolak' ? 'bi-arrow-repeat me-1' : 'bi-pencil' ?>"></i><?= $row['status_verifikasi'] === 'ditolak' ? 'Kirim Ulang' : '' ?>
                             </a>
                             <button class="btn btn-sm btn-danger btn-action btn-delete"
                                 data-url="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=delete&id=<?= $row['id'] ?>"

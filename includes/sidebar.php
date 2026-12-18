@@ -49,6 +49,8 @@ if ($user['role'] === 'pimpinan') {
 }
 
 $pendingAgendaCount = 0;
+$userVerifiedAgendaCount = 0;
+$userRejectedAgendaCount = 0;
 if ($user['role'] === 'admin') {
     try {
         $pdoSidebar = getDB();
@@ -56,6 +58,28 @@ if ($user['role'] === 'admin') {
         $pendingAgendaCount = (int)$pdoSidebar->query("SELECT COUNT(*) FROM agenda_kegiatan WHERE hidden_from_verifikasi=0 AND status_verifikasi='menunggu'")->fetchColumn();
     } catch (Throwable $e) {
         $pendingAgendaCount = 0;
+    }
+} elseif ($user['role'] === 'user' && !empty($user['id'])) {
+    try {
+        $pdoSidebar = getDB();
+        ensureAgendaKegiatanTable($pdoSidebar);
+        $stRej = $pdoSidebar->prepare("SELECT COUNT(*) FROM agenda_kegiatan WHERE created_by=? AND deleted_by_admin=0 AND status_verifikasi='ditolak'");
+        $stRej->execute([$user['id']]);
+        $userRejectedAgendaCount = (int)$stRej->fetchColumn();
+
+        $seenCookieKey = 'sipuma_verified_seen_' . (int)$user['id'];
+        $verifiedSeenAt = $_SESSION[$seenCookieKey] ?? ($_COOKIE[$seenCookieKey] ?? '');
+        if ($verifiedSeenAt !== '') {
+            $stVer = $pdoSidebar->prepare("SELECT COUNT(*) FROM agenda_kegiatan WHERE created_by=? AND deleted_by_admin=0 AND status_verifikasi='disetujui' AND verified_at > ?");
+            $stVer->execute([$user['id'], $verifiedSeenAt]);
+        } else {
+            $stVer = $pdoSidebar->prepare("SELECT COUNT(*) FROM agenda_kegiatan WHERE created_by=? AND deleted_by_admin=0 AND status_verifikasi='disetujui' AND verified_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)");
+            $stVer->execute([$user['id']]);
+        }
+        $userVerifiedAgendaCount = (int)$stVer->fetchColumn();
+    } catch (Throwable $e) {
+        $userRejectedAgendaCount = 0;
+        $userVerifiedAgendaCount = 0;
     }
 }
 
@@ -123,6 +147,13 @@ $adminItems = [
            class="sidebar-link <?= $currentPage === $item['page'] ? 'active' : '' ?>">
             <i class="bi <?= $item['icon'] ?>"></i>
             <span><?= $item['label'] ?></span>
+            <?php if ($item['page'] === 'riwayat_kegiatan.php'): ?>
+                <?php if ($userRejectedAgendaCount > 0): ?>
+                <span class="badge bg-danger ms-auto rounded-pill" style="font-size:0.65rem;" title="Ditolak (perlu kirim ulang)"><?= $userRejectedAgendaCount ?></span>
+                <?php elseif ($userVerifiedAgendaCount > 0): ?>
+                <span class="badge bg-success ms-auto rounded-pill" style="font-size:0.65rem;" title="Sudah terverifikasi"><?= $userVerifiedAgendaCount ?></span>
+                <?php endif; ?>
+            <?php endif; ?>
         </a>
         <?php endforeach; ?>
         <?php endif; ?>

@@ -233,8 +233,8 @@ switch ($action) {
         $id = (int)($_POST['id'] ?? 0);
         $editUrl = BASE_URL . '/pages/edit_riwayat_kegiatan.php?id=' . $id;
         $stmt = $pdo->prepare(
-            "SELECT dokumentasi, kategori_kegiatan_id, jenis_kegiatan FROM agenda_kegiatan
-             WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
+            "SELECT status_verifikasi, dokumentasi, kategori_kegiatan_id, jenis_kegiatan FROM agenda_kegiatan
+             WHERE id = ? AND created_by = ? AND status_verifikasi IN ('menunggu', 'ditolak')
                AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0
              LIMIT 1"
         );
@@ -305,11 +305,13 @@ switch ($action) {
             }
         }
 
+        $wasRejected = ($row['status_verifikasi'] ?? '') === 'ditolak';
         $stmt = $pdo->prepare(
             "UPDATE agenda_kegiatan
              SET nama_kegiatan = ?, tanggal_kegiatan = ?, tanggal_selesai = ?, waktu = ?,
-                 lokasi = ?, kategori_kegiatan_id = ?, jenis_kegiatan = ?, peserta = ?, dokumentasi = ?, keterangan = ?
-             WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
+                 lokasi = ?, kategori_kegiatan_id = ?, jenis_kegiatan = ?, peserta = ?, dokumentasi = ?, keterangan = ?,
+                 status_verifikasi = 'menunggu', catatan_admin = NULL, verified_by = NULL, verified_at = NULL
+             WHERE id = ? AND created_by = ? AND status_verifikasi IN ('menunggu', 'ditolak')
                AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0"
         );
         $stmt->execute([
@@ -319,7 +321,7 @@ switch ($action) {
         if ($stmt->rowCount() === 0) {
             $check = $pdo->prepare(
                 "SELECT 1 FROM agenda_kegiatan
-                 WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
+                 WHERE id = ? AND created_by = ? AND status_verifikasi IN ('menunggu', 'ditolak')
                    AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0
                  LIMIT 1"
             );
@@ -330,8 +332,11 @@ switch ($action) {
             }
         }
 
-        logActivity('edit', 'agenda_kegiatan', $id, "Agenda diperbarui: $nama; jenis kegiatan: $jenis; tanggal: $tanggal; lokasi: $lokasi");
-        header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?success=' . urlencode('Agenda kegiatan berhasil diperbarui.'));
+        $resubmitMsg = $wasRejected
+            ? 'Agenda kegiatan berhasil diperbaiki dan dikirim ulang untuk verifikasi Admin.'
+            : 'Agenda kegiatan berhasil diperbarui.';
+        logActivity('edit', 'agenda_kegiatan', $id, ($wasRejected ? 'Kirim ulang agenda: ' : 'Agenda diperbarui: ') . "$nama; jenis kegiatan: $jenis; tanggal: $tanggal; lokasi: $lokasi");
+        header('Location: ' . BASE_URL . '/pages/riwayat_kegiatan.php?success=' . urlencode($resubmitMsg));
         exit;
 
     case 'verify':
@@ -343,6 +348,10 @@ switch ($action) {
 
         if (!$id || !in_array($status, ['disetujui', 'ditolak'], true)) {
             header('Location: ' . BASE_URL . '/admin/verifikasi_kegiatan.php?error=' . urlencode('Data verifikasi tidak valid.'));
+            exit;
+        }
+        if ($status === 'ditolak' && $catatan === null) {
+            header('Location: ' . BASE_URL . "/admin/verifikasi_agenda_form.php?id=$id&status=ditolak&error=" . urlencode('Keterangan alasan penolakan wajib diisi agar user dapat memperbaiki datanya.'));
             exit;
         }
 
@@ -373,8 +382,8 @@ switch ($action) {
         if (!$row) jsonResponse(['error' => 'Data tidak ditemukan.'], 404);
 
         $user = currentUser();
-        if ($user['role'] !== 'admin' && ((int)$row['created_by'] !== (int)$user['id'] || $row['status_verifikasi'] !== 'menunggu' || !empty($row['deleted_by_admin']))) {
-            jsonResponse(['error' => 'Anda hanya dapat menghapus agenda milik sendiri yang masih menunggu verifikasi.'], 403);
+        if ($user['role'] !== 'admin' && ((int)$row['created_by'] !== (int)$user['id'] || !in_array($row['status_verifikasi'], ['menunggu', 'ditolak'], true) || !empty($row['deleted_by_admin']))) {
+            jsonResponse(['error' => 'Anda hanya dapat menghapus agenda milik sendiri yang masih menunggu verifikasi atau ditolak.'], 403);
         }
 
         if ($user['role'] === 'admin') {

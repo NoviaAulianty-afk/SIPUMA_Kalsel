@@ -17,7 +17,7 @@ ensureAgendaKegiatanCategoryColumn($pdo);
 $id = (int)($_GET['id'] ?? 0);
 $stmt = $pdo->prepare(
     "SELECT * FROM agenda_kegiatan
-     WHERE id = ? AND created_by = ? AND status_verifikasi = 'menunggu'
+     WHERE id = ? AND created_by = ? AND status_verifikasi IN ('menunggu', 'ditolak')
        AND deleted_by_admin = 0 AND hidden_from_verifikasi = 0
      LIMIT 1"
 );
@@ -77,6 +77,14 @@ include __DIR__ . '/../includes/header.php';
 
 <?php if (!empty($_GET['error'])): ?>
 <div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
+<?php endif; ?>
+
+<?php if ($row['status_verifikasi'] === 'ditolak'): ?>
+<div class="alert alert-danger">
+    <div class="fw-bold mb-1"><i class="bi bi-x-circle-fill me-1"></i>Agenda Ini Ditolak oleh Admin</div>
+    <div class="small"><strong>Alasan Penolakan:</strong> <?= htmlspecialchars($row['catatan_admin'] ?: 'Tidak ada catatan.') ?></div>
+    <div class="small mt-1">Silakan perbaiki data di bawah ini lalu klik <strong>Simpan &amp; Kirim Ulang</strong> untuk diverifikasi kembali.</div>
+</div>
 <?php endif; ?>
 
 <div class="card card-accent-sky">
@@ -176,7 +184,10 @@ include __DIR__ . '/../includes/header.php';
                 </div>
 
                 <div class="col-12 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Simpan Perubahan</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi <?= $row['status_verifikasi'] === 'ditolak' ? 'bi-send' : 'bi-save' ?> me-1"></i>
+                        <?= $row['status_verifikasi'] === 'ditolak' ? 'Simpan &amp; Kirim Ulang' : 'Simpan Perubahan' ?>
+                    </button>
                     <a href="<?= htmlspecialchars($backUrl) ?>" class="btn btn-secondary">Kembali</a>
                 </div>
             </div>

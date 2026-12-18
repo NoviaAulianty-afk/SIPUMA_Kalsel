@@ -35,6 +35,7 @@ $cntMenunggu  = (int)$pdo->query("SELECT COUNT(*) FROM agenda_kegiatan WHERE hid
 $cntDisetujui = (int)$pdo->query("SELECT COUNT(*) FROM agenda_kegiatan WHERE hidden_from_verifikasi=0 AND status_verifikasi='disetujui'")->fetchColumn();
 $cntDitolak   = (int)$pdo->query("SELECT COUNT(*) FROM agenda_kegiatan WHERE hidden_from_verifikasi=0 AND status_verifikasi='ditolak'")->fetchColumn();
 
+$showRejectionCol = $statusFilter !== 'disetujui' && $cntDitolak > 0;
 include __DIR__ . '/../includes/header.php';
 ?>
 
@@ -80,12 +81,15 @@ include __DIR__ . '/../includes/header.php';
                         <th>Penginput</th>
                         <th class="text-center">Dokumentasi</th>
                         <th class="text-center">Status</th>
+                        <?php if ($showRejectionCol): ?>
+                        <th>Keterangan Penolakan</th>
+                        <?php endif; ?>
                         <th class="text-center text-nowrap">Verifikasi Admin</th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php if (empty($agendas)): ?>
-                    <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada data agenda kegiatan untuk status ini.</td></tr>
+                    <tr><td colspan="<?= $showRejectionCol ? 8 : 7 ?>" class="text-center text-muted py-4">Tidak ada data agenda kegiatan untuk status ini.</td></tr>
                 <?php else: ?>
                     <?php foreach ($agendas as $i => $row): ?>
                     <tr>
@@ -134,10 +138,16 @@ include __DIR__ . '/../includes/header.php';
                             <?php else: ?>
                                 <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Menunggu</span>
                             <?php endif; ?>
-                            <?php if (!empty($row['catatan_admin'])): ?>
-                                <div class="text-muted small mt-1" style="font-size:0.72rem"><?= htmlspecialchars($row['catatan_admin']) ?></div>
+                        </td>
+                        <?php if ($showRejectionCol): ?>
+                        <td>
+                            <?php if ($row['status_verifikasi'] === 'ditolak' && !empty($row['catatan_admin'])): ?>
+                                <span class="text-danger small"><?= htmlspecialchars($row['catatan_admin']) ?></span>
+                            <?php else: ?>
+                                <span class="text-muted">-</span>
                             <?php endif; ?>
                         </td>
+                        <?php endif; ?>
                         <td class="text-center table-action-cell">
                             <?php if (canAdminModifyCreator($pdo, (int)($row['created_by'] ?? 0))): ?>
                             <div class="d-flex justify-content-center align-items-center gap-1 flex-nowrap">
@@ -149,8 +159,8 @@ include __DIR__ . '/../includes/header.php';
                                 </a>
                                 <a href="<?= BASE_URL ?>/admin/verifikasi_agenda_form.php?id=<?= $row['id'] ?>&status=ditolak"
                                    class="btn btn-sm btn-danger btn-action"
-                                   title="Tolak: Kegiatan Tidak Ada / Tidak Valid">
-                                    <i class="bi bi-x-lg me-1"></i>Tolak
+                                   title="Tidak: Kegiatan Tidak Ada / Ditolak">
+                                    <i class="bi bi-x-lg me-1"></i>Tidak
                                 </a>
                                 <?php endif; ?>
                                 <button class="btn btn-sm btn-outline-danger btn-action btn-delete"

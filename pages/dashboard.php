@@ -158,6 +158,44 @@ if (isPimpinan()) {
     <div class="text-muted" style="font-size:0.8rem"><i class="bi bi-calendar3 me-1"></i><?= $dashboardDateWita ?></div>
 </div>
 
+<?php if (!isAdmin() && !isPimpinan()):
+    $dashUid = (int)(currentUser()['id'] ?? 0);
+    $dashRejected = 0;
+    $dashVerified = 0;
+    if ($dashUid > 0) {
+        try {
+            ensureAgendaKegiatanTable($pdo);
+            $stDRej = $pdo->prepare("SELECT COUNT(*) FROM agenda_kegiatan WHERE created_by=? AND deleted_by_admin=0 AND status_verifikasi='ditolak'");
+            $stDRej->execute([$dashUid]);
+            $dashRejected = (int)$stDRej->fetchColumn();
+
+            $seenCookieKey = 'sipuma_verified_seen_' . $dashUid;
+            $verifiedSeenAt = $_SESSION[$seenCookieKey] ?? ($_COOKIE[$seenCookieKey] ?? '');
+            if ($verifiedSeenAt !== '') {
+                $stDVer = $pdo->prepare("SELECT COUNT(*) FROM agenda_kegiatan WHERE created_by=? AND deleted_by_admin=0 AND status_verifikasi='disetujui' AND verified_at > ?");
+                $stDVer->execute([$dashUid, $verifiedSeenAt]);
+            } else {
+                $stDVer = $pdo->prepare("SELECT COUNT(*) FROM agenda_kegiatan WHERE created_by=? AND deleted_by_admin=0 AND status_verifikasi='disetujui' AND verified_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)");
+                $stDVer->execute([$dashUid]);
+            }
+            $dashVerified = (int)$stDVer->fetchColumn();
+        } catch (Throwable $e) {}
+    }
+?>
+    <?php if ($dashRejected > 0): ?>
+    <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div><i class="bi bi-exclamation-triangle-fill me-2"></i><strong><?= $dashRejected ?> agenda kegiatan Anda ditolak</strong> oleh Admin. Silakan cek alasan penolakan dan kirim ulang data Anda.</div>
+        <a href="<?= BASE_URL ?>/pages/riwayat_kegiatan.php" class="btn btn-sm btn-danger">Lihat &amp; Kirim Ulang</a>
+    </div>
+    <?php endif; ?>
+    <?php if ($dashVerified > 0): ?>
+    <div class="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div><i class="bi bi-patch-check-fill me-2"></i><strong><?= $dashVerified ?> agenda kegiatan Anda sudah terverifikasi</strong> oleh Admin dalam 7 hari terakhir.</div>
+        <a href="<?= BASE_URL ?>/pages/riwayat_kegiatan.php" class="btn btn-sm btn-success">Lihat Riwayat</a>
+    </div>
+    <?php endif; ?>
+<?php endif; ?>
+
 <!-- Stat Cards -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">

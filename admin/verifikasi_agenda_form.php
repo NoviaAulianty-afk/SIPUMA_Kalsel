@@ -85,20 +85,31 @@ include __DIR__ . '/../includes/header.php';
             <?php endif; ?>
         </div>
 
+        <?php if (!empty($_GET['error'])): ?>
+        <div class="alert alert-danger py-2"><?= htmlspecialchars($_GET['error']) ?></div>
+        <?php endif; ?>
+
         <form method="POST" action="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=verify">
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <input type="hidden" name="id" value="<?= $row['id'] ?>">
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label">Keputusan Verifikasi <span class="text-danger">*</span></label>
-                    <select name="status_verifikasi" class="form-select" required>
-                        <option value="disetujui" <?= $selectedStatus === 'disetujui' ? 'selected' : '' ?>>Terverifikasi (Kegiatan Benar Ada)</option>
-                        <option value="ditolak" <?= $selectedStatus === 'ditolak' ? 'selected' : '' ?>>Ditolak (Tidak Ada / Tidak Valid)</option>
+                    <select name="status_verifikasi" id="statusVerifikasiSelect" class="form-select" required>
+                        <option value="disetujui" <?= $selectedStatus === 'disetujui' ? 'selected' : '' ?>>Ada (Terverifikasi / Benar Ada)</option>
+                        <option value="ditolak" <?= $selectedStatus === 'ditolak' ? 'selected' : '' ?>>Tidak (Ditolak / Tidak Valid)</option>
                     </select>
                 </div>
-                <div class="col-12">
-                    <label class="form-label">Catatan Admin (Opsional)</label>
-                    <textarea name="catatan_admin" class="form-control" rows="3" placeholder="Tuliskan catatan verifikasi atau alasan penolakan..."><?= htmlspecialchars($row['catatan_admin'] ?? '') ?></textarea>
+                <div class="col-12 <?= $selectedStatus === 'ditolak' ? '' : 'd-none' ?>" id="catatanAdminWrap">
+                    <label class="form-label" id="catatanAdminLabel">
+                        Keterangan Alasan Data Ditolak <span class="text-danger">*</span>
+                    </label>
+                    <textarea name="catatan_admin" id="catatanAdminInput" class="form-control" rows="3"
+                        <?= $selectedStatus === 'ditolak' ? 'required' : '' ?>
+                        placeholder="Tuliskan alasan penolakan agar user dapat memperbaiki dan mengirim ulang datanya..."><?= htmlspecialchars($row['catatan_admin'] ?? '') ?></textarea>
+                    <div class="form-text text-danger" id="catatanAdminHint">
+                        <i class="bi bi-info-circle me-1"></i>Wajib diisi jika memilih <strong>Tidak (Ditolak)</strong> agar user mengetahui alasan penolakan dan bisa mengirim ulang datanya.
+                    </div>
                 </div>
                 <div class="col-12 d-flex gap-2">
                     <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Simpan Verifikasi</button>
@@ -106,6 +117,25 @@ include __DIR__ . '/../includes/header.php';
                 </div>
             </div>
         </form>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sel = document.getElementById('statusVerifikasiSelect');
+            const wrap = document.getElementById('catatanAdminWrap');
+            const input = document.getElementById('catatanAdminInput');
+            if (!sel || !wrap || !input) return;
+
+            function syncCatatanState() {
+                const isRejected = sel.value === 'ditolak';
+                wrap.classList.toggle('d-none', !isRejected);
+                input.required = isRejected;
+                if (!isRejected) {
+                    input.value = '';
+                }
+            }
+            sel.addEventListener('change', syncCatatanState);
+            syncCatatanState();
+        });
+        </script>
     </div>
 </div>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
