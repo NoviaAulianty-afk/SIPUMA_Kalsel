@@ -169,13 +169,16 @@ a:hover { text-decoration: none; }
    ============================================================ */
 #sidebar {
     width: var(--sidebar-width);
-    min-height: calc(100vh - var(--topbar-height));
+    min-height: 0;
+    height: calc(100dvh - var(--topbar-height));
+    max-height: calc(100dvh - var(--topbar-height));
     background: var(--navy-900);
     position: fixed;
     top: var(--topbar-height);
     left: 0;
     bottom: 0;
     overflow: hidden;
+    overscroll-behavior: contain;
     z-index: 1040;
     display: flex;
     flex-direction: column;
