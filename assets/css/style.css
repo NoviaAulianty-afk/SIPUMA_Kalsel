@@ -195,6 +195,8 @@ a:hover { text-decoration: none; }
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     padding: 8px 10px;
 }
 
@@ -265,6 +267,7 @@ a:hover { text-decoration: none; }
     border-top: 1px solid rgba(255,255,255,0.06);
     padding: 8px 12px 10px;
     background: var(--navy-900);
+    touch-action: none;
 }
 
 .sidebar-user-card {
@@ -1299,6 +1302,7 @@ a:hover { text-decoration: none; }
     background: rgba(0,0,0,0.6);
     z-index: 1045;
     backdrop-filter: blur(2px);
+    touch-action: none;
 }
 
 .sidebar-overlay.active { display: block; }
@@ -1354,8 +1358,11 @@ a:hover { text-decoration: none; }
 }
 
 @media (max-width: 991.98px) {
+    html.sidebar-mobile-open,
     body.sidebar-mobile-open {
-        overflow: hidden;
+        overflow: hidden !important;
+        height: 100% !important;
+        overscroll-behavior: none;
     }
 
     #sidebar {

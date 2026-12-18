@@ -31,7 +31,8 @@ $(document).ready(function () {
         if (isMobile()) {
             sidebar.toggleClass('mobile-open');
             overlay.toggleClass('active');
-            $('body').toggleClass('sidebar-mobile-open', sidebar.hasClass('mobile-open'));
+            const isOpen = sidebar.hasClass('mobile-open');
+            $('html, body').toggleClass('sidebar-mobile-open', isOpen);
         } else {
             sidebar.toggleClass('collapsed');
             pageContent.toggleClass('expanded');
@@ -43,8 +44,25 @@ $(document).ready(function () {
     overlay.on('click', function () {
         sidebar.removeClass('mobile-open');
         overlay.removeClass('active');
-        $('body').removeClass('sidebar-mobile-open');
+        $('html, body').removeClass('sidebar-mobile-open');
         updateToggleIcon();
+    });
+
+    // Prevent sidebar scroll from chaining/scrolling the main page on tablet & mobile
+    overlay.on('touchmove wheel', function (e) {
+        e.preventDefault();
+    });
+    sidebar.find('.sidebar-footer').on('touchmove wheel', function (e) {
+        e.preventDefault();
+    });
+    sidebar.find('.sidebar-nav').on('wheel', function (e) {
+        const el = this;
+        const deltaY = e.originalEvent ? e.originalEvent.deltaY : 0;
+        const atTop = el.scrollTop <= 0 && deltaY < 0;
+        const atBottom = (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) && deltaY > 0;
+        if (el.scrollHeight <= el.clientHeight || atTop || atBottom) {
+            e.preventDefault();
+        }
     });
 
     // Restore sidebar state on load
