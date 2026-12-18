@@ -66,6 +66,8 @@ body {
 
 #wrapper {
     width: 100%;
+    height: 100dvh;
+    overflow: hidden;
     min-width: 0;
 }
 
@@ -385,7 +387,12 @@ a:hover { text-decoration: none; }
     margin-left: var(--sidebar-width);
     min-width: 0;
     max-width: 100%;
-    min-height: calc(100vh - var(--topbar-height));
+    height: calc(100dvh - var(--topbar-height));
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     transition: var(--transition);
 }
 
