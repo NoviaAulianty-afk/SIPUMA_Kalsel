@@ -183,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-login">
+            <button type="submit" id="btnSubmitLogin" class="btn btn-login">
                 <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Sistem
             </button>
         </form>
@@ -235,9 +235,21 @@ document.getElementById('togglePwd').addEventListener('click', function () {
     });
 
     const loginForm = document.querySelector('form[action*="login.php"]') || document.querySelector('form');
+    const loginBtn = document.getElementById('btnSubmitLogin');
+    let loginBtnClicked = false;
+    if (loginBtn) {
+        loginBtn.addEventListener('click', function () {
+            loginBtnClicked = true;
+        });
+    }
     if (loginForm) {
-        loginForm.addEventListener('submit', function () {
-            try { sessionStorage.removeItem('sipuma_exit_on_back'); } catch (e) {}
+        loginForm.addEventListener('submit', function (e) {
+            if (!loginBtnClicked) {
+                e.preventDefault();
+                return false;
+            }
+            loginBtnClicked = false;
+            try { sessionStorage.removeItem('sipuma_exit_on_back'); } catch (err) {}
         });
     }
 
