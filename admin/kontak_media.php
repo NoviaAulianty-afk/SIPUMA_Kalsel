@@ -35,15 +35,22 @@ if ($editingId > 0) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
-    $action = $_POST['action'] ?? '';
+    $action = $_POST['action'] ?? ($_GET['action'] ?? '');
+    $isAjax = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') || (($_POST['_method'] ?? '') === 'DELETE');
 
     if ($action === 'delete') {
-        $id = (int)($_POST['id'] ?? 0);
+        $id = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
         if ($id < 1) {
+            if ($isAjax) {
+                jsonResponse(['error' => 'Kontak media tidak valid.'], 400);
+            }
             $errorMessage = 'Kontak media tidak valid.';
         } else {
             $stmt = $pdo->prepare("DELETE FROM kontak_media WHERE id = ?");
             $stmt->execute([$id]);
+            if ($isAjax) {
+                jsonResponse(['success' => true, 'message' => 'Kontak media berhasil dihapus.']);
+            }
             header('Location: ' . BASE_URL . '/admin/kontak_media.php?success=' . urlencode('Kontak media berhasil dihapus.'));
             exit;
         }
@@ -183,17 +190,15 @@ include __DIR__ . '/../includes/header.php';
                             </a>
                         </td>
                         <td class="text-center text-nowrap">
-                            <a href="<?= BASE_URL ?>/admin/kontak_media.php?edit=<?= (int)$contact['id'] ?>" class="btn btn-sm btn-warning" title="Edit">
+                            <a href="<?= BASE_URL ?>/admin/kontak_media.php?edit=<?= (int)$contact['id'] ?>" class="btn btn-sm btn-warning btn-action me-1" title="Edit">
                                 <i class="bi bi-pencil"></i>
                             </a>
-                            <form method="POST" action="<?= BASE_URL ?>/admin/kontak_media.php" class="d-inline" onsubmit="return confirm('Hapus kontak media ini?')">
-                                <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
-                                <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="id" value="<?= (int)$contact['id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-danger" title="Hapus">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
+                            <button type="button" class="btn btn-sm btn-danger btn-action btn-delete"
+                                data-url="<?= BASE_URL ?>/admin/kontak_media.php?action=delete&amp;id=<?= (int)$contact['id'] ?>"
+                                data-label="<?= htmlspecialchars($contact['nama'] . ' - ' . $contact['asal_media'], ENT_QUOTES) ?>"
+                                title="Hapus">
+                                <i class="bi bi-trash"></i>
+                            </button>
                         </td>
                     </tr>
                     <?php endforeach; ?>
