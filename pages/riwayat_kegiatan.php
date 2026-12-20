@@ -62,13 +62,6 @@ include __DIR__ . '/../includes/header.php';
     </a>
 </div>
 
-<?php if (!empty($_GET['success'])): ?>
-<div class="alert alert-success"><?= htmlspecialchars($_GET['success']) ?></div>
-<?php endif; ?>
-<?php if (!empty($_GET['error'])): ?>
-<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
-<?php endif; ?>
-
 <?php if ($rejectedNotifCount > 0): ?>
 <div class="alert alert-danger d-flex align-items-center gap-2">
     <i class="bi bi-exclamation-triangle-fill fs-5"></i>

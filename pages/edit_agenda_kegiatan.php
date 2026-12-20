@@ -101,10 +101,6 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php if (!empty($_GET['error'])): ?>
-<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
-<?php endif; ?>
-
 <div class="card">
     <div class="card-header"><i class="bi bi-calendar-check me-2 text-primary"></i><strong>Edit Agenda Kegiatan</strong></div>
     <div class="card-body">

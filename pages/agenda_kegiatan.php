@@ -36,10 +36,6 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php if (!empty($_GET['error'])): ?>
-<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
-<?php endif; ?>
-
 <div class="card card-accent-sky">
     <div class="card-header d-flex align-items-center gap-2">
         <i class="bi bi-calendar-plus icon-sky"></i>

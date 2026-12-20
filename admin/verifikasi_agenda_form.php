@@ -85,10 +85,6 @@ include __DIR__ . '/../includes/header.php';
             <?php endif; ?>
         </div>
 
-        <?php if (!empty($_GET['error'])): ?>
-        <div class="alert alert-danger py-2"><?= htmlspecialchars($_GET['error']) ?></div>
-        <?php endif; ?>
-
         <form method="POST" action="<?= BASE_URL ?>/api/agenda_kegiatan.php?action=verify">
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <input type="hidden" name="id" value="<?= $row['id'] ?>">

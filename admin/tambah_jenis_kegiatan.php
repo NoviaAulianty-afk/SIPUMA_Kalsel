@@ -18,9 +18,6 @@ include __DIR__ . '/../includes/header.php';
         <div class="page-subtitle">Tambahkan jenis kegiatan baru</div>
     </div>
 </div>
-<?php if (!empty($_GET['error'])): ?>
-<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
-<?php endif; ?>
 <div class="card card-accent-sky">
     <div class="card-header"><i class="bi bi-calendar2-check me-2 text-primary"></i><strong>Form Tambah Jenis Kegiatan</strong></div>
     <div class="card-body">

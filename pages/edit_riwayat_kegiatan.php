@@ -75,10 +75,6 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php if (!empty($_GET['error'])): ?>
-<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
-<?php endif; ?>
-
 <?php if ($row['status_verifikasi'] === 'ditolak'): ?>
 <div class="alert alert-danger">
     <div class="fw-bold mb-1"><i class="bi bi-x-circle-fill me-1"></i>Agenda Ini Ditolak oleh Admin</div>

@@ -104,12 +104,6 @@ include __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 </div>
 
-<?php if (!empty($_GET['success'])): ?>
-<div class="alert alert-success"><?= htmlspecialchars($_GET['success']) ?></div>
-<?php endif; ?>
-<?php if (!empty($_GET['error'])): ?>
-<div class="alert alert-danger"><?= htmlspecialchars($_GET['error']) ?></div>
-<?php endif; ?>
 <?php if ($errorMessage !== ''): ?>
 <div class="alert alert-danger"><?= htmlspecialchars($errorMessage) ?></div>
 <?php endif; ?>

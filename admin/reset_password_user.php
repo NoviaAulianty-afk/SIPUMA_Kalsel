@@ -32,9 +32,6 @@ include __DIR__ . '/../includes/header.php';
 <div class="card card-accent-sky">
     <div class="card-header"><i class="bi bi-key me-2 text-primary"></i><strong>Reset Password — <?= htmlspecialchars($u['nama']) ?> (<code><?= htmlspecialchars($u['username']) ?></code>)</strong></div>
     <div class="card-body">
-        <?php if (!empty($_GET['error'])): ?>
-        <div class="alert alert-danger py-2"><?= htmlspecialchars($_GET['error']) ?></div>
-        <?php endif; ?>
         <form method="POST" action="<?= BASE_URL ?>/api/users_api.php?action=reset_password">
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <input type="hidden" name="id" value="<?= $u['id'] ?>">
