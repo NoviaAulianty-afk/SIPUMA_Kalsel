@@ -165,7 +165,7 @@ include __DIR__ . '/../includes/header.php';
                 <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>>
                     <td><?= $i+1 ?></td>
                     <td><?= htmlspecialchars($row['judul_berita']) ?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td>
-                    <td><?= formatDate($row['waktu_unggah']) ?></td>
+                    <td class="text-nowrap"><?= formatDate($row['waktu_unggah']) ?></td>
                     <td><?= $row['link_ig'] ? '<a href="'.htmlspecialchars($row['link_ig']).'" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-1"><i class="bi bi-instagram"></i></a>' : '-' ?></td>
                     <td><?= $row['link_fb'] ? '<a href="'.htmlspecialchars($row['link_fb']).'" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-1"><i class="bi bi-facebook"></i></a>' : '-' ?></td>
                     <td><?= $row['link_website'] ? '<a href="'.htmlspecialchars($row['link_website']).'" target="_blank" class="btn btn-sm btn-outline-secondary py-0 px-1"><i class="bi bi-globe"></i></a>' : '-' ?></td>
@@ -230,7 +230,7 @@ include __DIR__ . '/../includes/header.php';
                 <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>>
                     <td><?= $i+1 ?></td>
                     <td><?= htmlspecialchars($row['judul_konten']) ?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td>
-                    <td><?= formatDate($row['waktu_unggah']) ?></td>
+                    <td class="text-nowrap"><?= formatDate($row['waktu_unggah']) ?></td>
                     <td class="text-center"><?= $row['link_ig'] ? '<a href="'.htmlspecialchars($row['link_ig']).'" target="_blank"><i class="bi bi-instagram text-danger"></i></a>' : '-' ?></td>
                     <td class="text-center"><?= $row['link_fb'] ? '<a href="'.htmlspecialchars($row['link_fb']).'" target="_blank"><i class="bi bi-facebook text-primary"></i></a>' : '-' ?></td>
                     <td class="text-center"><?= $row['link_tiktok'] ? '<a href="'.htmlspecialchars($row['link_tiktok']).'" target="_blank"><i class="bi bi-tiktok"></i></a>' : '-' ?></td>
@@ -295,7 +295,7 @@ include __DIR__ . '/../includes/header.php';
                 <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>>
                     <td><?= $i+1 ?></td>
                     <td><?= htmlspecialchars($row['judul_kegiatan']) ?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td>
-                    <td><?= formatDate($row['waktu']) ?></td>
+                    <td class="text-nowrap"><?= formatDate($row['waktu']) ?></td>
                     <td>
                         <?php if ($row['hasil_kegiatan_foto']): ?>
                         <a href="<?= UPLOAD_URL . htmlspecialchars($row['hasil_kegiatan_foto']) ?>" target="_blank">

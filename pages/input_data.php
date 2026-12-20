@@ -646,7 +646,7 @@ include __DIR__ . '/../includes/header.php';
                             <tr style="cursor:pointer;" onclick="window.location.href='<?= htmlspecialchars($gotoUrl, ENT_QUOTES) ?>'">
                                 <td><?= $ri + 1 ?></td>
                                 <td class="fw-semibold text-primary"><?= htmlspecialchars($rr['item_title']) ?></td>
-                                <td><?= $rr['input_date'] ? formatDate($rr['input_date']) : '-' ?></td>
+                                <td class="text-nowrap"><?= $rr['input_date'] ? formatDate($rr['input_date']) : '-' ?></td>
                                 <td><?= htmlspecialchars($rr['creator_nama'] ?? '-') ?></td>
                                 <td class="text-center" onclick="event.stopPropagation();">
                                     <a href="<?= BASE_URL ?>/pages/<?= $rcItem['edit'] ?>?id=<?= $rr['id'] ?>&month=<?= $rowM ?>&year=<?= $rowY ?>" class="btn btn-sm btn-warning btn-action" title="Edit"><i class="bi bi-pencil"></i></a>

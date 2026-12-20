@@ -139,7 +139,7 @@ include __DIR__ . '/../includes/header.php';
                             echo ' <span class="badge ' . ($isRecent ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ($isRecent ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ($isRecent ? 'Data terbaru' : 'Baru diedit') . '</span>';
                         }
                     ?></td>
-                    <td><?= formatDate($row['waktu_unggah']) ?></td>
+                    <td class="text-nowrap"><?= formatDate($row['waktu_unggah']) ?></td>
                     <td class="text-center"><?php
                         $jp = $row['jenis_publikasi'];
                         if ($jp === 'televisi' || $jp === 'youtube') {
@@ -218,7 +218,7 @@ include __DIR__ . '/../includes/header.php';
                 <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>>
                     <td><?= $i+1 ?></td>
                     <td><?= htmlspecialchars($row['topik']) ?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td>
-                    <td><?= formatDate($row['waktu_unggah']) ?></td>
+                    <td class="text-nowrap"><?= formatDate($row['waktu_unggah']) ?></td>
                     <td>
                         <?php if ($row['bukti_type'] === 'link' && $row['bukti_link']): ?>
                             <?= renderReportLinkIcon($row['bukti_link']) ?>

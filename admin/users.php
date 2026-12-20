@@ -83,7 +83,7 @@ include __DIR__ . '/../includes/header.php';
                         <span class="badge bg-<?= $u['is_active']?'success':'danger' ?>"><?= $u['is_active']?'Aktif':'Nonaktif' ?></span>
                         <?php endif; ?>
                     </td>
-                    <td><?= formatDate($u['created_at']) ?></td>
+                    <td class="text-nowrap"><?= formatDate($u['created_at']) ?></td>
                     <td>
                         <?php if ($canManageTarget): ?>
                         <a href="<?= BASE_URL ?>/admin/detail_user.php?id=<?= $u['id'] ?>" class="btn btn-sm btn-secondary btn-action me-1" title="Lihat Detail Profil & Password">

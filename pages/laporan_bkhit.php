@@ -164,7 +164,7 @@ include __DIR__ . '/../includes/header.php';
         <tbody>
         <?php if (!$dataA): ?><tr><td colspan="5" class="text-center text-muted py-3">Belum ada rilis untuk periode ini.</td></tr><?php endif; ?>
         <?php foreach ($dataA as $i=>$r): $isEdited = (($_GET['edited_type'] ?? '') === 'rilis' && (int)($_GET['edited_id'] ?? 0) === (int)$r['id']); ?>
-        <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['nomor_rilis'])?></td><td><?=htmlspecialchars($r['judul'])?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td><td class="text-center"><?=formatDate($r['tanggal_rilis'])?></td>
+        <tr<?= $isEdited ? ' id="edited-row-target" class="edited-row-highlight"' : '' ?>><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['nomor_rilis'])?></td><td><?=htmlspecialchars($r['judul'])?><?= $isEdited ? ' <span class="badge ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bg-info text-dark' : 'bg-warning text-dark') . ' edited-badge ms-1"><i class="bi ' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'bi-eye-fill' : 'bi-pencil-fill') . ' me-1"></i>' . ((($_GET['highlight_mode'] ?? '') === 'recent') ? 'Data terbaru' : 'Baru diedit') . '</span>' : '' ?></td><td class="text-center text-nowrap"><?=formatDate($r['tanggal_rilis'])?></td>
         <td class="text-center">
         <?php if (canAdminModifyCreator($pdo, (int)($r['created_by'] ?? 0))): ?>
         <?= renderReportDetailLink(
@@ -195,7 +195,7 @@ include __DIR__ . '/../includes/header.php';
         <?php $link=getBestLink($r); ?>
         <tr><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['jenis_publikasi_bkhit'])?></td>
         <td class="text-center align-middle"><?php if (!empty($r['bukti_gambar'])): ?><a class="d-inline-block" href="<?=UPLOAD_URL.htmlspecialchars($r['bukti_gambar'])?>" target="_blank"><img src="<?=UPLOAD_URL.htmlspecialchars($r['bukti_gambar'])?>" class="img-preview d-block mx-auto" alt="Gambar publikasi"></a><?php else: ?>-<?php endif; ?></td>
-        <td><?=htmlspecialchars($r['judul_berita'])?></td><td class="text-center"><?=formatDate($r['waktu_unggah'])?></td>
+        <td><?=htmlspecialchars($r['judul_berita'])?></td><td class="text-center text-nowrap"><?=formatDate($r['waktu_unggah'])?></td>
         <td class="text-center"><?=renderReportLinkIcon($link ?: null)?></td></tr>
         <?php endforeach; ?>
         </tbody>
@@ -213,7 +213,7 @@ include __DIR__ . '/../includes/header.php';
         <tbody>
         <?php if (!$dataC): ?><tr><td colspan="4" class="text-center text-muted py-3">Belum ada data TV/YouTube untuk periode ini.</td></tr><?php endif; ?>
         <?php foreach ($dataC as $i=>$r): ?>
-        <tr><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['judul_berita'])?></td><td class="text-center"><?=formatDate($r['waktu_unggah'])?></td>
+        <tr><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['judul_berita'])?></td><td class="text-center text-nowrap"><?=formatDate($r['waktu_unggah'])?></td>
         <td class="text-center">
             <?php if (!empty($r['bukti_link'])): ?>
                 <?= renderReportLinkIcon($r['bukti_link']) ?>
@@ -248,7 +248,7 @@ include __DIR__ . '/../includes/header.php';
         <tr>
             <td class="text-center"><?=$i+1?></td>
             <td><?=htmlspecialchars($r['_judul'])?></td>
-            <td class="text-center"><?=formatDate($r['_waktu'])?></td>
+            <td class="text-center text-nowrap"><?=formatDate($r['_waktu'])?></td>
             <td class="text-center"><?=renderReportLinkIcon($r['_link'] ?: null)?></td>
         </tr>
         <?php endforeach; ?>
@@ -264,7 +264,7 @@ include __DIR__ . '/../includes/header.php';
         <tbody>
         <?php if (!$dataE): ?><tr><td colspan="4" class="text-center text-muted py-3">Belum ada data media cetak untuk periode ini.</td></tr><?php endif; ?>
         <?php foreach ($dataE as $i=>$r): ?>
-        <tr><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['judul_berita'])?></td><td class="text-center"><?=formatDate($r['waktu_unggah'])?></td>
+        <tr><td class="text-center"><?=$i+1?></td><td><?=htmlspecialchars($r['judul_berita'])?></td><td class="text-center text-nowrap"><?=formatDate($r['waktu_unggah'])?></td>
         <td class="text-center"><?=$r['bukti_gambar']?'<a href="'.UPLOAD_URL.htmlspecialchars($r['bukti_gambar']).'" target="_blank"><img src="'.UPLOAD_URL.htmlspecialchars($r['bukti_gambar']).'" class="img-preview"></a>':'-'?></td></tr>
         <?php endforeach; ?>
         </tbody>
