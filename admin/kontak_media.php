@@ -35,11 +35,11 @@ if ($editingId > 0) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
-    $action = $_POST['action'] ?? ($_GET['action'] ?? '');
+    $action = isset($_POST['action']) ? $_POST['action'] : ($_GET['action'] ?? '');
     $isAjax = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') || (($_POST['_method'] ?? '') === 'DELETE');
 
     if ($action === 'delete') {
-        $id = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
+        $id = isset($_POST['id']) ? (int)$_POST['id'] : (int)($_GET['id'] ?? 0);
         if ($id < 1) {
             if ($isAjax) {
                 jsonResponse(['error' => 'Kontak media tidak valid.'], 400);
