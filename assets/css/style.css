@@ -1647,7 +1647,7 @@ tr.edited-row-highlight > td:first-child {
 
 /* Mode read-only Pimpinan */
 body.role-pimpinan a[href*="input_data.php"],
-body.role-pimpinan a[href*="edit_"],
+body.role-pimpinan a[href*="edit_"]:not([href*="edit_profil.php"]),
 body.role-pimpinan .btn-delete {
     display: none !important;
 }
