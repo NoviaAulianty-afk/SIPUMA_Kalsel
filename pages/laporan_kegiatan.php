@@ -289,7 +289,7 @@ include __DIR__ . '/../includes/header.php';
                                 <i class="bi bi-trash"></i>
                             </button>
                             <?php else: ?>
-                            <span class="badge bg-light text-muted border" title="Data Admin Utama hanya dapat diubah oleh Admin Utama"><i class="bi bi-lock-fill me-1"></i>Admin Utama</span>
+                            <span class="text-muted">-</span>
                             <?php endif; ?>
                         </td>
                         <?php endif; ?>

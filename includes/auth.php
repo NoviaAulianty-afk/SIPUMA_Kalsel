@@ -112,10 +112,6 @@ function isUserSuperAdmin(PDO $pdo, ?int $userId): bool {
 
 function canAdminModifyCreator(PDO $pdo, ?int $creatorId): bool {
     if (isPimpinan()) return false;
-    if (isSuperAdmin()) return true;
-    if (isAdmin()) {
-        return !isUserSuperAdmin($pdo, $creatorId);
-    }
     return true;
 }
 
@@ -135,20 +131,9 @@ function requireAdminCanModifyCreator(PDO $pdo, ?int $creatorId, string $fallbac
 }
 
 function assertAdminCanModifyRecord(PDO $pdo, string $table, int $id, string $redirectUrl = ''): void {
-    if (!isAdmin() || isSuperAdmin() || !$id) {
-        return;
-    }
-    $st = $pdo->prepare("SELECT created_by FROM `$table` WHERE id = ? LIMIT 1");
-    $st->execute([$id]);
-    $creatorId = $st->fetchColumn();
-    if ($creatorId && isUserSuperAdmin($pdo, (int)$creatorId)) {
-        $msg = 'Data milik Admin Utama tidak dapat diubah atau dihapus oleh Admin biasa.';
-        if ($redirectUrl !== '' && empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
-            header('Location: ' . $redirectUrl . (strpos($redirectUrl, '?') !== false ? '&' : '?') . 'error=' . urlencode($msg));
-            exit;
-        }
-        jsonResponse(['error' => $msg], 403);
-    }
+    // Perlindungan Admin Utama hanya berlaku pada pengelolaan akun/profil di admin/users.php,
+    // bukan pada data publikasi/pemberitaan/monitoring.
+    return;
 }
 
 function isPimpinan(): bool {

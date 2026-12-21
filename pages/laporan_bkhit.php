@@ -173,7 +173,7 @@ include __DIR__ . '/../includes/header.php';
         ) ?>
         <button class="btn btn-sm btn-danger btn-action btn-delete" data-url="<?=BASE_URL?>/api/jumlah_rilis.php?action=delete&id=<?=$r['id']?>" data-label="<?=htmlspecialchars($r['nomor_rilis'],ENT_QUOTES)?>"><i class="bi bi-trash"></i></button>
         <?php else: ?>
-        <span class="badge bg-light text-muted border" title="Data Admin Utama hanya dapat diubah oleh Admin Utama"><i class="bi bi-lock-fill me-1"></i>Admin Utama</span>
+        <span class="text-muted">-</span>
         <?php endif; ?>
         </td></tr>
         <?php endforeach; ?>
@@ -362,7 +362,7 @@ include __DIR__ . '/../includes/header.php';
                         ) ?>
                         <button class="btn btn-sm btn-danger btn-action btn-delete" data-url="<?=BASE_URL?>/api/luar_ruangan.php?action=delete&id=<?=$lr['id']?>" data-label="<?=htmlspecialchars($lr['tema'],ENT_QUOTES)?>"><i class="bi bi-trash"></i></button>
                         <?php else: ?>
-                        <span class="badge bg-light text-muted border" title="Data Admin Utama hanya dapat diubah oleh Admin Utama"><i class="bi bi-lock-fill me-1"></i>Admin Utama</span>
+                        <span class="text-muted">-</span>
                         <?php endif; ?>
                     </div>
                     <?php endforeach; ?>
