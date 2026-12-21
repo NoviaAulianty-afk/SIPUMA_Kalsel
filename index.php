@@ -185,7 +185,7 @@ $logoutNotice = isset($_GET['logout']);
         }
         .landing-wrap {
             width: 100%;
-            max-width: 1600px;
+            max-width: 100%;
             margin-left: auto;
             margin-right: auto;
         }
@@ -198,7 +198,7 @@ $logoutNotice = isset($_GET['logout']);
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top landing-nav">
-    <div class="container-fluid landing-wrap px-3 px-md-4 px-xl-5">
+    <div class="container-fluid landing-wrap px-3 px-md-4">
         <a class="navbar-brand d-flex align-items-center gap-2" href="<?= BASE_URL ?>/">
             <img src="<?= BASE_URL ?>/assets/img/logo-karantina.png" alt="Logo BKHIT Kalsel" class="brand-logo">
             <span class="brand-title"><span>SIPUMA</span> KALSEL</span>
@@ -238,7 +238,7 @@ setTimeout(function () {
 <?php endif; ?>
 
 <header class="hero-section">
-    <div class="container-fluid landing-wrap px-3 px-md-4 px-xl-5">
+    <div class="container-fluid landing-wrap px-3 px-md-4">
         <div class="row align-items-center g-4">
             <div class="col-12 col-lg-7">
                 <div class="hero-badge mb-3">
@@ -288,7 +288,7 @@ setTimeout(function () {
 </header>
 
 <section id="tentang" class="py-5">
-    <div class="container-fluid landing-wrap px-3 px-md-4 px-xl-5">
+    <div class="container-fluid landing-wrap px-3 px-md-4">
         <div class="info-box">
             <div class="row align-items-center g-4">
                 <div class="col-12 col-md-8">
@@ -314,7 +314,7 @@ setTimeout(function () {
 </section>
 
 <section id="fitur" class="py-5 bg-white border-top border-bottom">
-    <div class="container-fluid landing-wrap px-3 px-md-4 px-xl-5">
+    <div class="container-fluid landing-wrap px-3 px-md-4">
         <div class="text-center mb-4">
             <span class="badge bg-primary-subtle text-primary mb-2">Modul Utama</span>
             <h2 class="h3 fw-bold">Fitur Utama <?= APP_NAME ?></h2>
@@ -368,7 +368,7 @@ setTimeout(function () {
 </section>
 
 <section id="kontak" class="py-5">
-    <div class="container-fluid landing-wrap px-3 px-md-4 px-xl-5">
+    <div class="container-fluid landing-wrap px-3 px-md-4">
         <div class="row g-4 align-items-stretch">
             <div class="col-12 col-lg-7">
                 <div class="info-box h-100 d-flex flex-column justify-content-between">
@@ -431,7 +431,7 @@ setTimeout(function () {
 </section>
 
 <footer class="landing-footer py-4">
-    <div class="container-fluid landing-wrap px-3 px-md-4 px-xl-5 d-flex flex-column flex-md-row justify-content-between align-items-center text-center text-md-start gap-2">
+    <div class="container-fluid landing-wrap px-3 px-md-4 d-flex flex-column flex-md-row justify-content-between align-items-center text-center text-md-start gap-2">
         <div>&copy; <?= date('Y') ?> <?= APP_NAME ?> &mdash; <?= APP_INSTANSI ?></div>
         <div>Created by Novia Aulianty | PKL Uniska 2026</div>
     </div>

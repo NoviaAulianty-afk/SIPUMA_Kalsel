@@ -147,7 +147,7 @@ include __DIR__ . '/../includes/header.php';
 
                 <!-- Tombol Edit (ikon pensil) di pojok kanan atas area foto profil -->
                 <div class="d-flex justify-content-end mb-1">
-                    <a href="<?= BASE_URL ?>/pages/edit_profil.php" class="btn btn-sm btn-warning" title="Edit Informasi Akun">
+                    <a href="<?= BASE_URL ?>/pages/edit_profil.php" class="btn btn-sm btn-warning" style="display:inline-flex !important;" title="Edit Informasi Akun">
                         <i class="bi bi-pencil-fill"></i>
                     </a>
                 </div>
