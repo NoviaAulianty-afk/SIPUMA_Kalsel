@@ -179,20 +179,48 @@ if (isPimpinan()) {
                 $stDVer->execute([$dashUid]);
             }
             $dashVerified = (int)$stDVer->fetchColumn();
+            if ($dashVerified > 0) {
+                $nowWitaStr = date('Y-m-d H:i:s');
+                $_SESSION[$seenCookieKey] = $nowWitaStr;
+                if (!headers_sent()) {
+                    setcookie($seenCookieKey, $nowWitaStr, time() + 86400 * 30, '/');
+                }
+            }
         } catch (Throwable $e) {}
     }
 ?>
     <?php if ($dashRejected > 0): ?>
-    <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div id="dashNotifRejected" class="alert alert-danger alert-dismissible fade show d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 js-dash-auto-hide">
         <div><i class="bi bi-exclamation-triangle-fill me-2"></i><strong><?= $dashRejected ?> agenda kegiatan Anda ditolak</strong> oleh Admin. Silakan cek alasan penolakan dan kirim ulang data Anda.</div>
-        <a href="<?= BASE_URL ?>/pages/riwayat_kegiatan.php" class="btn btn-sm btn-danger">Lihat &amp; Kirim Ulang</a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="<?= BASE_URL ?>/pages/riwayat_kegiatan.php" class="btn btn-sm btn-danger">Lihat &amp; Kirim Ulang</a>
+            <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
     </div>
     <?php endif; ?>
     <?php if ($dashVerified > 0): ?>
-    <div class="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div><i class="bi bi-patch-check-fill me-2"></i><strong><?= $dashVerified ?> agenda kegiatan Anda sudah terverifikasi</strong> oleh Admin dalam 7 hari terakhir.</div>
-        <a href="<?= BASE_URL ?>/pages/riwayat_kegiatan.php" class="btn btn-sm btn-success">Lihat Riwayat</a>
+    <div id="dashNotifVerified" class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 js-dash-auto-hide">
+        <div><i class="bi bi-patch-check-fill me-2"></i><strong><?= $dashVerified ?> agenda kegiatan Anda sudah terverifikasi</strong> oleh Admin.</div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="<?= BASE_URL ?>/pages/riwayat_kegiatan.php" class="btn btn-sm btn-success">Lihat Riwayat</a>
+            <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
     </div>
+    <?php endif; ?>
+    <?php if ($dashRejected > 0 || $dashVerified > 0): ?>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            document.querySelectorAll('.js-dash-auto-hide').forEach(function (el) {
+                if (typeof bootstrap !== 'undefined') {
+                    bootstrap.Alert.getOrCreateInstance(el).close();
+                } else {
+                    el.remove();
+                }
+            });
+        }, 8000);
+    });
+    </script>
     <?php endif; ?>
 <?php endif; ?>
 

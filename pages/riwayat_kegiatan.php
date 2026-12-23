@@ -63,16 +63,63 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <?php if ($rejectedNotifCount > 0): ?>
-<div class="alert alert-danger d-flex align-items-center gap-2">
-    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-    <div><strong><?= $rejectedNotifCount ?> kegiatan ditolak</strong> oleh Admin. Silakan cek keterangan penolakan lalu klik <strong>Kirim Ulang</strong> untuk memperbaiki dan mengirim kembali data Anda.</div>
+<div id="riwayatNotifRejected" class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <div><strong><?= $rejectedNotifCount ?> kegiatan ditolak</strong> oleh Admin. Silakan cek keterangan penolakan lalu klik <strong>Kirim Ulang</strong> untuk memperbaiki dan mengirim kembali data Anda.</div>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-danger bg-white" id="btnHideRejectedNotif" title="Sembunyikan sementara">
+        <i class="bi bi-eye-slash me-1"></i>Sembunyikan
+    </button>
+</div>
+<div id="riwayatShowRejectedWrap" class="mb-3 d-none">
+    <button type="button" class="btn btn-sm btn-outline-danger" id="btnShowRejectedNotif">
+        <i class="bi bi-exclamation-triangle me-1"></i>Tampilkan Info Penolakan (<?= $rejectedNotifCount ?>)
+    </button>
 </div>
 <?php endif; ?>
 <?php if ($verifiedNotifCount > 0): ?>
-<div class="alert alert-success d-flex align-items-center gap-2">
-    <i class="bi bi-patch-check-fill fs-5"></i>
-    <div><strong><?= $verifiedNotifCount ?> kegiatan Anda sudah terverifikasi</strong> oleh Admin dan tampil di Laporan Kegiatan.</div>
+<div id="riwayatNotifVerified" class="alert alert-success alert-dismissible fade show d-flex align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-patch-check-fill fs-5"></i>
+        <div><strong><?= $verifiedNotifCount ?> kegiatan Anda sudah terverifikasi</strong> oleh Admin dan tampil di Laporan Kegiatan.</div>
+    </div>
+    <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="Tutup"></button>
 </div>
+<?php endif; ?>
+<?php if ($rejectedNotifCount > 0 || $verifiedNotifCount > 0): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const rejBox = document.getElementById('riwayatNotifRejected');
+    const rejShowWrap = document.getElementById('riwayatShowRejectedWrap');
+    const btnHideRej = document.getElementById('btnHideRejectedNotif');
+    const btnShowRej = document.getElementById('btnShowRejectedNotif');
+
+    if (btnHideRej && rejBox && rejShowWrap) {
+        btnHideRej.addEventListener('click', function () {
+            rejBox.classList.add('d-none');
+            rejShowWrap.classList.remove('d-none');
+        });
+    }
+    if (btnShowRej && rejBox && rejShowWrap) {
+        btnShowRej.addEventListener('click', function () {
+            rejShowWrap.classList.add('d-none');
+            rejBox.classList.remove('d-none');
+        });
+    }
+
+    const verBox = document.getElementById('riwayatNotifVerified');
+    if (verBox) {
+        setTimeout(function () {
+            if (typeof bootstrap !== 'undefined') {
+                bootstrap.Alert.getOrCreateInstance(verBox).close();
+            } else {
+                verBox.remove();
+            }
+        }, 8000);
+    }
+});
+</script>
 <?php endif; ?>
 
 <div class="card card-accent-indigo">
