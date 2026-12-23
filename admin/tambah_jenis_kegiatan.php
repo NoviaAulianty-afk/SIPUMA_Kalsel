@@ -8,6 +8,7 @@ requireAdmin();
 $pdo = getDB();
 ensureJenisKegiatanTable($pdo);
 $kategoriKegiatan = $pdo->query("SELECT id, nama FROM jenis_kegiatan WHERE parent_id IS NULL ORDER BY id")->fetchAll();
+$selectedKategoriId = isset($_GET['kategori_id']) ? (int)$_GET['kategori_id'] : 0;
 $pageTitle = 'Tambah Jenis Kegiatan';
 $backUrl = getReturnUrl(BASE_URL . '/admin/jenis_kegiatan.php');
 include __DIR__ . '/../includes/header.php';
@@ -33,7 +34,7 @@ include __DIR__ . '/../includes/header.php';
                     <select name="kategori_kegiatan_id" class="form-select" required>
                         <option value="">-- Pilih Internal atau Eksternal --</option>
                         <?php foreach ($kategoriKegiatan as $kategori): ?>
-                        <option value="<?= (int)$kategori['id'] ?>" <?= (int)($_GET['kategori_id'] ?? 0) === (int)$kategori['id'] ? 'selected' : '' ?>>
+                        <option value="<?= (int)$kategori['id'] ?>" <?= $selectedKategoriId === (int)$kategori['id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars(preg_replace('/^Kegiatan\s+/i', '', $kategori['nama'])) ?>
                         </option>
                         <?php endforeach; ?>
