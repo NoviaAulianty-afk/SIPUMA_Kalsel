@@ -26,8 +26,50 @@ $maxJenisRows = 0;
 foreach ($kategoriKegiatan as $kategori) {
     $maxJenisRows = max($maxJenisRows, count($jenisByKategori[(int)$kategori['id']] ?? []));
 }
+$showCreateForm = ($_GET['action'] ?? '') === 'create';
+$selectedKategoriId = isset($_GET['kategori_id']) ? (int)$_GET['kategori_id'] : 0;
 include __DIR__ . '/../includes/header.php';
 ?>
+<?php if ($showCreateForm): ?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="page-title mb-0">Tambah Jenis Kegiatan</h4>
+        <div class="page-subtitle">Tambahkan jenis kegiatan baru</div>
+    </div>
+</div>
+<div class="card card-accent-sky">
+    <div class="card-header"><i class="bi bi-calendar2-check me-2 text-primary"></i><strong>Form Tambah Jenis Kegiatan</strong></div>
+    <div class="card-body">
+        <form method="POST" action="<?= BASE_URL ?>/api/jenis_kegiatan_api.php?action=create">
+            <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Nama Jenis Kegiatan <span class="text-danger">*</span></label>
+                    <input type="text" name="nama" class="form-control" maxlength="100" required autofocus placeholder="Masukkan nama jenis kegiatan...">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Kelompok Kegiatan <span class="text-danger">*</span></label>
+                    <select name="kategori_kegiatan_id" class="form-select" required>
+                        <option value="">-- Pilih Internal atau Eksternal --</option>
+                        <?php foreach ($kategoriKegiatan as $kategori): ?>
+                        <option value="<?= (int)$kategori['id'] ?>" <?= $selectedKategoriId === (int)$kategori['id'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars(preg_replace('/^Kegiatan\s+/i', '', $kategori['nama'])) ?>
+                        </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <div class="form-text">Pilih kelompoknya agar jenis kegiatan muncul pada kelompok yang sesuai di Agenda user.</div>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Simpan</button>
+                    <a href="<?= BASE_URL ?>/admin/jenis_kegiatan.php" class="btn btn-secondary">Batal / Kembali</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<?php include __DIR__ . '/../includes/footer.php'; exit; endif; ?>
 <div class="card card-accent-sky mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
@@ -54,7 +96,7 @@ include __DIR__ . '/../includes/header.php';
                     <th scope="col" style="width:50%; background-color:<?= $groupColor ?> !important; color:<?= $groupTextColor ?> !important">
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="fw-bold" style="color:<?= $groupTextColor ?> !important"><?= htmlspecialchars($groupTitle) ?></span>
-                            <a href="<?= BASE_URL ?>/admin/tambah_jenis_kegiatan.php?kategori_id=<?= (int)$kategori['id'] ?>" class="btn btn-sm btn-outline-primary">
+                            <a href="<?= BASE_URL ?>/admin/jenis_kegiatan.php?action=create&amp;kategori_id=<?= (int)$kategori['id'] ?>" class="btn btn-sm btn-outline-primary">
                                 <i class="bi bi-plus-circle me-1"></i>Tambah Jenis <?= htmlspecialchars($groupLabel) ?>
                             </a>
                         </div>
